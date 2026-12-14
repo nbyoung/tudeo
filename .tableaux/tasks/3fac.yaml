@@ -1,0 +1,15 @@
+# tasks/3fac.yaml
+title: Content audit
+description: >
+  tudeo audit: the brief that gives an agent a piece's narration and visual text
+  with its cited sources at the cited commits and at their trunks' tips, and the
+  record of each audit's date, source commits and findings, from which tudeo
+  suggests an audit at validation or release. The audit binds nothing. Out of
+  scope: any gate on audit findings.
+assignee: nbyoung@nbyoung.com
+references:
+  - { url: "docs/DESCRIPTION.md#12-content-audit", text: Content audit }
+  - { url: "docs/DESCRIPTION.md#43-forgiveness-before-permission", text: Forgiveness before permission }
+requires:
+  - { id: "6d63", from: design, to: design, text: Source citations in the piece schema }
+parent: { id: "2576", order: 11 }

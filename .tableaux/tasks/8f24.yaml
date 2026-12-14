@@ -1,0 +1,17 @@
+# tasks/8f24.yaml
+title: Extraction brief
+description: >
+  tudeo brief extract and the prompt it composes, which lead an agent from a
+  subject project's artefacts, a series theme and the author's pedagogical goals
+  to a piece's YAML: scenes, forms, narration scripts and cited sources, every
+  visual at proxy fidelity. The brief yields a scratch cut the author can judge
+  on first use. Out of scope: refinement and audit briefs.
+assignee: nbyoung@nbyoung.com
+references:
+  - { url: "docs/DESCRIPTION.md#7-workflow", text: Workflow }
+  - { url: "docs/DESCRIPTION.md#8-source-material-and-provenance", text: Source material and provenance }
+  - { url: "docs/DESCRIPTION.md#14-subject-projects", text: Subject projects }
+requires:
+  - { id: "6d63", from: design, to: design, text: The piece schema }
+  - { id: "fcb6", from: function, to: function, text: A cut that shows the brief's output }
+parent: { id: "2576", order: 4 }

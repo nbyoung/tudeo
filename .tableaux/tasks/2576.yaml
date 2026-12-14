@@ -5,5 +5,21 @@ description: >
   videos from technical programmes' artefacts: scenes in seven visual forms
   under recorded narration, styled by brand and theme, delivered first as quick
   scratch cuts and refined under the author's direction. Out of scope: video
-  hosting, live streaming, and precise audio-visual synchronisation.
+  hosting, live streaming, and precise audio-visual synchronisation. Agents
+  contribute at every gate, each on the model the junction names; the owner
+  reviews at the strategic junctions this task states, and every task inherits
+  them.
 assignee: nbyoung@nbyoung.com
+references:
+  - { url: docs/DESCRIPTION.md, text: The Tudeo description }
+  - { url: README.md, text: Tudeo }
+junctions:
+  defined:        { contributor: noreply@anthropic.com, model: claude-sonnet }
+  mockup:         { contributor: noreply@anthropic.com, model: claude-opus, reviewer: nbyoung@nbyoung.com }
+  function:       { contributor: noreply@anthropic.com, model: claude-sonnet, reviewer: false }
+  design:         { contributor: noreply@anthropic.com, model: claude-opus, reviewer: nbyoung@nbyoung.com }
+  implementation: { contributor: noreply@anthropic.com, model: claude-sonnet, reviewer: false }
+  unit:           { contributor: noreply@anthropic.com, model: claude-sonnet, reviewer: false }
+  integrate:      { contributor: noreply@anthropic.com, model: claude-sonnet, reviewer: false }
+  validate:       { contributor: noreply@anthropic.com, model: claude-sonnet, reviewer: nbyoung@nbyoung.com }
+  release:        { contributor: noreply@anthropic.com, model: claude-sonnet, reviewer: nbyoung@nbyoung.com }

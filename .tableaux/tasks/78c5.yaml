@@ -1,0 +1,21 @@
+# tasks/78c5.yaml
+title: OKOS series
+description: >
+  The second series, on OKOS, produced with Tudeo in its own production
+  repository, whose pieces are tasks of a Tableaux project there; that project
+  becomes this task's subproject once the repository exists. It exercises the
+  published OKOS brand and a governance or commercial theme beside a technical
+  one. Out of scope: publication to a video host.
+assignee: nbyoung@nbyoung.com
+references:
+  - { url: "docs/DESCRIPTION.md#14-subject-projects", text: Subject projects }
+  - { url: "docs/DESCRIPTION.md#153-pieces-as-tasks", text: Pieces as tasks }
+  - { url: "https://okos.foundation", text: OKOS Foundation }
+requires:
+  - { id: "fcb6", from: function, to: mockup, text: Scratch cuts }
+  - { id: "8f24", from: function, to: mockup, text: Pieces extracted from OKOS }
+  - { id: "a214", from: design, to: design, text: The OKOS brand and themes }
+  - { id: "38b5", from: design, to: design, text: Rendered text scenes }
+  - { id: "0ed2", from: design, to: design, text: Rendered vector scenes }
+  - { id: "043c", from: implementation, to: implementation, text: Take placement and captions }
+parent: { id: "2576", order: 14 }

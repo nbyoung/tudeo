@@ -1,0 +1,16 @@
+# tasks/a214.yaml
+title: Visual motifs
+description: >
+  Brand and theme application across every form: tudeo resolves a theme's roles
+  against its brand and applies colour, saturation, contrast, typefaces and
+  framing to each rendered scene. It delivers a minimal Tableaux brand, which
+  Tableaux lacks today, a Tableaux technical theme, and an OKOS brand and
+  technical theme drawn from the brand published on okos.foundation. Out of
+  scope: designing new marks or logos.
+assignee: nbyoung@nbyoung.com
+references:
+  - { url: "docs/DESCRIPTION.md#6-visual-motifs", text: Visual motifs }
+  - { url: "https://okos.foundation", text: OKOS Foundation }
+requires:
+  - { id: "6d63", from: design, to: design, text: Brand and theme schemas }
+parent: { id: "2576", order: 3 }

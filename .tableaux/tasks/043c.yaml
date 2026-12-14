@@ -1,0 +1,15 @@
+# tasks/043c.yaml
+title: Narration takes
+description: >
+  tudeo voice: the list of takes a piece needs, guidance for recording one take
+  per scene, placement of recorded takes in place of synthetic narration, and
+  captions and a transcript from the narration text. Takes live outside Git, in
+  a backed-up directory the piece YAML names. Out of scope: audio editing beyond
+  trimming and level normalisation.
+assignee: nbyoung@nbyoung.com
+references:
+  - { url: "docs/DESCRIPTION.md#7-workflow", text: Workflow }
+  - { url: "docs/DESCRIPTION.md#13-anti-goals", text: Anti-goals }
+requires:
+  - { id: "fcb6", from: function, to: function, text: The cut that takes replace narration in }
+parent: { id: "2576", order: 10 }

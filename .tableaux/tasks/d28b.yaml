@@ -1,0 +1,13 @@
+# tasks/d28b.yaml
+title: Photograph and video scenes
+description: >
+  The photograph and video forms: images and clips framed by theme, trimmed, and
+  given optional pan and zoom. Out of scope: colour grading and editing beyond
+  trimming.
+assignee: nbyoung@nbyoung.com
+references:
+  - { url: "docs/DESCRIPTION.md#5-scenes-and-visual-forms", text: Scenes and visual forms }
+requires:
+  - { id: "fcb6", from: function, to: function, text: The scene renderer interface and the cut }
+  - { id: "a214", from: design, to: design, text: Theme application }
+parent: { id: "2576", order: 9 }

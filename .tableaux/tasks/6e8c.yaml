@@ -1,0 +1,14 @@
+# tasks/6e8c.yaml
+title: Platform support
+description: >
+  tudeo on Debian Linux natively and within WSL2 with WSLg, controlling a
+  Windows-side OBS Studio from WSL2 for screen capture, with tudeo doctor
+  reporting which tools are present and which forms they enable. Out of scope: a
+  native Windows build.
+assignee: nbyoung@nbyoung.com
+references:
+  - { url: "docs/DESCRIPTION.md#10-the-tudeo-executable", text: The tudeo executable }
+requires:
+  - { id: "fcb6", from: function, to: function, text: The executable to run on each platform }
+  - { id: "6ad6", from: function, to: design, text: OBS control }
+parent: { id: "2576", order: 12 }

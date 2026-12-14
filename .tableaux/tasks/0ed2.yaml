@@ -1,0 +1,15 @@
+# tasks/0ed2.yaml
+title: Vector scenes
+description: >
+  The vector form: block and graph diagrams and illustrations as SVG styled by
+  theme, with ffmpeg pan and zoom at sketch fidelity, and Manim animation of key
+  transformations at rendered fidelity behind one optional renderer. Out of
+  scope: a diagram editor.
+assignee: nbyoung@nbyoung.com
+references:
+  - { url: "docs/DESCRIPTION.md#5-scenes-and-visual-forms", text: Scenes and visual forms }
+  - { url: "docs/DESCRIPTION.md#11-third-party-media-tools", text: Third-party media tools }
+requires:
+  - { id: "fcb6", from: function, to: function, text: The scene renderer interface and the cut }
+  - { id: "a214", from: design, to: design, text: Theme application }
+parent: { id: "2576", order: 7 }

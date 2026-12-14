@@ -1,0 +1,18 @@
+# tasks/082b.yaml
+title: Terminal scenes
+description: >
+  The terminal-static and terminal-interactive forms: styled terminal text and
+  command output, and scripted sessions rendered to video on VHS 2 tapes,
+  embedding CVT only if tudeo needs finer control. A session regenerates from
+  its script whenever its subject changes. Out of scope: hand-recorded sessions
+  as the primary path; asciinema stays an optional input for a person
+  demonstrating live.
+assignee: nbyoung@nbyoung.com
+references:
+  - { url: "docs/DESCRIPTION.md#5-scenes-and-visual-forms", text: Scenes and visual forms }
+  - { url: "docs/DESCRIPTION.md#11-third-party-media-tools", text: Third-party media tools }
+  - { url: "https://github.com/charmbracelet/vhs/releases/tag/v2.0.0", text: VHS 2.0 release notes }
+requires:
+  - { id: "fcb6", from: function, to: function, text: The scene renderer interface and the cut }
+  - { id: "a214", from: design, to: design, text: Theme application }
+parent: { id: "2576", order: 6 }

@@ -1,0 +1,13 @@
+# tasks/38b5.yaml
+title: Text scenes
+description: >
+  The text form at sketch and rendered fidelity: title pages, section pages and
+  cited essential points, laid out and styled by brand and theme. Out of scope:
+  animated typography beyond simple reveals at cues.
+assignee: nbyoung@nbyoung.com
+references:
+  - { url: "docs/DESCRIPTION.md#5-scenes-and-visual-forms", text: Scenes and visual forms }
+requires:
+  - { id: "fcb6", from: function, to: function, text: The scene renderer interface and the cut }
+  - { id: "a214", from: design, to: design, text: Theme application }
+parent: { id: "2576", order: 5 }

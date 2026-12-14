@@ -1,0 +1,3 @@
+# agents.yaml — the identities that are agents
+agents:
+  - noreply@anthropic.com      # every Claude model; the Model: trailer tells them apart

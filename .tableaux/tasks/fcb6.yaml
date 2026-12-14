@@ -1,0 +1,18 @@
+# tasks/fcb6.yaml
+title: Walking skeleton
+description: >
+  The thinnest end-to-end path from a piece's YAML to a watchable scratch cut:
+  tudeo reads one real piece about Tableaux, synthesises each scene's narration
+  with piper, renders every visual as a proxy text card, holds each card for the
+  longer of its visual and its narration, and assembles the piece with ffmpeg.
+  It proves the workflow's shape before any form reaches sketch fidelity, and it
+  starts the Go module github.com/nbyoung/tudeo with the executable under
+  cmd/tudeo. Out of scope: any form's own rendering, styling, schemas beyond
+  what the one piece needs, and human narration.
+assignee: nbyoung@nbyoung.com
+references:
+  - { url: "docs/DESCRIPTION.md#42-expedience-over-thoroughness", text: Expedience over thoroughness }
+  - { url: "docs/DESCRIPTION.md#41-expedience-over-temporal-precision", text: Expedience over temporal precision }
+  - { url: "docs/DESCRIPTION.md#7-workflow", text: Workflow }
+  - { url: "docs/DESCRIPTION.md#10-the-tudeo-executable", text: The tudeo executable }
+parent: { id: "2576", order: 1 }
