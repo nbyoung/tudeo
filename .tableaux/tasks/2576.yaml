@@ -1,0 +1,9 @@
+# tasks/2576.yaml — the root task
+title: Tudeo
+description: >
+  An automated workflow, centred on one executable, that produces instructional
+  videos from technical programmes' artefacts: scenes in seven visual forms
+  under recorded narration, styled by brand and theme, delivered first as quick
+  scratch cuts and refined under the author's direction. Out of scope: video
+  hosting, live streaming, and precise audio-visual synchronisation.
+assignee: nbyoung@nbyoung.com
