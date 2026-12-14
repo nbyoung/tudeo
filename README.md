@@ -1,0 +1,28 @@
+# Tudeo
+
+Tudeo produces instructional videos about technical programmes, quickly. An agent extracts a piece from a project's
+artefacts as YAML: scenes in seven visual forms, from title cards and terminal sessions to diagrams and screen captures,
+each under a narration script. One executable, `tudeo`, turns that YAML into a scratch cut in minutes, with synthetic
+narration over rough visuals, and the author then refines each scene and records the narration as far as the piece
+deserves.
+
+Tudeo favours expedience: approximate timing, end-to-end results before polish, and an optional audit of the content
+against its sources rather than a gate before every cut.
+
+- [Description](docs/DESCRIPTION.md): purpose, principles, workflow, languages, tools and rulings
+- [Tableau](TABLEAUX.md): how the plan stands, regenerated on every push to `main`
+
+## Status
+
+Tudeo is in planning. Its plan lives in [`.tableaux/`](.tableaux) as a [Tableaux](https://github.com/nbyoung/tableaux)
+project, and no release exists yet. The first milestone is a scratch cut of one real piece about Tableaux.
+
+## Contributing
+
+Agents contribute at every gate of the plan, and the owner reviews at the strategic gates. With the Tableaux tools
+installed, `tabloio queue` in a clone lists the work ready for the identity in `git config user.email`, and
+`tabloio queue --brief <id> <gate>` writes one item as a brief for an agent's session.
+
+## Licence
+
+[MIT](LICENSE)

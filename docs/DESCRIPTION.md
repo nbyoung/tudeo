@@ -1,0 +1,436 @@
+# Tudeo: instructional video production
+
+This document describes what Tudeo produces, the principles it follows and the decisions that shape it. The project's
+plan lives in [`.tableaux/`](../.tableaux), and [`TABLEAUX.md`](../TABLEAUX.md) shows how it stands.
+
+- [1. Purpose](#1-purpose)
+- [2. Design lessons](#2-design-lessons)
+- [3. Vocabulary](#3-vocabulary)
+- [4. Principles](#4-principles)
+- [5. Scenes and visual forms](#5-scenes-and-visual-forms)
+- [6. Visual motifs](#6-visual-motifs)
+- [7. Workflow](#7-workflow)
+- [8. Source material and provenance](#8-source-material-and-provenance)
+- [9. Bespoke languages](#9-bespoke-languages)
+- [10. The tudeo executable](#10-the-tudeo-executable)
+- [11. Third-party media tools](#11-third-party-media-tools)
+- [12. Content audit](#12-content-audit)
+- [13. Anti-goals](#13-anti-goals)
+- [14. Subject projects](#14-subject-projects)
+- [15. The plan](#15-the-plan)
+- [16. Rulings](#16-rulings)
+
+## 1. Purpose
+
+Tudeo develops an automated workflow for producing instructional videos about technical programmes. A video presents a
+sequence of visual scenes, each in one visual form, under a recorded narration that expounds the visual content.
+
+Tudeo produces good-enough videos quickly. A first cut communicates the essential points of the thematic narrative as
+soon as possible, and human-directed iteration then improves its aesthetics, completeness, accuracy and precision.
+
+The author plans two series first: one on [Tableaux](https://github.com/nbyoung/tableaux), then one on
+[OKOS](https://okos.foundation). Those two series define Tudeo's first success.
+
+## 2. Design lessons
+
+Tudeo succeeds an earlier media pipeline that put verification first. Its cost of provisioning and maintenance outweighs
+its utility, and Tudeo inverts its practices:
+
+| Earlier practice | Effect | Tudeo inversion |
+|---|---|---|
+| Gate first: no script before its subject works, and every claim carries an anchor that a checker resolves before the first cut | The first watchable output arrives last, after the most expensive checks | End-to-end first: a scratch cut arrives before any check, and an audit runs only when the author asks |
+| "Correct or omit": a piece states only what is complete at the time of viewing | Pieces wait on technical milestones and re-cut as tools move | Forgiveness before permission: drift from the source is a finding for a later audit, not a block |
+| Many stages, a long data contract and dozens of checks | The pipeline becomes a product of its own to maintain | One executable, a small YAML language, and checks only where they save the author time |
+| Several Python environments and a headless browser for terminal capture | Flaky checks that continuous integration has to skip | Prefer self-contained binaries; isolate each heavy dependency behind one optional renderer |
+| Captions timed to the second and word budgets per beat | Timing precision drives the data model | Approximate timing: a scene lasts as long as its longer stream needs |
+| Pieces live in the subject's repositories | Media churn enters subject histories and their reviews | Pieces live in a production repository per programme that cites its subjects by URL and commit (TQ7) |
+| Human acts recorded as manifest entries that a check enforces | Ceremony before every transition | The Git history records who changed what; Tudeo enforces no human act |
+
+The earlier pipeline offers sound ideas, and Tudeo adopts them: the scratch cut with synthetic narration, terminal takes
+regenerated from scripts rather than recorded by hand, distinct visual identities per series, and pieces that cite
+their sources' commits.
+
+## 3. Vocabulary
+
+| Term | Meaning |
+|---|---|
+| **Programme** | The originating endeavour, such as Tableaux or OKOS. It owns the brand and the source projects. |
+| **Series** | An ordered set of related pieces within one programme, sharing one theme, such as Tableaux's technical series. |
+| **Piece** | One video. It holds an ordered list of scenes and a duration estimate. |
+| **Scene** | A span of one piece in one visual form, with continuity of that form, and the narration that accompanies it. |
+| **Form** | The kind of visual a scene presents (§ 5). |
+| **Narration** | The spoken script of a scene, and the audio that renders it: a synthetic voice or a human take. |
+| **Cue** | A marker in a scene's narration that a visual event aligns to approximately. |
+| **Brand** | The programme's logo, colours and typeface families (§ 6). |
+| **Theme** | The subordinate treatment that distinguishes one series within a brand (§ 6). |
+| **Fidelity** | How finished a scene's visual or narration is: proxy, sketch, rendered or final (§ 4.2). |
+| **Scratch cut** | A complete piece at the lowest fidelity: synthetic narration over proxies or sketches. |
+| **Cut** | Any assembled video of a piece, at whatever mix of fidelities its scenes hold. |
+| **Source** | A project artefact a piece draws on, cited by repository URL, commit and path (§ 8). |
+| **Audit** | An optional, agent-assisted comparison of a piece's claims against its sources (§ 12). |
+
+No level above the programme exists until a second programme shares a brand (TQ2).
+
+## 4. Principles
+
+### 4.1 Expedience over temporal precision
+
+Visual and aural timing need not be precise. A viewer synthesises the association between what they see and what they
+hear cognitively; the workflow relies on that synthesis rather than on the viewer's cross-sensory perceptual acuity.
+
+- A piece's duration estimate guides and never binds. A three-minute piece that grows to five minutes to include a
+  compelling motivational example takes the five minutes.
+- A scene's duration estimate is likewise approximate. A scene lasts as long as the longer of its visual and its
+  narration needs to convey their shared point.
+- A transition between scenes aligns the two streams only approximately. Where the narration outlasts the visual, the
+  visual holds its last frame until the narration ends.
+- A visual event or animation transition within a scene aligns only approximately with its cue in the narration.
+
+Tudeo implements this with one rule: **a scene's duration is the longer of its visual and its narration, plus a short
+pad.** A cue maps to a time in proportion to its word position within the narration, so no forced alignment, phoneme
+timing or manual synchronisation enters the workflow (TQ5).
+
+### 4.2 Expedience over thoroughness
+
+Tudeo produces end-to-end results quickly, so that the author can assess the validity and direction of a piece within
+the programme's priorities. It sacrifices fidelity in every dimension for an early first delivery: a scratch cut with
+narration synthesised directly from the first script, over approximate textual proxies or rough sketches for every
+scene, serves the author far better in early iterations than accurately referenced text and precisely rendered
+visuals.
+
+Each scene's visual and narration climb a fidelity ladder independently (TQ3):
+
+| Fidelity | Visual | Narration |
+|---|---|---|
+| **proxy** | A text card that names what the scene will show | Synthetic voice reading the first script |
+| **sketch** | A rough rendering in the scene's own form: an unstyled diagram, a raw terminal run, a placeholder photograph | Synthetic voice reading a revised script |
+| **rendered** | The scene in its form, styled by the brand and theme | A human scratch read |
+| **final** | The rendered scene after the author's review | The human take the author accepts, or the synthetic voice where the author chooses to release with it (TQ4) |
+
+Every cut assembles whatever fidelity each scene holds, so the author always watches the whole piece. Raising one
+scene's fidelity re-renders that scene alone.
+
+### 4.3 Forgiveness before permission
+
+A piece need not stay synchronised with its source material. After the first extraction, production proceeds through
+as many iterations as the author wants, and confirms correctness only when the author opts for an audit (§ 12).
+
+Tudeo never enforces an audit. It suggests one at a pivotal step, such as validation or release, where an unaudited
+piece risks showing viewers incorrect information, and it says why: the sources have moved since the last audit, or no
+audit has run.
+
+## 5. Scenes and visual forms
+
+Each scene presents one form. The table names, for each form, its typical content, how Tudeo renders it at proxy and
+sketch fidelity, and the candidate tool for rendered fidelity.
+
+| Form | Typical content | Proxy and sketch | Rendered |
+|---|---|---|---|
+| **text** | Title page, section page, a cited essential point | The text itself on a plain card | tudeo, styled by brand and theme |
+| **terminal-static** | A command and its output, a source listing | The text on a plain card | tudeo renders styled terminal text, or Charm's `freeze` |
+| **terminal-interactive** | A session that types commands and shows their output | A text card listing the commands; then a raw run | A scripted session rendered to video (§ 11) |
+| **vector** | Block and graph diagrams, illustrations, animated transformations | A text card; then an unstyled diagram (Graphviz or SVG) | SVG styled by theme; Manim for animation |
+| **screen-capture** | A graphical application, such as a web browser | A text card; then a still screenshot | Scripted capture of the application (§ 11) |
+| **photograph** | A device, a place, a person | A text card naming the image | The photograph, framed by theme, with optional pan and zoom |
+| **video** | Footage of a physical process or an external clip | A text card naming the clip | The clip, trimmed and framed by theme |
+
+A scene's YAML names its form and a form-specific `visual` block (§ 9). A scene without a renderable visual still
+renders: Tudeo falls back to a proxy card, so a cut never fails for want of one scene.
+
+## 6. Visual motifs
+
+Visual motifs form a two-level hierarchy.
+
+The **brand** defines the logo, colours and typeface families, typically from the programme's marketing material. A
+programme has one brand; the OKOS Foundation, for example, publishes its marks and palette on its website.
+
+The subtler, subordinate **theme** applies intensity, colour saturation, contrast, font and framing style to carry the
+thematic thread through a series of progressive related pieces within the brand. A technology programme often pursues
+both technical and commercial interests: the programme originates the brand, and the technical and commercial series
+each apply a distinct theme.
+
+A theme refers to brand elements by role, never by value, so a brand change propagates to every theme:
+
+```yaml
+# motifs/okos.brand.yaml
+brand: okos
+logo: { mark: brand/mark-colour.svg, lockup: brand/lockup.svg }
+colours:
+  primary:   '#1B3F63'
+  secondary: '#008F81'
+  surface:   '#EBECEF'
+  accent:    '#2EB67D'
+typefaces:
+  display: Inter
+  body: Inter
+  mono: JetBrains Mono
+
+# motifs/okos-technical.theme.yaml
+theme: okos-technical
+brand: okos
+background: surface
+emphasis: primary
+saturation: 0.8
+contrast: high
+framing: { margin: 6%, border: none, logo: corner }
+terminal: { palette: dark, font: mono }
+```
+
+## 7. Workflow
+
+The workflow runs in stages, and every stage except voice recording runs without a person once the author has stated
+the goal. The author can enter, re-enter or skip any stage.
+
+1. **Extract.** An agent analyses the subject's artefacts under the author's prompt, with respect to the series theme
+   and its pedagogical goals, and writes the piece's YAML: scenes, forms, narration scripts and source references. All
+   visuals start at proxy fidelity. `tudeo brief extract` composes the agent's brief.
+2. **Scratch cut.** `tudeo cut` synthesises each scene's narration, renders each visual at its current fidelity, and
+   assembles the piece. This stage targets minutes, not hours.
+3. **Review.** The author watches the cut and directs changes: to the script, the scene order, the forms, or the
+   fidelity of particular scenes. An agent applies the changes to the YAML.
+4. **Refine.** Tudeo, an agent or the author raises chosen scenes' fidelity: renders a diagram, scripts a terminal
+   session, captures a browser, places a photograph. Stages 2 to 4 repeat as often as the author wants.
+5. **Voice.** The author records the narration, one take per scene, and Tudeo substitutes each take for its synthetic
+   narration. A scene's take may come before or after its visual reaches final fidelity. The author may skip this stage
+   and release a piece with synthetic narration, for example a piece that ages fast (TQ4).
+6. **Audit.** Optional, at the author's choice (§ 12).
+7. **Publish.** Tudeo renders the final cut, its captions from the narration text, and a transcript. Publication to a
+   video host stays outside the first scope (TQ12).
+
+The first end-to-end result, a scratch cut of one real piece, is the project's first milestone, before any form reaches
+rendered fidelity.
+
+## 8. Source material and provenance
+
+Source material derives from the originating project, typically through an agent's analysis of the project artefacts
+under the author's prompt. The analysis produces the piece's YAML.
+
+Display text and images derive from the project too, often through an agent's synthesis:
+
+- citing essential points as titular and sectional textual guideposts;
+- copying or refining existing illustrations;
+- mapping essential vocabulary and structural relationships in block and graph diagrams;
+- representing key transformations as animations.
+
+Demonstrating user interactions, chronicling transformations or displaying key results may require bespoke or
+third-party software: capturing interactive terminal sessions, and capturing interactions or images from graphical
+applications such as web browsers.
+
+Each piece cites its sources by repository URL, commit and path. Tudeo records the citation and reports when a cited
+source's trunk has moved past the cited commit; it never refuses a cut because of drift. The citation gives a later
+audit its baseline.
+
+## 9. Bespoke languages
+
+Tudeo formalises in YAML everything that both a person and a machine read:
+
+- visual motifs: brands and themes (§ 6);
+- programmes and their series;
+- pieces, with their scenes and scripts;
+- the originating programme's source references, with version control (§ 8).
+
+A sketch of a programme, a series and a piece:
+
+```yaml
+# programme.yaml
+programme: tableaux
+title: Tableaux
+brand: tableaux
+sources:
+  - id: tableaux
+    url: https://github.com/nbyoung/tableaux
+  - id: tabloio
+    url: https://github.com/nbyoung/tabloio
+series:
+  - tableaux-technical
+
+# series/tableaux-technical.yaml
+series: tableaux-technical
+title: Tableaux for practitioners
+theme: tableaux-technical
+pieces: [t01-plan-in-git, t02-gates, t03-roles]
+
+# pieces/t01-plan-in-git.yaml
+piece: t01-plan-in-git
+title: A plan that lives in Git
+estimate: 3m
+sources:
+  - { id: tableaux, commit: 0123abc, paths: [README.md] }
+scenes:
+  - id: title
+    form: text
+    visual: { heading: A plan that lives in Git, subheading: Tableaux, part 1 }
+    narration: |
+      Tableaux keeps a project's plan in its own Git repository, beside the work it plans.
+  - id: queue
+    form: terminal-interactive
+    fidelity: proxy
+    visual:
+      steps:
+        - type: tabloio queue
+        - wait: 2s
+    narration: |
+      Ask what to do next, and [[queue]] Tableaux answers from the files and the history.
+  - id: ladder
+    form: vector
+    fidelity: sketch
+    visual: { source: diagrams/gate-ladder.svg }
+    narration: |
+      Every task climbs the same ladder of gates, from defined to release.
+```
+
+`tudeo check` validates the YAML against published schemas and reports problems as warnings wherever a cut can still
+proceed with a proxy.
+
+## 10. The tudeo executable
+
+One bespoke executable, `tudeo`, performs every bespoke synthesis and analysis of the languages and every
+software-directed control of a third-party application. A first command set:
+
+| Command | Action |
+|---|---|
+| `tudeo init` | Creates a production workspace for a programme |
+| `tudeo check` | Validates the YAML and reports source drift |
+| `tudeo brief <stage>` | Writes an agent brief for extraction, refinement or audit |
+| `tudeo cut <piece>` | Renders and assembles a cut at each scene's current fidelity |
+| `tudeo scene <piece> <scene>` | Renders one scene, for quick review |
+| `tudeo capture <piece> <scene>` | Drives a terminal or graphical capture |
+| `tudeo voice <piece>` | Lists the takes a piece needs and places recorded takes |
+| `tudeo audit <piece>` | Composes the audit brief and records the audit's result |
+| `tudeo doctor` | Reports which third-party tools are present and which forms they enable |
+
+The executable runs on Debian Linux natively and within WSL2. The first release supports Debian and WSL2 with WSLg, and
+controls a Windows-side OBS Studio over its WebSocket interface from WSL2 for screen capture; it offers no native
+Windows build (TQ9).
+
+`tudeo doctor` makes every third-party tool optional: a missing tool lowers the fidelity a form can reach and never
+stops a cut.
+
+Go implements `tudeo` (TQ8): it matches the Tableaux tools, yields one static binary per platform, and embeds CVT
+directly.
+
+## 11. Third-party media tools
+
+| Role | Candidate | Notes |
+|---|---|---|
+| Synthetic narration | `piper` | Local, fast and offline |
+| Vector animation | Manim | Powerful but needs a Python environment and LaTeX for some features; used only at rendered fidelity, with static SVG and `ffmpeg` pan and zoom at sketch fidelity |
+| Static diagrams | Graphviz, hand or agent SVG | Quick structural sketches; theme styling applies to the SVG |
+| Terminal interaction | asciinema | Records a real session as a text cast; `agg` renders it. Suits a person demonstrating live |
+| Terminal interaction | VHS 2 (`charm.land/vhs/v2`) | Tape-scripted sessions that regenerate on demand. Version 2.0 (December 2026) drops ttyd and headless Chrome: it runs the shell itself on CVT and draws every frame on its own, which removes the browser dependency |
+| Terminal interaction | Charm virtual terminal, CVT (`charm.land/cvt`) | The Go virtual terminal emulator beneath VHS 2, for driving terminal programs from code. `tudeo` can embed it and render frames itself |
+| Static terminal | Charm `freeze` | Styled images of code and terminal output |
+| Screen capture | OBS Studio | Live capture of a desktop or window, controllable over WebSocket |
+| Browser capture | A headless browser driver | Scripted screenshots and screen recordings of web interfaces, such as `tableaud serve`; optional, since a browser is a heavy dependency |
+| Audio capture | OBS Studio, or any recorder | A scene's take is one audio file; Tudeo cares only about the file |
+| Rendering and layout | OBS Studio | OBS composes live scenes well but renders no batch job. OBS only captures; `ffmpeg` performs every composition (TQ10) |
+| Cross-media composition | `ffmpeg` | Concatenation, overlays, holds, audio mixing, captions |
+
+VHS 2.0 and CVT form one stack: the VHS 2.0 release notes state that VHS "now runs your terminal itself, on CVT, and
+draws every frame on its own", in place of ttyd and a headless Chrome. VHS 2 offers CVT through tapes; `charm.land/cvt`
+offers it as a library. Tudeo starts on VHS 2 tapes and embeds CVT only if `tudeo` needs finer control (TQ11).
+
+## 12. Content audit
+
+An agent performs the audit. `tudeo audit` composes a brief that gives the agent the piece's narration and visual text,
+its cited sources at the cited commits and at their trunks' tips, and asks for each claim that the sources do not
+support or that the sources have since changed. The agent reports findings; the author decides which to act on.
+
+Tudeo records each audit's date, the source commits it read and its findings, so it can report whether a piece's
+sources have moved since its last audit, and suggest an audit at validation or release on that basis.
+
+The audit binds nothing. A piece with open findings still cuts and still releases if the author chooses.
+
+## 13. Anti-goals
+
+- No gate before the first watchable cut.
+- No precise synchronisation: no forced alignment, no frame-exact cues, no word budgets.
+- No mandatory audit, claim checker or provenance check.
+- No maintained piece-production ceremony: no manifest rules that a check enforces on the author.
+- No required third-party tool beyond `ffmpeg` and a synthetic voice.
+- No media binaries in Git: Tudeo regenerates every output from YAML, scripts and recorded takes. The takes live outside
+  Git, in a backed-up directory that the piece YAML names (TQ7).
+
+## 14. Subject projects
+
+The workflow needs public subjects that exercise every form, and the author's two intended series supply most of them.
+
+| Subject | Forms it exercises | Role |
+|---|---|---|
+| **Tableaux** ([`tableaux`](https://github.com/nbyoung/tableaux), [`tablo`](https://github.com/nbyoung/tablo), [`tabloio`](https://github.com/nbyoung/tabloio), [`tablotui`](https://github.com/nbyoung/tablotui), [`tableaud`](https://github.com/nbyoung/tableaud)) | text, terminal-static and -interactive (`tabloio`), a full-screen TUI (`tablotui`), screen-capture of a browser (`tableaud serve`), vector (the gate ladder, the task tree, junctions) | **First series and pilot.** The first piece comes from here (TQ6): a short "plan that lives in Git" piece over a small demonstration repository |
+| **OKOS** ([okos.foundation](https://okos.foundation)) | text, vector (the published figures), a published brand with marks and palette | **Second series.** Exercises brand import and a governance or commercial theme beside a technical one |
+| **Tudeo itself** | terminal-interactive, vector (the workflow), text | A self-demonstration that the project produces as it matures; a cheap regression subject |
+| **A small, stable third-party command-line tool**, such as `jq` | terminal-static and -interactive only | A control subject the author knows little about, testing extraction without the author's own knowledge. Practice only: no publication under another project's name |
+
+No public subject yet exercises the photograph and video forms; a hardware subject supplies them when one becomes
+public.
+
+## 15. The plan
+
+The plan follows [Tableaux](https://github.com/nbyoung/tableaux) 0.5.0 with the software gate set. Run
+`tabloio tableau` in a clone, or read [`TABLEAUX.md`](../TABLEAUX.md), for its current state.
+
+### 15.1 Tasks
+
+The walking skeleton comes first, and each form's renderer then climbs the fidelity ladder independently.
+
+| Order | Task | Outcome |
+|---|---|---|
+| 1 | [`fcb6`](../.tableaux/tasks/fcb6.yaml) **Walking skeleton** | Piece YAML to scratch cut: `piper` narration over proxy cards, assembled by `ffmpeg`, for one real Tableaux piece |
+| 2 | [`6d63`](../.tableaux/tasks/6d63.yaml) **Tudeo languages** | YAML schemas for brand, theme, programme, series and piece, and `tudeo check` |
+| 3 | [`a214`](../.tableaux/tasks/a214.yaml) **Visual motifs** | Brand and theme application across every form; Tableaux and OKOS motifs |
+| 4 | [`8f24`](../.tableaux/tasks/8f24.yaml) **Extraction brief** | `tudeo brief extract` and its prompt, producing a usable first piece from a subject |
+| 5 | [`38b5`](../.tableaux/tasks/38b5.yaml) **Text scenes** | Styled title, section and point cards |
+| 6 | [`082b`](../.tableaux/tasks/082b.yaml) **Terminal scenes** | Static and interactive terminal forms, on VHS 2 tapes or CVT directly |
+| 7 | [`0ed2`](../.tableaux/tasks/0ed2.yaml) **Vector scenes** | Static SVG with theme styling, then Manim animation |
+| 8 | [`6ad6`](../.tableaux/tasks/6ad6.yaml) **Screen-capture scenes** | Browser capture, then OBS-driven application capture |
+| 9 | [`d28b`](../.tableaux/tasks/d28b.yaml) **Photograph and video scenes** | Framing, trimming, pan and zoom |
+| 10 | [`043c`](../.tableaux/tasks/043c.yaml) **Narration takes** | Recording guidance, take placement and captions |
+| 11 | [`3fac`](../.tableaux/tasks/3fac.yaml) **Content audit** | `tudeo audit`, its brief and its record |
+| 12 | [`6e8c`](../.tableaux/tasks/6e8c.yaml) **Platform support** | Debian native and WSL2 with WSLg; Windows-side OBS controlled from WSL2 |
+| 13 | [`cd86`](../.tableaux/tasks/cd86.yaml) **Tableaux series** | The first series, produced with Tudeo in its own production repository (TQ7) |
+| 14 | [`78c5`](../.tableaux/tasks/78c5.yaml) **OKOS series** | The second series |
+
+### 15.2 Contributions
+
+Agents contribute at every gate. The root task states the defaults every task inherits: an agent contributes at each
+junction, on the model the junction names, and the owner reviews at the strategic gates, `mockup`, `design`, `validate`
+and `release`. The owner's authorisation of a task stands as the review of its definition. The owner contributes in
+person only where a task's own junctions say so, such as a voice take.
+
+### 15.3 Pieces as tasks
+
+Each piece is a Tableaux task in its programme's production repository, which forms a subproject of the series task
+(TQ13). A piece's progress maps onto the gates:
+
+| Gate | A piece completes it when |
+|---|---|
+| `defined` | The piece YAML states its scenes and scripts |
+| `mockup` | The scratch cut exists |
+| `function` | Every scene renders in its own form at sketch fidelity or better |
+| `design` | Every scene reaches rendered fidelity |
+| `implementation` | Every scene's narration reaches final fidelity: the human take, or the synthetic voice the author accepts for release (TQ4) |
+| `unit`, `integrate` | Not applicable |
+| `validate` | The author or test viewers judge the piece effective |
+| `release` | The piece is published, with an audit suggested before it |
+
+## 16. Rulings
+
+The author ruled these questions on 2026-12-10.
+
+| # | Question | Ruling |
+|---|---|---|
+| TQ1 | Does Tudeo adopt the vocabulary in § 3, in particular *series* for a themed piece set? | Adopt it |
+| TQ2 | Does a level above the programme exist? | No: a programme and its series suffice until a second programme shares a brand |
+| TQ3 | Does the fidelity ladder in § 4.2 hold four levels, independently for visual and narration? | Adopt it |
+| TQ4 | Does a released piece ever carry synthetic narration? | Allow it at the author's choice; expedience favours it for pieces that age fast |
+| TQ5 | Does a cue alignment by word position, § 4.1, suffice? | Adopt it; revisit only if a series shows confusing misalignment |
+| TQ6 | Which subject hosts the first piece? | Tableaux, over a small demonstration repository that `tabloio` operates |
+| TQ7 | Where do pieces live: in `tudeo`, in each subject's repository, or in one production repository per programme? Where do recorded takes live? | A production repository per programme; takes outside Git, in a backed-up directory that the piece YAML names. Git LFS stays available if the author later wants the takes versioned |
+| TQ8 | Which language implements `tudeo`? | Go |
+| TQ9 | How far does Windows support reach in the first release? | Debian and WSL2 with WSLg; Windows-side OBS controlled from WSL2 for screen capture; no native Windows build at first |
+| TQ10 | Does OBS Studio render and lay out the composition, or only capture? | Only capture; `ffmpeg` composes |
+| TQ11 | VHS 2.0 runs on CVT, so the two candidates form one stack. Does Tudeo start on VHS 2 tapes or embed CVT directly? | Start with VHS 2 tapes; embed CVT (`charm.land/cvt`) if `tudeo` needs finer control |
+| TQ12 | Does the first scope include publication to a video host? | No; a final file, captions and a transcript |
+| TQ13 | Do pieces become Tableaux tasks, with the gate mapping of § 15.3? | Yes, in the production repository, as a subproject of the series task |
+| TQ14 | Does Tudeo carry the MIT licence? | Yes |
