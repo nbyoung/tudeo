@@ -1,0 +1,57 @@
+# Mockup sample: pieces/t01-plan-in-git.audit.yaml in the production workspace, committed beside the piece.
+# tudeo audit --record writes it; the file holds the latest audit only, and Git keeps the earlier ones (M4).
+# The author sets each finding's disposition by editing this file; tudeo writes every other field.
+# This copy shows the record after the author has acted on the audit of 2026-12-14 (see transcript.md).
+piece: t01-plan-in-git
+audit:
+  date: 2026-12-14
+  brief: 2026-12-14T10:42:07Z
+  recorder: noreply@anthropic.com        # from git config user.email, as the Tableaux tools read it
+  model: claude-sonnet-5-5               # optional: the agent's model, where the recorder states it
+  sources:
+    - id: tableaux
+      url: https://github.com/nbyoung/tableaux
+      trunk: main
+      paths: [README.md, SYNTAX.md]
+      cited: 6090e39a152f70e142e2f0ccbef2cda4deb65e95   # the piece's citation when the brief was composed
+      read: cbcb3a20dfd2400c228087fa4f6f796ced7fb03c    # the trunk's tip the brief gave; the suggestion measures from here
+findings:
+  - id: F1
+    scene: ladder
+    kind: tip-only
+    claim: Each gate retires one dominant risk, from building the wrong thing to shipping something nobody can reproduce.
+    evidence: [tableaux cbcb3a2 SYNTAX.md:215-229, tableaux cbcb3a2 README.md:113]
+    note: At 6090e39 neither file names a risk for any gate; 78831a6 adds the risk ladder with language 0.5.0.
+    suggestion: 'Advance the tableaux citation to cbcb3a2.'
+    disposition: fixed                   # the author advanced the citation to cbcb3a2
+  - id: F2
+    scene: ladder
+    kind: imprecise
+    claim: "Every task climbs the same ladder of gates: defined, mockup, functional prototype, design, implementation, unit, integrate, validate and release."
+    evidence: [tableaux cbcb3a2 README.md:78, tableaux cbcb3a2 README.md:111, tableaux cbcb3a2 README.md:150]
+    note: Each project defines its ladder in gates.yaml; a project may add physical gates, and a junction may exempt a task from a gate.
+    suggestion: 'Say "the software gate set", or "every task in a project climbs its ladder".'
+    disposition: open
+  - id: F3
+    scene: agents
+    kind: contradicted
+    claim: A person reviews the agent's work wherever the plan says so.
+    evidence: [tableaux cbcb3a2 README.md:249]
+    note: "Review is the default: an agent's work has a reviewer unless the junction waives review."
+    suggestion: '"A person reviews the agent''s work unless the plan waives review."'
+    disposition: fixed                   # the author rewrote the narration and the third point
+  - id: F4
+    scene: title
+    kind: unsupported
+    claim: "Most project plans live somewhere other than the work they plan: a spreadsheet, a ticket tracker, a slide."
+    note: A claim about common practice, not about Tableaux; no cited source makes it.
+    disposition: dismissed
+    reason: Framing, not a claim about Tableaux   # the author's words; the next brief passes them on
+  - id: F5
+    scene: queue
+    kind: uncited
+    claim: "Steps: type tabloio queue (the output the rendered scene shows)"
+    evidence: [tableaux cbcb3a2 README.md:51]
+    note: At rendered fidelity the scene shows tabloio's own output, and the piece does not cite tabloio.
+    suggestion: 'Cite https://github.com/nbyoung/tabloio at the release the capture uses.'
+    disposition: open                    # waits for the terminal capture (082b) to fix a tabloio release

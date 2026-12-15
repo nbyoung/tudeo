@@ -1,0 +1,57 @@
+# Mockup sample: the findings an agent writes to cuts/audit/t01-plan-in-git/findings.yaml for brief.md.
+# The mockup's author read README.md and SYNTAX.md at 6090e39 and cbcb3a2 to write them; no tudeo run produced them.
+piece: t01-plan-in-git
+brief: 2026-12-14T10:42:07Z
+findings:
+  - scene: ladder
+    claim: Each gate retires one dominant risk, from building the wrong thing to shipping something nobody can reproduce.
+    kind: tip-only
+    evidence:
+      - { source: tableaux, commit: cbcb3a2, path: SYNTAX.md, lines: 215-229 }
+      - { source: tableaux, commit: cbcb3a2, path: README.md, lines: 113 }
+    note: >
+      At 6090e39 neither file names a risk for any gate; 78831a6 adds the risk ladder with language 0.5.0. The
+      visual's describe, "each rung labelled with the risk it retires", rests on the same text.
+    suggestion: Advance the tableaux citation to cbcb3a2.
+
+  - scene: ladder
+    claim: "Every task climbs the same ladder of gates: defined, mockup, functional prototype, design, implementation, unit, integrate, validate and release."
+    kind: imprecise
+    evidence:
+      - { source: tableaux, commit: cbcb3a2, path: README.md, lines: 78 }
+      - { source: tableaux, commit: cbcb3a2, path: README.md, lines: 111 }
+      - { source: tableaux, commit: cbcb3a2, path: README.md, lines: 150 }
+    note: >
+      Each project defines its ladder in gates.yaml. The sources offer the software gate set as the usual copy, a
+      project may add the performance or reliability gate, and a not-applicable junction exempts a task from a gate.
+      The layout scene's "the ladder every task climbs" says the same within one project, which holds.
+    suggestion: Say "the software gate set", or "every task in a project climbs its ladder".
+
+  - scene: agents
+    claim: A person reviews the agent's work wherever the plan says so.
+    kind: contradicted
+    evidence:
+      - { source: tableaux, commit: cbcb3a2, path: README.md, lines: 249 }
+    note: >
+      Review is the default, not the exception: an agent's work at a gate has a reviewer unless the junction waives
+      review, the nearest person among the assignee and the authorities where the junction names none. The visual's
+      third point says the same as the narration. 6090e39 states it identically.
+    suggestion: '"A person reviews the agent''s work unless the plan waives review."'
+
+  - scene: title
+    claim: "Most project plans live somewhere other than the work they plan: a spreadsheet, a ticket tracker, a slide."
+    kind: unsupported
+    note: >
+      A claim about common practice, not about Tableaux; no cited source makes it. It frames the piece, and the
+      author may keep it as framing.
+
+  - scene: queue
+    claim: "Steps: type tabloio queue (the output the rendered scene shows)"
+    kind: uncited
+    evidence:
+      - { source: tableaux, commit: cbcb3a2, path: README.md, lines: 51 }
+    note: >
+      README.md supports the narration. At rendered fidelity the scene shows tabloio's own output, which tabloio's
+      release decides, and the piece does not cite tabloio.
+    suggestion: Cite https://github.com/nbyoung/tabloio at the release the capture uses.
+previous: {}
