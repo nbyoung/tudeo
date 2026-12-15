@@ -1,0 +1,8 @@
+# The author's stub for the third piece, not yet extracted. The brief for t02-gates reads its title and aim, so
+# that t02 leaves the roles to it (M4).
+piece: t03-roles
+title: Who may do what
+series: tableaux-technical
+estimate: 3m
+goals:
+  aim: "A practitioner sees who answers for a task, who does each gate's work, and who reviews it: assignees, contributors and reviewers, people and agents alike."

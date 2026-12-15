@@ -1,0 +1,72 @@
+# The author's session, mocked. tudeo brief extract does not exist yet: its lines below are drawn, not run.
+# The tudeo cut lines at the end are the walking skeleton's real output (the function prototype on main) for
+# t02-gates.yaml; the design (fcb6, D12) prefixes each warning with <file>:<line>:<column>.
+
+# 1. The author writes the stub (workspace/pieces/t02-gates.yaml) and asks for the brief. The brief goes to
+#    standard output, as tabloio queue --brief writes its brief; the report goes to standard error.
+
+$ tudeo brief extract pieces/t02-gates.yaml > /tmp/t02-gates.brief.md
+tudeo: workspace . (programme tableaux)
+tudeo: piece t02-gates, 2 of 3 in series tableaux-technical
+tudeo: goals: aim, 3 takeaways, 3 to show, 3 to avoid, 6 to read
+tudeo: series: audience, thread; previous piece t01-plan-in-git (10 scenes) quoted; next piece t03-roles (aim)
+tudeo: pinning 5 sources at their trunk tips
+  tableaux   https://github.com/nbyoung/tableaux   main  cbcb3a20dfd2
+  tablo      https://github.com/nbyoung/tablo      main  001b5ad4158c
+  tabloio    https://github.com/nbyoung/tabloio    main  78f9da041b9a
+  tablotui   https://github.com/nbyoung/tablotui   main  f547905b8d78
+  tableaud   https://github.com/nbyoung/tableaud   main  77580a837a60
+tudeo: brief written: 191 lines, prompt extract/1
+
+# 2. The variants the author meets most.
+
+$ tudeo brief extract pieces/t01-plan-in-git.yaml
+pieces/t01-plan-in-git.yaml:8:1: warning: the piece states no goals; the brief asks the agent to infer the aim from the title and the series
+tudeo: pieces/t01-plan-in-git.yaml already holds 10 scenes; extraction starts from a stub, and the refinement brief revises a piece (--force re-extracts)
+
+$ tudeo brief extract pieces/t02-gates.yaml --offline > /tmp/t02-gates.brief.md
+tudeo: --offline: 5 sources unpinned; the brief asks the agent to cite the commit it reads
+tudeo: brief written: 188 lines, prompt extract/1
+
+# 3. The author pastes the brief into an agent's session. The agent reads the sources at the pinned commits,
+#    completes pieces/t02-gates.yaml (t02-gates.yaml beside this file) and, with the tools present, cuts it:
+
+$ tudeo cut pieces/t02-gates.yaml
+warning: piece: unknown field "goals" ignored
+warning: scene one-ladder: unknown field "cites" ignored
+warning: scene ladder: unknown field "cites" ignored
+warning: scene gate-entry: unknown field "cites" ignored
+warning: scene status-file: unknown field "cites" ignored
+warning: scene record: unknown field "cites" ignored
+warning: scene git-supplies: unknown field "cites" ignored
+warning: scene review: unknown field "cites" ignored
+warning: scene roll-up: unknown field "cites" ignored
+warning: scene browser: unknown field "cites" ignored
+ 1/11 title            11.4s rendered
+ 2/11 one-ladder       15.6s rendered
+ 3/11 ladder           20.7s rendered
+ 4/11 gate-entry       17.4s rendered
+ 5/11 status-file      18.2s rendered
+ 6/11 record           11.3s rendered
+ 7/11 git-supplies     16.7s rendered
+ 8/11 review           20.0s rendered
+ 9/11 roll-up          16.9s rendered
+10/11 browser          12.9s rendered
+11/11 close             8.3s rendered
+cuts/t02-gates.mp4: 169.3s in 206.2s
+cuts/t02-gates.mp4
+# (206 s with --fresh on a host busy with other work; an earlier full cut of a near-identical piece took 68 s.)
+
+# 4. The agent's reply ends with its open points (the sample's, from writing t02-gates.yaml against the brief):
+
+Open points
+- Invented: the weather station's title for 4e2b, the enclosure and the firmware tasks, the note
+  "Prototype board ordered", and every status in roll-up. The sources name 9f31 "Sensor board" and
+  4e2b as its parent only through the first piece.
+- Simplified: git-supplies says "the newest commit that changed the file"; the README's deciding commit
+  also counts a commit with a Reaffirmed: trailer. Reaffirmation belongs nowhere in this piece's goals.
+- Uncertain: the review scene runs tabloio record with --reason review before the reviewer's commit;
+  the README states the rule, not the command order, so the order follows the hand-off that
+  tabloio queue --brief describes.
+- Weakest takeaway: the third (Git supplies the review) rests on one scene, review.
+- Cut first if long: browser, then one-ladder.

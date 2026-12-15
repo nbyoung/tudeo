@@ -1,0 +1,13 @@
+# The Tableaux production workspace's programme file, as 6d63's sketch in DESCRIPTION.md § 9 has it.
+# tudeo brief extract reads the sources' ids and URLs from here and pins each at its trunk tip.
+programme: tableaux
+title: Tableaux
+brand: tableaux
+sources:
+  - { id: tableaux, url: https://github.com/nbyoung/tableaux }
+  - { id: tablo, url: https://github.com/nbyoung/tablo }
+  - { id: tabloio, url: https://github.com/nbyoung/tabloio }
+  - { id: tablotui, url: https://github.com/nbyoung/tablotui }
+  - { id: tableaud, url: https://github.com/nbyoung/tableaud }
+series:
+  - tableaux-technical

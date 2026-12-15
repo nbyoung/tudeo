@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" font-family="DejaVu Sans, sans-serif" font-size="13">
+  <title>Extraction (8f24): inputs, brief, agent, piece, cut, and the neighbouring tasks</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="640" fill="#ffffff"/>
+  <text x="20" y="30" font-size="18" font-weight="bold">Extraction, end to end (8f24 mockup sketch)</text>
+  <text x="20" y="50" fill="#555">Solid boxes: what 8f24 delivers. Dashed boxes: neighbouring tasks, named by id, at the interface each meets.</text>
+
+  <!-- Inputs -->
+  <g>
+    <rect x="20" y="80" width="250" height="78" rx="6" fill="#eef3fb" stroke="#4a6fa5"/>
+    <text x="32" y="102" font-weight="bold">programme.yaml</text>
+    <text x="32" y="122">sources: id and URL of each</text>
+    <text x="32" y="140">repository (tableaux, tablo, ...)</text>
+
+    <rect x="20" y="172" width="250" height="78" rx="6" fill="#eef3fb" stroke="#4a6fa5"/>
+    <text x="32" y="194" font-weight="bold">series/tableaux-technical.yaml</text>
+    <text x="32" y="214">audience, thread, piece order</text>
+    <text x="32" y="232">(goals for the whole series)</text>
+
+    <rect x="20" y="264" width="250" height="96" rx="6" fill="#eef3fb" stroke="#4a6fa5"/>
+    <text x="32" y="286" font-weight="bold">pieces/t02-gates.yaml (stub)</text>
+    <text x="32" y="306">title, estimate, goals: aim,</text>
+    <text x="32" y="324">takeaways, show, avoid, read</text>
+    <text x="32" y="342">(the author writes it; M3)</text>
+
+    <rect x="20" y="374" width="250" height="60" rx="6" fill="#eef3fb" stroke="#4a6fa5"/>
+    <text x="32" y="396" font-weight="bold">pieces/t01, t03 (neighbours)</text>
+    <text x="32" y="416">narration of t01; aim of t03 (M4)</text>
+  </g>
+
+  <!-- Command -->
+  <rect x="330" y="190" width="220" height="140" rx="6" fill="#fdf3e1" stroke="#b07a1a" stroke-width="2"/>
+  <text x="342" y="214" font-weight="bold" font-family="DejaVu Sans Mono, monospace">tudeo brief extract</text>
+  <text x="342" y="238">pins each source at its</text>
+  <text x="342" y="256">trunk tip (git ls-remote)</text>
+  <text x="342" y="280">fills prompt extract/1,</text>
+  <text x="342" y="298">embedded in tudeo (M8)</text>
+  <text x="342" y="320" fill="#555">brief to stdout, report to stderr</text>
+
+  <path d="M270,119 L330,220" stroke="#333" fill="none" marker-end="url(#a)"/>
+  <path d="M270,211 L330,245" stroke="#333" fill="none" marker-end="url(#a)"/>
+  <path d="M270,312 L330,285" stroke="#333" fill="none" marker-end="url(#a)"/>
+  <path d="M270,404 L330,315" stroke="#333" fill="none" marker-end="url(#a)"/>
+
+  <!-- Brief -->
+  <rect x="600" y="210" width="150" height="100" rx="6" fill="#ffffff" stroke="#b07a1a"/>
+  <text x="612" y="234" font-weight="bold">brief.md</text>
+  <text x="612" y="256">goals, series,</text>
+  <text x="612" y="274">pinned sources,</text>
+  <text x="612" y="292">rules, hand-back</text>
+  <path d="M550,260 L600,260" stroke="#333" fill="none" marker-end="url(#a)"/>
+
+  <!-- Agent -->
+  <rect x="800" y="200" width="170" height="120" rx="6" fill="#f1f8ee" stroke="#4f8a3c"/>
+  <text x="812" y="224" font-weight="bold">Agent session</text>
+  <text x="812" y="246">reads the sources at</text>
+  <text x="812" y="264">the pinned commits (M1)</text>
+  <text x="812" y="286">writes scenes; runs</text>
+  <text x="812" y="304">tudeo cut if present (M9)</text>
+  <path d="M750,260 L800,260" stroke="#333" fill="none" marker-end="url(#a)"/>
+
+  <!-- Sources -->
+  <rect x="800" y="80" width="170" height="78" rx="6" fill="#ffffff" stroke="#777" />
+  <text x="812" y="102" font-weight="bold">github.com/nbyoung</text>
+  <text x="812" y="122">tableaux, tablo, tabloio,</text>
+  <text x="812" y="140">tablotui, tableaud</text>
+  <path d="M885,158 L885,200" stroke="#333" fill="none" marker-end="url(#a)"/>
+
+  <!-- Piece -->
+  <rect x="1010" y="190" width="170" height="140" rx="6" fill="#eef3fb" stroke="#4a6fa5" stroke-width="2"/>
+  <text x="1022" y="214" font-weight="bold">t02-gates.yaml</text>
+  <text x="1022" y="236">stub + sources +</text>
+  <text x="1022" y="254">11 scenes, 5 forms,</text>
+  <text x="1022" y="272">narration, cites (M2),</text>
+  <text x="1022" y="290">every visual a proxy</text>
+  <text x="1022" y="312" fill="#555">open points in reply</text>
+  <path d="M970,260 L1010,260" stroke="#333" fill="none" marker-end="url(#a)"/>
+
+  <!-- Cut -->
+  <rect x="1010" y="380" width="170" height="80" rx="6" fill="#fdf3e1" stroke="#b07a1a"/>
+  <text x="1022" y="404" font-weight="bold" font-family="DejaVu Sans Mono, monospace">tudeo cut</text>
+  <text x="1022" y="426">scratch cut, 2m49s</text>
+  <text x="1022" y="444">warns: goals, cites</text>
+  <path d="M1095,330 L1095,380" stroke="#333" fill="none" marker-end="url(#a)"/>
+
+  <rect x="760" y="390" width="200" height="60" rx="6" fill="#ffffff" stroke="#777"/>
+  <text x="772" y="414" font-weight="bold">The author watches</text>
+  <text x="772" y="434">and directs the next round</text>
+  <path d="M1010,420 L960,420" stroke="#333" fill="none" marker-end="url(#a)"/>
+
+  <!-- Neighbours -->
+  <g stroke-dasharray="6 4" fill="none" stroke="#777">
+    <rect x="20" y="480" width="270" height="140" rx="6"/>
+    <rect x="310" y="480" width="270" height="140" rx="6"/>
+    <rect x="600" y="480" width="270" height="140" rx="6"/>
+    <rect x="890" y="480" width="290" height="140" rx="6"/>
+  </g>
+  <text x="32" y="502" font-weight="bold">6d63 Tudeo languages</text>
+  <text x="32" y="522">owns the schemas: goals on the</text>
+  <text x="32" y="540">piece, audience and thread on the</text>
+  <text x="32" y="558">series, cites on the scene; until</text>
+  <text x="32" y="576">then the cut warns of each (M8 of</text>
+  <text x="32" y="594">fcb6) and goes on</text>
+
+  <text x="322" y="502" font-weight="bold">fcb6 Walking skeleton</text>
+  <text x="322" y="522">the cut that judges the brief;</text>
+  <text x="322" y="540">its proxy card sets the limits</text>
+  <text x="322" y="558">the brief states: 64-character</text>
+  <text x="322" y="576">terminal lines, no emoji, about</text>
+  <text x="322" y="594">50 words per caption; A8 quoting</text>
+
+  <text x="612" y="502" font-weight="bold">3fac Content audit</text>
+  <text x="612" y="522">reads the pinned commits as its</text>
+  <text x="612" y="540">baseline and the cites as its</text>
+  <text x="612" y="558">claim-to-source map</text>
+  <text x="612" y="582" font-weight="bold">a214 Visual motifs</text>
+  <text x="612" y="602">no input: proxies take no theme</text>
+
+  <text x="902" y="502" font-weight="bold">cd86 Tableaux series, 78c5 OKOS</text>
+  <text x="902" y="522">use the brief from 8f24's function</text>
+  <text x="902" y="540">gate; OKOS's sources include its</text>
+  <text x="902" y="558">published site, so a source may</text>
+  <text x="902" y="576">be a page with no commit to pin</text>
+  <text x="902" y="594">(M1)</text>
+</svg>

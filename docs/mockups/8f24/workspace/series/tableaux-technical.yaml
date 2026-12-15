@@ -1,0 +1,13 @@
+# The series file. The cut reads series, pieces, voice and captions (fcb6 design, D3); the extraction brief
+# also reads audience and thread, the series-level half of the author's goals (M3, M4).
+series: tableaux-technical
+title: Tableaux for practitioners
+theme: tableaux-technical
+voice: en_US-bryce-medium
+audience: >
+  Engineers and technical leads who use Git every day and plan their work in a tracker today. They know branches,
+  commits and trailers; they know nothing of Tableaux beyond the series' earlier pieces.
+thread: >
+  Each piece takes one structure of the method, shows the file that holds it, then the command that operates it,
+  over one small demonstration repository: a weather station (task 4e2b) whose first child is a sensor board (9f31).
+pieces: [t01-plan-in-git, t02-gates, t03-roles]

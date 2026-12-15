@@ -1,0 +1,28 @@
+# The author's stub for the second piece: what the author writes before extraction. tudeo brief extract reads it,
+# and the agent completes this same file with sources and scenes (M3). The goals stay in the piece afterwards, where
+# the review, refinement and audit briefs find them.
+piece: t02-gates
+title: One task climbs the ladder
+series: tableaux-technical
+estimate: 3m
+goals:
+  aim: A practitioner sees how one task moves from gate to gate, and what Git records at each step.
+  takeaways:
+    - The gates file defines one ladder for every task, and each gate names the risk it retires
+    - A status file records the last gate a task completed and its state towards the next
+    - Git supplies the date, the recorder and the review; no file stores them
+  show:
+    - the status file of the sensor board, task 9f31
+    - tabloio record and tabloio review operating it
+    - a parent's status rolled up from its children
+  avoid:
+    - the physical gates
+    - subprojects and recursive junctions
+    - language versions
+  read:
+    - tableaux:README.md#gates
+    - tableaux:README.md#status
+    - tableaux:README.md#history
+    - tableaux:SYNTAX.md#the-software-gate-set
+    - tableaux:SYNTAX.md#statusidyaml
+    - tabloio:README.md#what-it-does

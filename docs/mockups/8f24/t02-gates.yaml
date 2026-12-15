@@ -1,0 +1,172 @@
+# The piece an agent returns from brief.md: the author's stub (workspace/pieces/t02-gates.yaml), completed with
+# sources and scenes. Every visual is a proxy. The mockup's author wrote it by following the brief against the
+# sources at the pinned commits; it is a sample of the brief's output, and its content belongs to the series (cd86).
+piece: t02-gates
+title: One task climbs the ladder
+series: tableaux-technical
+estimate: 3m
+goals:
+  aim: A practitioner sees how one task moves from gate to gate, and what Git records at each step.
+  takeaways:
+    - The gates file defines one ladder for every task, and each gate names the risk it retires
+    - A status file records the last gate a task completed and its state towards the next
+    - Git supplies the date, the recorder and the review; no file stores them
+  show:
+    - the status file of the sensor board, task 9f31
+    - tabloio record and tabloio review operating it
+    - a parent's status rolled up from its children
+  avoid:
+    - the physical gates
+    - subprojects and recursive junctions
+    - language versions
+  read:
+    - tableaux:README.md#gates
+    - tableaux:README.md#status
+    - tableaux:README.md#history
+    - tableaux:SYNTAX.md#the-software-gate-set
+    - tableaux:SYNTAX.md#statusidyaml
+    - tabloio:README.md#what-it-does
+sources:
+  - { id: tableaux, url: https://github.com/nbyoung/tableaux, commit: cbcb3a20dfd2400c228087fa4f6f796ced7fb03c, paths: [README.md, SYNTAX.md] }
+  - { id: tabloio, url: https://github.com/nbyoung/tabloio, commit: 78f9da041b9a708c7282ae3b9fe57a6c8ca7848b, paths: [README.md] }
+  - { id: tableaud, url: https://github.com/nbyoung/tableaud, commit: 77580a837a60a86b2b4076d1a1f79cfa3c5e2028, paths: [README.md] }
+scenes:
+  - id: title
+    form: text
+    visual: { heading: One task climbs the ladder, subheading: "Tableaux, part 2" }
+    narration: |
+      Last time, the plan moved into Git. Now we follow one task, the sensor board, up the ladder of gates,
+      and watch what each step leaves behind.
+
+  - id: one-ladder
+    form: text
+    cites: [tableaux:README.md#gates, tableaux:SYNTAX.md#the-software-gate-set]
+    visual:
+      heading: One ladder for every task
+      points:
+        - The gates file lists the gates in order
+        - Every task climbs the same gates
+        - Most projects copy the software gate set
+    narration: |
+      The gates file lists a project's gates in order, and every task climbs the same ones.
+      Few projects write that list from nothing. They copy the software gate set that the Tableaux syntax publishes.
+
+  - id: ladder
+    form: vector
+    cites: [tableaux:SYNTAX.md#the-software-gate-set]
+    visual:
+      describe: >
+        The software gate set as a ladder, bottom to top: defined, mockup, function, design, implementation, unit,
+        integrate, validate, release. Beside each rung, the risk it retires in a few words. Braces on the left group
+        the rungs: what (defined, mockup), whether it can work (function), how (design, implementation), and
+        whether it does work (unit to release).
+    narration: |
+      Defined and mockup settle what the task delivers. The functional prototype shows that the technology can
+      do it, and design and implementation show how. Unit and integrate check the solution against its
+      specification, validate checks it against the need, and release makes it controllable.
+
+  - id: gate-entry
+    form: terminal-static
+    cites: [tableaux:README.md#gates, tableaux:SYNTAX.md#the-software-gate-set]
+    visual:
+      lines:
+        - "$ grep -A8 'key: mockup' .tableaux/gates.yaml"
+        - "  - key: mockup"
+        - "    symbol: <pushpin>"
+        - "    name: Mockup"
+        - "    criteria: A mockup conveys the outcome and its essential ..."
+        - "    risk: The task delivers the wrong outcome, one its ..."
+        - "    conditions:"
+        - "      - The mockup depicts each aspect of the outcome ..."
+        - "    guidance:"
+    narration: |
+      Each gate states what completes it. The criteria give the one-line summary, and the risk names what the gate
+      retires: here, building the wrong thing. The conditions are what a reviewer checks. The guidance advises,
+      and binds no one.
+
+  - id: status-file
+    form: terminal-static
+    cites: [tableaux:README.md#status, tableaux:SYNTAX.md#statusidyaml]
+    visual:
+      lines:
+        - "$ cat .tableaux/status/9f31.yaml"
+        - "gate: mockup"
+        - "state: nominal"
+        - "note: Prototype board ordered"
+    narration: |
+      A task's progress is one small file. It names the last gate the task has completed, and its state towards
+      the next: nominal, at risk or stalled. The sensor board has passed its mockup, and its functional prototype
+      is on its way.
+
+  - id: record
+    form: terminal-interactive
+    cites: [tabloio:README.md#what-it-does, tableaux:README.md#status]
+    visual:
+      steps:
+        - type: tabloio record 9f31 --gate function --state nominal --yes
+        - wait: 3s
+        - type: cat .tableaux/status/9f31.yaml
+        - wait: 2s
+    narration: |
+      When the prototype works, its contributor records the step. tabloio writes the status file and makes the
+      commit, and shows the commit before it makes it.
+
+  - id: git-supplies
+    form: text
+    cites: [tableaux:README.md#status, tableaux:README.md#history]
+    visual:
+      heading: Git supplies the rest
+      points:
+        - "Date: the deciding commit's author date"
+        - "Recorder: its author"
+        - "History: the status file's log"
+    narration: |
+      The file holds no date and no name. Git supplies both: the newest commit that changed the file gives the
+      date and the recorder, and the file's log is the task's whole status history. Nothing stores the history twice.
+
+  - id: review
+    form: terminal-interactive
+    cites: [tableaux:README.md#status, tabloio:README.md#what-it-does]
+    visual:
+      steps:
+        - type: tabloio record 9f31 --state nominal --reason review --yes
+        - wait: 2s
+        - type: tabloio review 9f31 design
+        - wait: 2s
+        - type: git log -1 --format=%B
+        - wait: 2s
+    narration: |
+      Some gates need a reviewer. At design, the contributor hands the work over with the reason review.
+      The reviewer accepts it with a commit that carries the trailer Reviewed, 9f31 design.
+      A status past design counts only once that commit exists.
+
+  - id: roll-up
+    form: vector
+    cites: [tableaux:README.md#status]
+    visual:
+      describe: >
+        A small tree. At the top, the weather station 4e2b, with no status file of its own. Below it three children:
+        the sensor board 9f31 at design, nominal; the enclosure at mockup, at risk; the firmware at mockup, nominal.
+        Arrows rise from the two children at mockup, the earliest gate, and the enclosure's state, the most severe
+        there, lights up as the parent's: mockup, at risk.
+    narration: |
+      A parent has no status file. Its status derives from its children: the earliest gate among them, and the most
+      severe state at that gate. So the weather station reads mockup, at risk, until the enclosure recovers.
+
+  - id: browser
+    form: screen-capture
+    cites: [tableaud:README.md]
+    visual:
+      describe: >
+        tableaud serve at http://127.0.0.1:8642/ in a browser: the weather station expanded to its children, with
+        the sensor board's row showing its gates across the page and its current gate marked; then the sensor
+        board's history, each step with its date and recorder.
+    narration: |
+      Every front end reads the same files and the same history. In a browser, tableaud shows the sensor board's
+      ladder, and every step it took, with who took it and when.
+
+  - id: close
+    form: text
+    visual: { heading: "One step, one commit", subheading: "Next: who may do what" }
+    narration: |
+      Each step up the ladder is one commit, and the history is its record. Next, who may take those steps.
