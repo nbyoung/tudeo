@@ -4,32 +4,32 @@
 
 Legend: `tabloio gates`.
 
-| Id | Task | ❔ | 📝 | 📌 | 🔧 | 📐 | 🧱 | 📏…🚀 ×0 |
-|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
-| [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  | 🟢👓 | 🤖👀 | 🤖 |  |
-| [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
-| [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
-| [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
-| [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
-| [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
-| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
-| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
-| [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
-| [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
-| [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
-| [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
-| [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
-| [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 |  |
+| Id | Task | ❔ | 📝 | 📌 | 🔧 | 📐 | 🧱 | 📏 | 🔗…🚀 ×0 |
+|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  | 🟢 | 🤖 | 🤖 |  |
+| [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 
-❔ undefined · 📝 defined · 📌 mockup · 🔧 function · 📐 design · 🧱 implementation · 📏 unit · 🚀 release · ⚪ undefined · 🟢 nominal · ⛔ blocked · 👓 review · 🤖 an agent contributes · 👀 a reviewer accepts.
+❔ undefined · 📝 defined · 📌 mockup · 🔧 function · 📐 design · 🧱 implementation · 📏 unit · 🔗 integrate · 🚀 release · ⚪ undefined · 🟢 nominal · ⛔ blocked · 🤖 an agent contributes · 👀 a reviewer accepts.
 
 ## Notes
 
 | Rows | Date | Note | From |
 |---|---|---|---|
 | `2576` | 2026-12-14 |  | rolled up from `6d63` Tudeo languages |
-| `fcb6` | 2026-12-14 | The design in docs/design/fcb6.md awaits review; its Decisions at review list Q1 to Q8 |  |
+| `fcb6` | 2026-12-14 | The design in docs/design/fcb6.md is accepted with rulings Q1 to Q9 |  |
 | `6d63` `a214` `8f24` `38b5` `082b` `0ed2` `6ad6` `d28b` `043c` `3fac` `6e8c` | 2026-12-14 |  |  |
 | `cd86` `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
 
