@@ -4,7 +4,7 @@
 (M6), each visual renders as a proxy card with the narration as a caption strip (M1, M3), each scene holds for its
 narration plus its pad (M2), and `ffmpeg` joins the cached segments into one MP4 (M4, M5, M9). The design keeps the
 functional prototype's pipeline and settles the thirteen unknowns that
-[`docs/function/fcb6.md`](../function/fcb6.md) leaves for this gate. Six choices shape it:
+[`docs/function/fcb6.md`](../function/fcb6.md) leaves for this gate. Seven choices shape it:
 
 - **A scene renderer seam** (D1). Every form renders through one Go interface and a registry keyed by form and
   fidelity. The proxy renderer serves every form, so a scene without a better renderer still cuts. The later form
@@ -15,6 +15,9 @@ functional prototype's pipeline and settles the thirteen unknowns that
 - **Embedded fonts and measured layout** (D4, D5). The DejaVu fonts ship inside the binary, and text wraps by its
   measured width, so a card never overflows and nothing needs discovering.
 - **Captions in pages** (D6). A caption longer than four lines splits into pages, each timed by word position (TQ5).
+- **Captions follow the voice** (D14). A `captions` setting of `auto`, `on` or `off` resolves from the scene, the piece
+  and the series, and `--captions` overrides it for one cut. `auto` burns a caption in while the narration is
+  synthetic, since captions make up for a synthetic voice's misreadings.
 - **Warnings over errors** (D12). Only input that leaves no cut to make, or makes the output ambiguous, stops a cut.
   Every warning names a file, a line and a column.
 - **Concurrent rendering** (D10). Scenes render on up to four workers, and the output stays the same whatever the
@@ -29,7 +32,7 @@ functional prototype's pipeline and settles the thirteen unknowns that
 | `cmd/tudeo` | The command line: `cut`, `version`, `help`; flags, exit codes, signals |
 | `internal/config` | The configuration file (kept from the prototype, plus a warning for unknown keys) |
 | `internal/workspace` | The workspace root and the series files (D2, D3) |
-| `internal/piece` | Parsing, positions, warnings, voice and pad resolution, speech and caption text |
+| `internal/piece` | Parsing, positions, warnings, voice, pad and captions resolution, speech and caption text |
 | `internal/scene` | The renderer interface, the fidelity ladder, the registry (D1) |
 | `internal/proxy` | The proxy card renderer for every form (D4) |
 | `internal/fonts` | The embedded fonts and text layout (D4, D5) |
@@ -81,7 +84,6 @@ type Env struct {
 type Output struct {
 	Path     string        // a 1920×1080 PNG, or an MP4 holding one H.264 stream at 1920×1080 and 30 fps
 	Duration time.Duration // 0 for a still; the clip's own length otherwise
-	Strip    bool          // the cut overlays the caption strip (proxy cards)
 }
 
 // A Renderer renders one form at one fidelity.
@@ -127,15 +129,22 @@ type Workspace struct {
 // Find returns the workspace of the piece at piecePath, falling back to cwd.
 func Find(piecePath, cwd string) (Workspace, error)
 
-// SeriesVoice returns the voice of the piece's series, or "" (D3).
-func (w Workspace) SeriesVoice(p *piece.Piece) (string, []piece.Warning)
+// Series holds what the cut reads of a piece's series (D3).
+type Series struct {
+	Name     string // "" when the piece has no series
+	Voice    string
+	Captions piece.Captions
+}
+
+// Series returns the piece's series.
+func (w Workspace) Series(p *piece.Piece) (Series, []piece.Warning)
 ```
 
-### D3. The series voice (M7)
+### D3. The series voice and captions (M7, Q9)
 
 A piece's series is `<root>/series/<name>.yaml` when the piece states `series: <name>`. Otherwise it is the series
 file under `<root>/series/` whose `pieces` list names the piece. When two files name it, the first by file name wins,
-with a warning. The cut reads only `series`, `pieces` and `voice` from a series file, and ignores the rest without
+with a warning. The cut reads only `series`, `pieces`, `voice` and `captions` from a series file, and ignores the rest without
 warning, since `tudeo check` validates series files (6d63). An unreadable or malformed series file warns and supplies
 no voice. The voice resolves from the scene, then the piece, then the series, then `default_voice`. An empty result is
 an error.
@@ -217,11 +226,14 @@ visual lasts 0 s. The audio is the narration followed by silence, cut at the hol
 silent and holds for its pad. Each scene therefore ends in at least its pad of silence, so every seam joins silence to
 silence.
 
-The caption is `Caption(narration)` laid out by D5. Up to four lines make one page, shown for the whole hold. A longer
+Where D14 shows a scene's caption, the cut draws the strip of D4 over the visual, whatever renderer delivers it. The
+caption is `Caption(narration)` laid out by D5. Up to four lines make one page, shown for the whole hold. A longer
 caption splits into pages of four lines. If `s` is the number of spoken words before a page's first word, `S` the
 spoken words in the scene and `n` the narration's duration, the page appears at `ceil30(n × s / S)`. It stays until
 the next page appears; the last page stays to the end of the hold. A `[[cue]]` marker counts as no spoken word. The
-segment's `drawtext` filters carry `enable='gte(t,a)*lt(t,b)'` with these times.
+segment's `drawtext` filters carry `enable='gte(t,a)*lt(t,b)'` with these times. Where D14 omits the caption, the
+cut draws neither the strip nor the text, and the proxy card's body keeps its box, so a card looks the same either way
+above the strip's place.
 
 ### D7. The narration cache and the narration source (M4, M6)
 
@@ -242,6 +254,8 @@ type Source interface {
 	Key(n Narration) string
 	// Audio writes a WAV to out.
 	Audio(ctx context.Context, n Narration, out string) error
+	// Synthetic reports a synthetic voice, which a caption in `auto` mode accompanies (D14). Synth returns true.
+	Synthetic() bool
 }
 
 // Synth runs the command template under `sh -c`. It replaces {voice}, {voices_dir} and {out} with single-quoted
@@ -263,7 +277,7 @@ A key is the first 16 hexadecimal digits of the SHA-256 of a canonical JSON docu
 { "version": 2, "format": "1920x1080@30 h264/yuv420p aac/48000/2 mp4",
   "scene": { "id": "...", "form": "...", "fidelity": "...", "visual": { } },
   "renderer": { "name": "proxy/1", "delivers": "proxy", "key": "" },
-  "narration": "<narration key>", "caption": "<caption text>", "pad": "600ms",
+  "narration": "<narration key>", "caption": "<caption text, or empty when omitted>", "pad": "600ms",
   "ffmpeg": "<first line of ffmpeg -version>", "fonts": "<font digest>" }
 ```
 
@@ -296,11 +310,12 @@ replaces that function to choose a take where one exists.
 package cut
 
 type Options struct {
-	Out    string // "" means <workspace root>/cuts
-	Fresh  bool
-	Jobs   int // 0 means min(4, runtime.NumCPU())
-	Config config.Config
-	Log    io.Writer // progress
+	Out      string // "" means <workspace root>/cuts
+	Fresh    bool
+	Jobs     int            // 0 means min(4, runtime.NumCPU())
+	Captions piece.Captions // CaptionsUnset means no override (D14)
+	Config   config.Config
+	Log      io.Writer // progress
 }
 
 type Result struct {
@@ -316,10 +331,10 @@ func Run(ctx context.Context, p *piece.Piece, ws workspace.Workspace, o Options)
 ```
 
 `Run` takes the lock, probes `ffmpeg` (D11), installs the fonts, and plans every scene: the voice, the pad, the
-renderer, the narration key and the segment key. It then renders the missing segments on `Jobs` workers. A worker
+renderer, the narration source, the captions mode, the narration key and the segment key. It then renders the missing segments on `Jobs` workers. A worker
 synthesises the narration if its WAV is missing, renders the visual, and encodes the segment in one `ffmpeg` run:
 a still loops (`-loop 1 -framerate 30`) and a clip extends its last frame (`tpad=stop_mode=clone`); the strip and the
-caption pages are drawn when `Output.Strip` is set; `apad` and `-t <hold>` fix the length; `libx264 -preset veryfast
+caption pages are drawn where D14 shows the caption; `apad` and `-t <hold>` fix the length; `libx264 -preset veryfast
 -pix_fmt yuv420p` and `aac -ar 48000 -ac 2` encode it. When every segment exists, the concat demuxer joins them with
 `-c copy` into `<out>/<piece>.mp4.part`, renamed into place. Progress prints one line per scene in scene order, each
 as soon as it and every earlier scene are done, so the log is the same for every `Jobs`:
@@ -362,6 +377,8 @@ The functional prototype deferred these cases. A warning prints to standard erro
 | A field of the wrong shape | Warning; the field is ignored (D4) |
 | Narration empty, or only cue markers | Warning; the scene is silent and holds for its pad |
 | `pad` not a non-negative duration | Warning; the next level's pad applies |
+| `captions` not `auto`, `on` or `off` | Warning; the next level's setting applies |
+| `--captions` not `auto`, `on` or `off` | Usage error |
 | No voice after resolution | Error |
 | Series file unreadable or malformed; two series name the piece | Warning (D3) |
 | Configuration file malformed | Error; an unknown key warns |
@@ -374,16 +391,45 @@ The functional prototype deferred these cases. A warning prints to standard erro
 
 ### D13. Command line
 
-`tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [--verbose]`, with flags before or after the piece;
+`tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [--captions auto|on|off] [--verbose]`, with flags before or after the piece;
 `tudeo version`, which prints the module version from the build information; `tudeo help`. `tudeo init`, `check`,
 `scene` and `doctor` stay with their tasks.
+
+### D14. The captions setting (Q9)
+
+```go
+package piece
+
+// Captions is a burned-in caption mode.
+type Captions int
+
+const (
+	CaptionsUnset Captions = iota // the field is absent; the next level applies
+	CaptionsAuto                  // a caption while the narration is synthetic
+	CaptionsOn                    // a caption always
+	CaptionsOff                   // no caption
+)
+
+// ParseCaptions reads a `captions` field or the --captions flag; "" means CaptionsUnset.
+func ParseCaptions(s string) (Captions, error)
+
+// ResolveCaptions returns the scene's mode: the override, then the scene, then the piece, then the series,
+// then CaptionsAuto.
+func (p *Piece) ResolveCaptions(s Scene, series, override Captions) Captions
+```
+
+`captions` is a field of the scene, the piece and the series. A scene shows its caption when its mode is `on`, or `auto`
+with a source whose `Synthetic` is true. Every narration here is synthetic, so `auto` shows every caption, as M1 has
+it. A recorded take (043c) turns `auto` off for its scene. The setting governs only captions burned into the picture;
+caption files and transcripts (§ 7, Publish) stay with 043c, which writes them whatever the setting. Switching the mode
+changes the segment key through its `caption` field alone, so it re-encodes segments and synthesises nothing.
 
 ### What the design keeps and drops
 
 It keeps the configuration file and its defaults, the template's quoting and stdin, `drawtext` with `textfile` and
 `expansion=none`, the geometry and colours, the per-scene encode, and the stream-copy concatenation. It drops the
 position in the header and the key, the whole-YAML key, the fixed font paths, the 88-character wrap, the union of
-visual fields, the error on a bad pad, and the serial loop.
+visual fields, the error on a bad pad, the serial loop, and the tie between the strip and the proxy renderer.
 
 ### Execution environments
 
@@ -408,7 +454,9 @@ scene, and one narration per scene whose speech, voice or template changed.
   captions too long for the strip; D6 pages them by § 4.1's word-position rule (TQ5).
 - **§ 7, M4 and M9.** The scene cache, `--fresh`, `cuts/` and `--out`. M4 keys the cache "by the scene's content"; D8
   reads that as the content that changes the output.
-- **§ 9 and M7, M8.** The minimum fields, the voice and pad orders, and the warnings. § 9 lists `source` among the
+- **M1 and Q9.** M1 puts the caption strip on every proxy card. Q9 keeps that as the default, `auto` with synthetic
+  narration, and lets a producer turn it off.
+- **§ 9 and M7, M8.** The minimum fields, with `captions` added by Q9, the voice and pad orders, and the warnings. § 9 lists `source` among the
   fields accepted without effect; the proxy card now shows it when `describe` is absent, which § 9 does not forbid.
 - **§ 10, M5 and M6.** The format, the template and Piper as the default. § 10 says where cuts live within a
   workspace but not how `tudeo` finds the workspace; D2 decides.
@@ -421,11 +469,12 @@ No accepted design states a row about fcb6, since this is the project's first de
 
 | # | Assumption | Confirmed by |
 |---|---|---|
-| A1 | The piece schema keeps § 9's minimum fields with D4's and D12's meanings; `tudeo check` reuses `piece.Parse` and `piece.Warning`, and the schemas replace the cut's known-field sets | 6d63 design |
+| A1 | The piece schema keeps § 9's minimum fields, `captions` at scene, piece and series level included, with D4's, D12's and D14's meanings; `tudeo check` reuses `piece.Parse` and `piece.Warning`, and the schemas replace the cut's known-field sets | 6d63 design |
 | A2 | `tudeo init` writes `programme.yaml` at the workspace root and lists `cuts/` in `.gitignore`, which D2 relies on | 6d63 design (Q6) |
 | A3 | A theme reaches renderers as a field of `scene.Env`; the proxy card stays unstyled under every theme | a214 design |
 | A4 | Each form's renderers implement `scene.Renderer` and register by form and fidelity; a missing tool is a render error, which falls back to proxy | 38b5, 082b, 0ed2, 6ad6, d28b designs |
-| A5 | A recorded take is a `narrate.Source` keyed by the take file's digest, chosen through D9; captions and transcripts derive from `piece.Caption` | 043c design |
+| A5 | A recorded take is a `narrate.Source` keyed by the take file's digest, chosen through D9, whose `Synthetic` returns false; caption files and transcripts derive from `piece.Caption`, whatever D14's setting | 043c design |
+| A9 | A caption burned over a visual above proxy fidelity omits the `[[cue]]` markers and takes its style from the theme; until then the cut draws D4's strip | 043c and a214 designs |
 | A6 | `tudeo doctor` reports from `media.Probe` and the registry | 6e8c design |
 | A7 | `sources` stays a piece-level field that the cut accepts without effect | 3fac and 6d63 designs |
 | A8 | The extraction brief quotes YAML scalars that contain a comma inside a flow mapping | 8f24 design |
@@ -458,6 +507,8 @@ Every test runs under `go test ./...` with no network and no clock: the end-to-e
 | T19 | A test renderer that fails falls back to the proxy card with a warning | D1, D12 |
 | T20 | An empty `PATH` stops the cut before any scene; a held lock stops a second cut | D11, D12 |
 | T21 | A caption of three pages renders, and the frames at each page's time differ in the strip | D6 |
+| T22 | Captions resolution: the override, the scene, the piece, the series and the default, an invalid value at each level; `auto` with a test source whose `Synthetic` is false | D14 and its D12 rows |
+| T23 | A cut with `--captions off`: `Rendered` equals the scene count and `Synthesised` 0; a frame's strip region holds only the background colour | D6, D8, D14 |
 
 Performance tests run by hand at integrate, on the reference host with Piper and the test piece. P1: a cold cut at
 `--jobs 4` takes at most 30 s. P2: a one-narration edit re-cuts in at most 8 s. P3: a re-cut with every segment cached
@@ -497,11 +548,11 @@ The validate gate applies these to the first real Tableaux piece, cut on the ref
 Each step builds and passes its tests alone:
 
 1. `internal/fonts`: the embedded fonts with `LICENSE`, `Install`, `Fit` (T7).
-2. `internal/piece` on `yaml.Node`, with `Warning` (T1, T3, T4).
+2. `internal/piece` on `yaml.Node`, with `Warning` and `Captions` (T1, T3, T4, T22).
 3. `internal/config` warning on unknown keys (T6); `internal/workspace` (T2, T5).
 4. `internal/scene` and `internal/proxy` (T9, T10, T19).
 5. `internal/media` and `internal/narrate` (T12).
-6. `internal/cut`: keys, cache layout, lock, workers, pruning, assembly (T11, T13 to T18, T20, T21).
+6. `internal/cut`: keys, cache layout, lock, workers, pruning, captions, assembly (T11, T13 to T18, T20, T21, T23).
 7. `cmd/tudeo`: `--jobs`, `--verbose`, exit codes, signals, `version` from the build information.
 
 The prototype's packages turn into these; `internal/cut/card.go` moves to `internal/proxy`. The test piece and
@@ -533,10 +584,16 @@ claims it. The plan carries both changes, with a reference to this design from e
 8. **Q8, pruning (D8).** A successful cut removes cache entries that no piece's last cut names. Alternative: never
    prune, and leave deleting `cuts/` to the author.
 
+9. **Q9, the captions setting (D14).** A `captions` field of `auto`, `on` or `off` at scene, piece and series level,
+   with `--captions` as an override; `auto` shows a caption while the narration is synthetic. Alternative: the flag
+   alone.
+
 The decisions bind no other accepted design; Q5 and Q6 change the plan, which only the owner authorises.
 
 The owner rules every decision as the text states it, on 2026-12-14: embedded fonts (Q1), `golang.org/x/image` (Q2),
 no position in the header (Q3), caption pages (Q4), the six `requires` edges (Q5), `tudeo init` in 6d63 (Q6), workspace
-discovery from the piece file (Q7) and pruning after each successful cut (Q8). On Q1, the owner's question confirms that
+discovery from the piece file (Q7) and pruning after each successful cut (Q8). The owner raises Q9 at review, since
+release cuts with recorded narration need no caption to make up for a synthetic voice and some producers omit them,
+and rules it as the text states it, on 2026-12-14. On Q1, the owner's question confirms that
 embedding leaves `tudeo` under MIT: the fonts' licence is permissive, binds only the fonts, and asks for its notice
 with every copy, which D5 and the implementation notes provide.
