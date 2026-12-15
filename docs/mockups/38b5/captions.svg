@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2040.0" height="1422.0" viewBox="0 0 2040.0 1422.0" font-family="DejaVu Sans, Verdana, sans-serif"><title>authorises, rendered: the caption over a styled card (M4, fcb6 D14, A9)</title>
+<rect x="0" y="0" width="2040" height="1422" fill="#ffffff" />
+<text x="40" y="64" font-size="40" fill="#1f2328" font-weight="bold">authorises, rendered: the caption over a styled card (M4, fcb6 D14, A9)</text>
+<text x="40" y="146" font-size="28" fill="#3a3f47">(a) captions on: theme-styled strip in D4's geometry</text>
+<g transform="translate(40 166) scale(0.5)">
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<rect x="1736" y="72" width="64" height="64" fill="#2f5d8a" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#f4f3ef"/>
+<text x="120" y="200" font-size="30" fill="#2f5d8a" font-weight="bold">AUTHORITY</text>
+<rect x="120" y="348" width="10" height="194" fill="#2f5d8a" />
+<text x="170" y="418" font-size="72" fill="#1f2328" font-weight="bold">A commit by an authority on the</text>
+<text x="170" y="510" font-size="72" fill="#1f2328" font-weight="bold">trunk authorises a task.</text>
+<rect x="120" y="738" width="80" height="3" fill="#c9ccd1" />
+<text x="120" y="784" font-size="22" fill="#5f6670" font-weight="bold">SOURCE</text>
+<text x="240" y="784" font-size="28" fill="#5f6670">github.com/nbyoung/tableaux · README.md § Proposed and authorised tasks</text>
+<rect x="0" y="820" width="1920" height="260" fill="#1f2328" opacity="0.90" />
+<text x="60" y="882" font-size="34" fill="#f4f3ef">No server grants permission. A commit by an authority on the trunk authorises a task, and the history</text>
+<text x="60" y="928" font-size="34" fill="#f4f3ef">keeps the record.</text>
+</g>
+<rect x="40" y="166" width="960" height="540" fill="none" stroke="#9aa0a8" stroke-width="2"/>
+<text x="1040" y="146" font-size="28" fill="#3a3f47">(a) captions on: D4's strip as the skeleton draws it</text>
+<g transform="translate(1040 166) scale(0.5)">
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<rect x="1736" y="72" width="64" height="64" fill="#2f5d8a" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#f4f3ef"/>
+<text x="120" y="200" font-size="30" fill="#2f5d8a" font-weight="bold">AUTHORITY</text>
+<rect x="120" y="348" width="10" height="194" fill="#2f5d8a" />
+<text x="170" y="418" font-size="72" fill="#1f2328" font-weight="bold">A commit by an authority on the</text>
+<text x="170" y="510" font-size="72" fill="#1f2328" font-weight="bold">trunk authorises a task.</text>
+<rect x="120" y="738" width="80" height="3" fill="#c9ccd1" />
+<text x="120" y="784" font-size="22" fill="#5f6670" font-weight="bold">SOURCE</text>
+<text x="240" y="784" font-size="28" fill="#5f6670">github.com/nbyoung/tableaux · README.md § Proposed and authorised tasks</text>
+<rect x="0" y="820" width="1920" height="260" fill="#11151d" />
+<text x="60" y="882" font-size="34" fill="#c9d1e0">No server grants permission. A commit by an authority on the trunk authorises a task, and the history</text>
+<text x="60" y="928" font-size="34" fill="#c9d1e0">keeps the record.</text>
+</g>
+<rect x="1040" y="166" width="960" height="540" fill="none" stroke="#9aa0a8" stroke-width="2"/>
+<text x="40" y="782" font-size="28" fill="#3a3f47">(a) captions off: the zone stays empty, the layout holds</text>
+<g transform="translate(40 802) scale(0.5)">
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<rect x="1736" y="72" width="64" height="64" fill="#2f5d8a" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#f4f3ef"/>
+<text x="120" y="200" font-size="30" fill="#2f5d8a" font-weight="bold">AUTHORITY</text>
+<rect x="120" y="348" width="10" height="194" fill="#2f5d8a" />
+<text x="170" y="418" font-size="72" fill="#1f2328" font-weight="bold">A commit by an authority on the</text>
+<text x="170" y="510" font-size="72" fill="#1f2328" font-weight="bold">trunk authorises a task.</text>
+<rect x="120" y="738" width="80" height="3" fill="#c9ccd1" />
+<text x="120" y="784" font-size="22" fill="#5f6670" font-weight="bold">SOURCE</text>
+<text x="240" y="784" font-size="28" fill="#5f6670">github.com/nbyoung/tableaux · README.md § Proposed and authorised tasks</text>
+</g>
+<rect x="40" y="802" width="960" height="540" fill="none" stroke="#9aa0a8" stroke-width="2"/>
+<text x="1040" y="782" font-size="28" fill="#3a3f47">(b) captions off: the content re-centres in the full frame</text>
+<g transform="translate(1040 802) scale(0.5)">
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<rect x="1736" y="72" width="64" height="64" fill="#2f5d8a" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#f4f3ef"/>
+<text x="120" y="330" font-size="30" fill="#2f5d8a" font-weight="bold">AUTHORITY</text>
+<rect x="120" y="478" width="10" height="194" fill="#2f5d8a" />
+<text x="170" y="548" font-size="72" fill="#1f2328" font-weight="bold">A commit by an authority on the</text>
+<text x="170" y="640" font-size="72" fill="#1f2328" font-weight="bold">trunk authorises a task.</text>
+<rect x="120" y="974" width="80" height="3" fill="#c9ccd1" />
+<text x="120" y="1020" font-size="22" fill="#5f6670" font-weight="bold">SOURCE</text>
+<text x="240" y="1020" font-size="28" fill="#5f6670">github.com/nbyoung/tableaux · README.md § Proposed and authorised tasks</text>
+</g>
+<rect x="1040" y="802" width="960" height="540" fill="none" stroke="#9aa0a8" stroke-width="2"/>
+</svg>

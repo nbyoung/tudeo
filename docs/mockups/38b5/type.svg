@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="DejaVu Sans, Verdana, sans-serif"><title>38b5 typographic hierarchy</title>
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<text x="120" y="80" font-size="30" fill="#5f6670">Typographic hierarchy (placeholder theme: DejaVu Sans; a214 supplies the brand's faces)</text>
+<text x="120" y="248" font-size="26" fill="#2f5d8a" font-weight="bold">Display</text>
+<text x="120" y="278" font-size="20" fill="#5f6670">120 px · title heading</text>
+<text x="450" y="248" font-size="120" fill="#1f2328" font-weight="bold">A plan that lives in Git</text>
+<text x="120" y="368" font-size="26" fill="#2f5d8a" font-weight="bold">Section</text>
+<text x="120" y="398" font-size="20" fill="#5f6670">104 px · section heading</text>
+<text x="450" y="368" font-size="104" fill="#1f2328" font-weight="bold">Authority</text>
+<text x="120" y="450" font-size="26" fill="#2f5d8a" font-weight="bold">Statement</text>
+<text x="120" y="480" font-size="20" fill="#5f6670">72 px · a single point</text>
+<text x="450" y="450" font-size="72" fill="#1f2328" font-weight="bold">A commit authorises</text>
+<text x="120" y="542" font-size="26" fill="#2f5d8a" font-weight="bold">Heading</text>
+<text x="120" y="572" font-size="20" fill="#5f6670">80 px · point list heading</text>
+<text x="450" y="542" font-size="80" fill="#1f2328" font-weight="bold">One repository</text>
+<text x="120" y="616" font-size="26" fill="#2f5d8a" font-weight="bold">Point</text>
+<text x="120" y="646" font-size="20" fill="#5f6670">64 px · list item</text>
+<text x="450" y="616" font-size="64" fill="#1f2328">One set of branches</text>
+<text x="120" y="686" font-size="26" fill="#2f5d8a" font-weight="bold">Subheading</text>
+<text x="120" y="716" font-size="20" fill="#5f6670">48 px · title, section</text>
+<text x="450" y="686" font-size="48" fill="#1f2328">Part 1</text>
+<text x="120" y="756" font-size="26" fill="#2f5d8a" font-weight="bold">Kicker</text>
+<text x="120" y="786" font-size="20" fill="#5f6670">34 px · above a heading, capitals</text>
+<text x="450" y="756" font-size="34" fill="#1f2328" font-weight="bold">TABLEAUX FOR PRACTITIONERS</text>
+<text x="120" y="826" font-size="26" fill="#2f5d8a" font-weight="bold">Caption</text>
+<text x="120" y="856" font-size="20" fill="#5f6670">34 px · fcb6 D4, fixed</text>
+<text x="450" y="826" font-size="34" fill="#1f2328">The plan and the work then share one history</text>
+<text x="120" y="896" font-size="26" fill="#2f5d8a" font-weight="bold">Citation</text>
+<text x="120" y="926" font-size="20" fill="#5f6670">28 px · source line</text>
+<text x="450" y="896" font-size="28" fill="#1f2328">github.com/nbyoung/tableaux · README.md</text>
+<text x="120" y="966" font-size="26" fill="#2f5d8a" font-weight="bold">Label</text>
+<text x="120" y="996" font-size="20" fill="#5f6670">24 px · sketch only</text>
+<text x="450" y="966" font-size="24" fill="#1f2328">authorises · text · sketch</text>
+</svg>

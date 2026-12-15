@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3040.0" height="786.0" viewBox="0 0 3040.0 786.0" font-family="DejaVu Sans, Verdana, sans-serif"><title>title: proxy, sketch and rendered (placeholder theme), captions auto</title>
+<rect x="0" y="0" width="3040" height="786" fill="#ffffff" />
+<text x="40" y="64" font-size="40" fill="#1f2328" font-weight="bold">title: proxy, sketch and rendered (placeholder theme), captions auto</text>
+<text x="40" y="146" font-size="28" fill="#3a3f47">proxy (fcb6 D4)</text>
+<g transform="translate(40 166) scale(0.5)">
+<rect x="0" y="0" width="1920" height="1080" fill="#1e2430" />
+<text x="60" y="78" font-size="30" fill="#8a93a6">title · text · proxy</text>
+<text x="960" y="390" font-size="64" fill="#f2f2f2" text-anchor="middle">A plan that lives in Git</text>
+<text x="960" y="466" font-size="64" fill="#f2f2f2" text-anchor="middle"></text>
+<text x="960" y="542" font-size="64" fill="#f2f2f2" text-anchor="middle">Part 1</text>
+<rect x="0" y="820" width="1920" height="260" fill="#11151d" />
+<text x="60" y="882" font-size="34" fill="#c9d1e0">Most project plans live somewhere other than the work they plan: a spreadsheet, a ticket tracker, a</text>
+<text x="60" y="928" font-size="34" fill="#c9d1e0">slide. Tableaux keeps the plan in the project's own Git repository, beside the work.</text>
+</g>
+<rect x="40" y="166" width="960" height="540" fill="none" stroke="#9aa0a8" stroke-width="2"/>
+<text x="1040" y="146" font-size="28" fill="#3a3f47">sketch</text>
+<g transform="translate(1040 166) scale(0.5)">
+<rect x="0" y="0" width="1920" height="1080" fill="#1e2430" />
+<text x="120" y="48" font-size="24" fill="#8a93a6">title · text · sketch</text>
+<rect x="1736" y="72" width="64" height="64" fill="none" stroke="#4a5263" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="1768" y="112" font-size="18" fill="#8a93a6" text-anchor="middle">logo</text>
+<rect x="120" y="300" width="160" height="10" fill="#b8c0cf" />
+<text x="120" y="380" font-size="34" fill="#b8c0cf" font-weight="bold">TABLEAUX FOR PRACTITIONERS</text>
+<text x="114" y="530" font-size="120" fill="#f2f2f2" font-weight="bold">A plan that lives in Git</text>
+<text x="120" y="620" font-size="48" fill="#8a93a6">Part 1</text>
+<rect x="0" y="820" width="1920" height="260" fill="#11151d" />
+<text x="60" y="882" font-size="34" fill="#c9d1e0">Most project plans live somewhere other than the work they plan: a spreadsheet, a ticket tracker, a</text>
+<text x="60" y="928" font-size="34" fill="#c9d1e0">slide. Tableaux keeps the plan in the project's own Git repository, beside the work.</text>
+</g>
+<rect x="1040" y="166" width="960" height="540" fill="none" stroke="#9aa0a8" stroke-width="2"/>
+<text x="2040" y="146" font-size="28" fill="#3a3f47">rendered, placeholder theme</text>
+<g transform="translate(2040 166) scale(0.5)">
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<rect x="1736" y="72" width="64" height="64" fill="#2f5d8a" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#f4f3ef"/>
+<rect x="120" y="300" width="160" height="10" fill="#2f5d8a" />
+<text x="120" y="380" font-size="34" fill="#2f5d8a" font-weight="bold">TABLEAUX FOR PRACTITIONERS</text>
+<text x="114" y="530" font-size="120" fill="#1f2328" font-weight="bold">A plan that lives in Git</text>
+<text x="120" y="620" font-size="48" fill="#5f6670">Part 1</text>
+<rect x="0" y="820" width="1920" height="260" fill="#1f2328" opacity="0.90" />
+<text x="60" y="882" font-size="34" fill="#f4f3ef">Most project plans live somewhere other than the work they plan: a spreadsheet, a ticket tracker, a</text>
+<text x="60" y="928" font-size="34" fill="#f4f3ef">slide. Tableaux keeps the plan in the project's own Git repository, beside the work.</text>
+</g>
+<rect x="2040" y="166" width="960" height="540" fill="none" stroke="#9aa0a8" stroke-width="2"/>
+</svg>

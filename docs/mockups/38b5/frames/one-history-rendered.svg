@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="DejaVu Sans, Verdana, sans-serif"><title>one-history at rendered</title>
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<rect x="1736" y="72" width="64" height="64" fill="#2f5d8a" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#f4f3ef"/>
+<text x="116" y="260" font-size="80" fill="#1f2328" font-weight="bold">One repository</text>
+<rect x="124" y="400" width="26" height="26" fill="#2f5d8a" />
+<text x="184" y="440" font-size="64" fill="#1f2328">One history</text>
+<rect x="124" y="508" width="26" height="26" fill="#2f5d8a" />
+<text x="184" y="548" font-size="64" fill="#1f2328">One set of branches</text>
+<rect x="124" y="616" width="26" height="26" fill="#2f5d8a" />
+<text x="184" y="656" font-size="64" fill="#1f2328">One set of identities</text>
+<rect x="0" y="820" width="1920" height="260" fill="#1f2328" opacity="0.90" />
+<text x="60" y="882" font-size="34" fill="#f4f3ef">The plan and the work then share one history, one set of branches and one set of identities. Git already</text>
+<text x="60" y="928" font-size="34" fill="#f4f3ef">records who did what, and when.</text>
+</svg>

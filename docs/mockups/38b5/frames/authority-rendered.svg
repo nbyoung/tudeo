@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="DejaVu Sans, Verdana, sans-serif"><title>authority at rendered</title>
+<rect x="0" y="0" width="1920" height="1080" fill="#2f5d8a" />
+<rect x="1736" y="72" width="64" height="64" fill="#f4f3ef" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#2f5d8a"/>
+<rect x="120" y="330" width="10" height="260" fill="#f4f3ef" />
+<text x="170" y="370" font-size="34" fill="#f4f3ef" font-weight="bold" opacity="0.75">SECTION 2</text>
+<text x="166" y="500" font-size="104" fill="#f4f3ef" font-weight="bold">Authority</text>
+<text x="170" y="580" font-size="44" fill="#f4f3ef" opacity="0.85">Who may change the plan, and how Git records it</text>
+<rect x="0" y="820" width="1920" height="260" fill="#1f2328" opacity="0.90" />
+<text x="60" y="882" font-size="34" fill="#f4f3ef">Next: who may change the plan, and how the history records that they did.</text>
+</svg>

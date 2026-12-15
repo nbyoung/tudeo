@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="DejaVu Sans, Verdana, sans-serif"><title>authorises at proxy</title>
+<rect x="0" y="0" width="1920" height="1080" fill="#1e2430" />
+<text x="60" y="78" font-size="30" fill="#8a93a6">authorises · text · proxy</text>
+<text x="960" y="428" font-size="64" fill="#f2f2f2" text-anchor="middle">• A commit by an authority on the trunk authorises a</text>
+<text x="960" y="504" font-size="64" fill="#f2f2f2" text-anchor="middle">task.</text>
+<rect x="0" y="820" width="1920" height="260" fill="#11151d" />
+<text x="60" y="882" font-size="34" fill="#c9d1e0">No server grants permission. A commit by an authority on the trunk authorises a task, and the history</text>
+<text x="60" y="928" font-size="34" fill="#c9d1e0">keeps the record.</text>
+</svg>

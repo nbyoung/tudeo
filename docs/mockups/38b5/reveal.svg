@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3120.0" height="620.0" viewBox="0 0 3120.0 620.0" font-family="DejaVu Sans, Verdana, sans-serif"><title>one-history: a fade reveal at each cue, rendered</title>
+<rect x="0" y="0" width="3120" height="620" fill="#ffffff" />
+<text x="40" y="64" font-size="40" fill="#1f2328" font-weight="bold">one-history: a fade reveal at each cue, rendered</text>
+<text x="40" y="146" font-size="28" fill="#3a3f47">t = 0.00 s</text>
+<g transform="translate(40 166) scale(0.3)">
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<rect x="1736" y="72" width="64" height="64" fill="#2f5d8a" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#f4f3ef"/>
+<text x="116" y="260" font-size="80" fill="#1f2328" font-weight="bold">One repository</text>
+<rect x="0" y="820" width="1920" height="260" fill="#1f2328" opacity="0.90" />
+<text x="60" y="882" font-size="34" fill="#f4f3ef">The plan and the work then share one history, one set of branches and one set of identities. Git already</text>
+<text x="60" y="928" font-size="34" fill="#f4f3ef">records who did what, and when.</text>
+</g>
+<rect x="40" y="166" width="576" height="324" fill="none" stroke="#9aa0a8" stroke-width="2"/>
+<text x="656" y="146" font-size="28" fill="#3a3f47">t = 2.72 s</text>
+<g transform="translate(656 166) scale(0.3)">
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<rect x="1736" y="72" width="64" height="64" fill="#2f5d8a" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#f4f3ef"/>
+<text x="116" y="260" font-size="80" fill="#1f2328" font-weight="bold">One repository</text>
+<rect x="124" y="400" width="26" height="26" fill="#2f5d8a" opacity="0.50" />
+<text x="184" y="440" font-size="64" fill="#1f2328" opacity="0.50">One history</text>
+<rect x="0" y="820" width="1920" height="260" fill="#1f2328" opacity="0.90" />
+<text x="60" y="882" font-size="34" fill="#f4f3ef">The plan and the work then share one history, one set of branches and one set of identities. Git already</text>
+<text x="60" y="928" font-size="34" fill="#f4f3ef">records who did what, and when.</text>
+</g>
+<rect x="656" y="166" width="576" height="324" fill="none" stroke="#9aa0a8" stroke-width="2"/>
+<text x="1272" y="146" font-size="28" fill="#3a3f47">t = 3.60 s</text>
+<g transform="translate(1272 166) scale(0.3)">
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<rect x="1736" y="72" width="64" height="64" fill="#2f5d8a" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#f4f3ef"/>
+<text x="116" y="260" font-size="80" fill="#1f2328" font-weight="bold">One repository</text>
+<rect x="124" y="400" width="26" height="26" fill="#2f5d8a" />
+<text x="184" y="440" font-size="64" fill="#1f2328">One history</text>
+<rect x="124" y="508" width="26" height="26" fill="#2f5d8a" opacity="1.00" />
+<text x="184" y="548" font-size="64" fill="#1f2328" opacity="1.00">One set of branches</text>
+<rect x="0" y="820" width="1920" height="260" fill="#1f2328" opacity="0.90" />
+<text x="60" y="882" font-size="34" fill="#f4f3ef">The plan and the work then share one history, one set of branches and one set of identities. Git already</text>
+<text x="60" y="928" font-size="34" fill="#f4f3ef">records who did what, and when.</text>
+</g>
+<rect x="1272" y="166" width="576" height="324" fill="none" stroke="#9aa0a8" stroke-width="2"/>
+<text x="1888" y="146" font-size="28" fill="#3a3f47">t = 5.20 s</text>
+<g transform="translate(1888 166) scale(0.3)">
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<rect x="1736" y="72" width="64" height="64" fill="#2f5d8a" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#f4f3ef"/>
+<text x="116" y="260" font-size="80" fill="#1f2328" font-weight="bold">One repository</text>
+<rect x="124" y="400" width="26" height="26" fill="#2f5d8a" />
+<text x="184" y="440" font-size="64" fill="#1f2328">One history</text>
+<rect x="124" y="508" width="26" height="26" fill="#2f5d8a" />
+<text x="184" y="548" font-size="64" fill="#1f2328">One set of branches</text>
+<rect x="124" y="616" width="26" height="26" fill="#2f5d8a" opacity="0.33" />
+<text x="184" y="656" font-size="64" fill="#1f2328" opacity="0.33">One set of identities</text>
+<rect x="0" y="820" width="1920" height="260" fill="#1f2328" opacity="0.90" />
+<text x="60" y="882" font-size="34" fill="#f4f3ef">The plan and the work then share one history, one set of branches and one set of identities. Git already</text>
+<text x="60" y="928" font-size="34" fill="#f4f3ef">records who did what, and when.</text>
+</g>
+<rect x="1888" y="166" width="576" height="324" fill="none" stroke="#9aa0a8" stroke-width="2"/>
+<text x="2504" y="146" font-size="28" fill="#3a3f47">t = 10.03 s  (hold ends)</text>
+<g transform="translate(2504 166) scale(0.3)">
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<rect x="1736" y="72" width="64" height="64" fill="#2f5d8a" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#f4f3ef"/>
+<text x="116" y="260" font-size="80" fill="#1f2328" font-weight="bold">One repository</text>
+<rect x="124" y="400" width="26" height="26" fill="#2f5d8a" />
+<text x="184" y="440" font-size="64" fill="#1f2328">One history</text>
+<rect x="124" y="508" width="26" height="26" fill="#2f5d8a" />
+<text x="184" y="548" font-size="64" fill="#1f2328">One set of branches</text>
+<rect x="124" y="616" width="26" height="26" fill="#2f5d8a" />
+<text x="184" y="656" font-size="64" fill="#1f2328">One set of identities</text>
+<rect x="0" y="820" width="1920" height="260" fill="#1f2328" opacity="0.90" />
+<text x="60" y="882" font-size="34" fill="#f4f3ef">The plan and the work then share one history, one set of branches and one set of identities. Git already</text>
+<text x="60" y="928" font-size="34" fill="#f4f3ef">records who did what, and when.</text>
+</g>
+<rect x="2504" y="166" width="576" height="324" fill="none" stroke="#9aa0a8" stroke-width="2"/>
+<text x="40" y="590" font-size="24" fill="#5f6670">Cues by word position (TQ5), assuming 2.75 words a second: [[history]] 2.57 s, [[branches]] 3.30 s, [[identities]] 5.10 s; hold 10.07 s with the 0.6 s pad. Fades take 0.3 s (9 frames).</text>
+</svg>

@@ -1,0 +1,63 @@
+# Four text scenes of "A plan that lives in Git", as a piece states them once the text renderer (38b5) exists.
+# Scaffolding for the 38b5 mockup. Fields marked "new" are proposals that the languages task (6d63) would adopt into
+# the piece schema; heading, subheading and points are the walking skeleton's (DESCRIPTION.md § 9, fcb6 D4).
+piece: t01-plan-in-git
+title: A plan that lives in Git
+series: tableaux-technical
+voice: en_US-bryce-medium
+sources:
+  - { id: tableaux, url: https://github.com/nbyoung/tableaux, commit: 0123abc, paths: [README.md] }
+scenes:
+  # A title page: the kicker, the heading and the subheading are all the author's words (M8).
+  - id: title
+    form: text
+    fidelity: rendered
+    visual:
+      layout: title                        # new (M1): title, section or point
+      kicker: Tableaux for practitioners   # new (M8): a short line above the heading
+      heading: A plan that lives in Git
+      subheading: Part 1
+    narration: |
+      Most project plans live somewhere other than the work they plan: a spreadsheet, a ticket tracker, a slide.
+      Tableaux keeps the plan in the project's own Git repository, beside the work.
+
+  # A section page: the same fields, in the section layout.
+  - id: authority
+    form: text
+    fidelity: rendered
+    visual:
+      layout: section
+      kicker: Section 2
+      heading: Authority
+      subheading: Who may change the plan, and how Git records it
+    narration: |
+      Next: who may change the plan, and how the history records that they did.
+
+  # A cited essential point: one point, so the layout sets it as a statement, with its source beneath (M3).
+  - id: authorises
+    form: text
+    fidelity: rendered
+    visual:
+      layout: point
+      kicker: Authority
+      points:
+        - A commit by an authority on the trunk authorises a task.
+      cite: { source: tableaux, path: README.md, anchor: proposed-and-authorised-tasks }   # new (M3)
+    narration: |
+      No server grants permission. A commit by an authority on the trunk authorises a task,
+      and the history keeps the record.
+
+  # A list of points, each revealed at its cue (M5, M6). A plain string point shows from the scene's start.
+  - id: one-history
+    form: text
+    fidelity: rendered
+    visual:
+      layout: point
+      heading: One repository
+      points:
+        - { text: One history, cue: history }             # new (M5): appears at [[history]]
+        - { text: One set of branches, cue: branches }
+        - { text: One set of identities, cue: identities }
+    narration: |
+      The plan and the work then share [[history]] one history, [[branches]] one set of branches
+      and [[identities]] one set of identities. Git already records who did what, and when.

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="DejaVu Sans, Verdana, sans-serif"><title>title at rendered</title>
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<rect x="1736" y="72" width="64" height="64" fill="#2f5d8a" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#f4f3ef"/>
+<rect x="120" y="300" width="160" height="10" fill="#2f5d8a" />
+<text x="120" y="380" font-size="34" fill="#2f5d8a" font-weight="bold">TABLEAUX FOR PRACTITIONERS</text>
+<text x="114" y="530" font-size="120" fill="#1f2328" font-weight="bold">A plan that lives in Git</text>
+<text x="120" y="620" font-size="48" fill="#5f6670">Part 1</text>
+<rect x="0" y="820" width="1920" height="260" fill="#1f2328" opacity="0.90" />
+<text x="60" y="882" font-size="34" fill="#f4f3ef">Most project plans live somewhere other than the work they plan: a spreadsheet, a ticket tracker, a</text>
+<text x="60" y="928" font-size="34" fill="#f4f3ef">slide. Tableaux keeps the plan in the project's own Git repository, beside the work.</text>
+</svg>

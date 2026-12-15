@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="DejaVu Sans, Verdana, sans-serif"><title>authorises at rendered</title>
+<rect x="0" y="0" width="1920" height="1080" fill="#f4f3ef" />
+<rect x="1736" y="72" width="64" height="64" fill="#2f5d8a" rx="10"/>
+<circle cx="1768.0" cy="104.0" r="16" fill="#f4f3ef"/>
+<text x="120" y="200" font-size="30" fill="#2f5d8a" font-weight="bold">AUTHORITY</text>
+<rect x="120" y="348" width="10" height="194" fill="#2f5d8a" />
+<text x="170" y="418" font-size="72" fill="#1f2328" font-weight="bold">A commit by an authority on the</text>
+<text x="170" y="510" font-size="72" fill="#1f2328" font-weight="bold">trunk authorises a task.</text>
+<rect x="120" y="738" width="80" height="3" fill="#c9ccd1" />
+<text x="120" y="784" font-size="22" fill="#5f6670" font-weight="bold">SOURCE</text>
+<text x="240" y="784" font-size="28" fill="#5f6670">github.com/nbyoung/tableaux · README.md § Proposed and authorised tasks</text>
+<rect x="0" y="820" width="1920" height="260" fill="#1f2328" opacity="0.90" />
+<text x="60" y="882" font-size="34" fill="#f4f3ef">No server grants permission. A commit by an authority on the trunk authorises a task, and the history</text>
+<text x="60" y="928" font-size="34" fill="#f4f3ef">keeps the record.</text>
+</svg>

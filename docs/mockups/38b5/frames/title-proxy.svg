@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="DejaVu Sans, Verdana, sans-serif"><title>title at proxy</title>
+<rect x="0" y="0" width="1920" height="1080" fill="#1e2430" />
+<text x="60" y="78" font-size="30" fill="#8a93a6">title · text · proxy</text>
+<text x="960" y="390" font-size="64" fill="#f2f2f2" text-anchor="middle">A plan that lives in Git</text>
+<text x="960" y="466" font-size="64" fill="#f2f2f2" text-anchor="middle"></text>
+<text x="960" y="542" font-size="64" fill="#f2f2f2" text-anchor="middle">Part 1</text>
+<rect x="0" y="820" width="1920" height="260" fill="#11151d" />
+<text x="60" y="882" font-size="34" fill="#c9d1e0">Most project plans live somewhere other than the work they plan: a spreadsheet, a ticket tracker, a</text>
+<text x="60" y="928" font-size="34" fill="#c9d1e0">slide. Tableaux keeps the plan in the project's own Git repository, beside the work.</text>
+</svg>
