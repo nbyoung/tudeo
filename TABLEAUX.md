@@ -13,7 +13,7 @@ Legend: `tabloio gates`.
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
-| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
@@ -32,9 +32,10 @@ Legend: `tabloio gates`.
 | `fcb6` | 2026-12-14 | The design in docs/design/fcb6.md is accepted with rulings Q1 to Q9 |  |
 | `6d63` | 2026-12-14 | The mockup in docs/mockups/6d63 awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `a214` | 2026-12-14 | The mockup in docs/mockups/a214 awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
-| `8f24` `0ed2` `6ad6` `d28b` | 2026-12-14 |  |  |
+| `8f24` `6ad6` `d28b` | 2026-12-14 |  |  |
 | `38b5` | 2026-12-14 | The mockup in docs/mockups/38b5 awaits review; MOCKUP.md lists trade-offs M1 to M8 |  |
 | `082b` | 2026-12-14 | The mockup in docs/mockups/082b awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
+| `0ed2` | 2026-12-14 | The mockup in docs/mockups/0ed2 awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `043c` | 2026-12-14 | The mockup in docs/mockups/043c awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `3fac` | 2026-12-14 | The mockup in docs/mockups/3fac awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `6e8c` | 2026-12-14 | The mockup in docs/mockups/6e8c awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
