@@ -1,4 +1,4 @@
 # status/fcb6.yaml
-gate: mockup
+gate: function
 state: nominal
-note: The owner accepted the mockup; docs/DESCRIPTION.md § 16 records rulings M1 to M9
+note: The functional prototype of tudeo cut demonstrates M1 to M9; docs/function/fcb6.md records it
