@@ -1,3 +1,5 @@
 # status/082b.yaml
 gate: defined
 state: nominal
+reason: review
+note: The mockup in docs/mockups/082b awaits review; MOCKUP.md lists trade-offs M1 to M9
