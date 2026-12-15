@@ -37,7 +37,9 @@ func (r *run) render(ctx context.Context, pl *plan, seg string) error {
 	args := []string{"-y"}
 	var vf []string
 	if strings.HasSuffix(vis.Path, ".png") {
-		args = append(args, "-loop", "1", "-framerate", fmt.Sprint(fps), "-i", vis.Path)
+		// The card converts once and its frame repeats, which costs far less than decoding the PNG per frame.
+		args = append(args, "-i", vis.Path)
+		vf = append(vf, "format=yuv420p", "loop=loop=-1:size=1", "fps="+fmt.Sprint(fps))
 	} else {
 		args = append(args, "-i", vis.Path)
 		vf = append(vf, "tpad=stop_mode=clone:stop_duration="+secs(hold))
