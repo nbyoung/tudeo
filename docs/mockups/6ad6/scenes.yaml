@@ -1,0 +1,62 @@
+# Two screen-capture scenes of the first Tableaux piece, as the 6ad6 mockup proposes them.
+# An excerpt: the other scenes stay as docs/mockups/fcb6/piece.yaml has them.
+piece: t01-plan-in-git
+title: A plan that lives in Git
+series: tableaux-technical
+voice: en_US-bryce-medium
+# The backed-up directory outside Git that holds the piece's takes (TQ7). 043c owns the field's name;
+# capture takes live beside narration takes (M4).
+takes: ~/takes/tableaux/t01-plan-in-git
+sources:
+  - { id: tableaux, url: https://github.com/nbyoung/tableaux, commit: 0123abc, paths: [README.md] }
+  # The small demonstration repository that tabloio operates (TQ6); the URL is a placeholder.
+  - { id: demo, url: https://example.org/tableaux-demo.git, commit: 4f2a9c1 }
+scenes:
+
+  # A scripted browser capture: tudeo serves the subject itself, drives a headless browser through the
+  # steps, and keeps one still per `shot`. The cut shows each still from the [[cue]] of the same name.
+  - id: front-ends
+    form: screen-capture
+    fidelity: rendered
+    visual:
+      describe: "tableaud serve in a browser: the global tableau, then one task's view"
+      browser:
+        source: demo                         # check the source out at its cited commit (M5)
+        serve: tableaud serve --addr 127.0.0.1:{port} --as ada@example.org --poll 0
+        # tudeo replaces {port} with a free port, as the synthesiser template's {out}, and waits until
+        # http://127.0.0.1:{port}/ answers; --poll 0 keeps the page still while the browser works
+        viewport: 1536x656                   # CSS pixels at device scale 1.25: 1920x820, above the strip (M9)
+      steps:                                 # the terminal form's step shape, widened (M2)
+        - open: /
+        - shot: tableau
+        - click: 'a[href^="/task?task=9f31"]'
+        - shot: task
+        - scroll: '#events'
+        - shot: events
+      # still: front-ends.png                # an image in the takes directory, where no browser exists (M8)
+    narration: |
+      The same views appear on the command line with tabloio, in a terminal with tablotui,
+      and in a browser with tableaud. [[tableau]] Its global tableau shows every task against the ladder of gates.
+      [[task]] One click opens a task's own view, [[events]] down to the events that moved it.
+
+  # An OBS capture: the author drives a graphical application while tudeo, over obs-websocket from WSL2,
+  # switches OBS to a scene the author prepared and records it (TQ9, TQ10). Each Enter marks a step.
+  - id: history
+    form: screen-capture
+    fidelity: rendered
+    visual:
+      describe: "gitk over the demonstration repository: the commit that authorises 9f31, and its diff"
+      obs:
+        source: demo                         # the commit the take records; tudeo starts nothing (M5, M6)
+        scene: gitk                          # an OBS scene the author prepared (M7)
+      steps:
+        - prompt: Show the history of the demonstration repository
+          mark: history
+        - prompt: Select the commit "Authorise the sensor board"
+          mark: authorise
+        - prompt: Show its diff of .tableaux/tasks/9f31.yaml
+          mark: diff
+    narration: |
+      [[history]] Every change to the plan is a commit, and gitk shows the demonstration repository's history
+      like any other. [[authorise]] Here the owner authorises the sensor board, in a commit of its own,
+      [[diff]] and the diff shows the one task file that the authorisation changed.

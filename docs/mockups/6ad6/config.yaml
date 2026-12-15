@@ -1,0 +1,15 @@
+# ~/.config/tudeo/config.yaml: the keys the 6ad6 mockup adds beside fcb6's synth, voices_dir and default_voice.
+# Every key is optional; without one, its capture is unavailable and tudeo doctor says so.
+
+browser:
+  # A Chromium the host already has (M1). tudeo speaks the DevTools protocol to it and downloads nothing.
+  # Under WSL2 without a Linux browser, `connect` reaches a Windows-side Chrome started with
+  # --remote-debugging-port instead; 6e8c decides whether the first release supports that.
+  command: chromium --headless=new
+  # connect: ws://windows-host:9222
+
+obs:
+  # A Windows-side OBS Studio with its WebSocket server on (TQ9). 6e8c owns how WSL2 finds the Windows host;
+  # `windows-host` stands for whatever it decides, such as the default gateway or mirrored networking's localhost.
+  url: ws://windows-host:4455
+  password_env: TUDEO_OBS_PASSWORD   # the password stays in the environment, never in a file Git might hold

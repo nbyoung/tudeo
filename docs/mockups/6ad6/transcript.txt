@@ -1,0 +1,60 @@
+# A mocked session: how `tudeo capture` fits the workflow (DESCRIPTION.md § 7, stage 4, Refine).
+# Hand-written. No browser and no OBS exist on the host that drew it, and no tudeo command below ran.
+
+$ tudeo doctor
+ffmpeg   7.1.5                                  every form, at proxy fidelity and above
+piper    1.9.1                                  synthetic narration
+browser  chromium 131                           screen-capture: browser captures
+obs      OBS 31.0.2, obs-websocket 5.5, at ws://windows-host:4455
+                                                screen-capture: application captures
+
+# The first cut, before any capture: both scenes fall back to proxy cards, with a warning that names the remedy.
+$ tudeo cut pieces/t01-plan-in-git.yaml
+pieces/t01-plan-in-git.yaml:18:5: warning: front-ends: no capture take; tudeo capture t01-plan-in-git front-ends takes one
+pieces/t01-plan-in-git.yaml:44:5: warning: history: no capture take; tudeo capture t01-plan-in-git history records one
+ 9/11 front-ends     18.4s  proxy (rendered requested)
+10/11 history        16.5s  proxy (rendered requested)
+cuts/t01-plan-in-git.mp4  2m41s
+
+# A browser capture: tudeo serves the subject at its cited commit, drives the browser, and stops both.
+$ tudeo capture pieces/t01-plan-in-git.yaml front-ends
+front-ends: source demo at 4f2a9c1, in a temporary worktree
+front-ends: serve  tableaud serve --addr 127.0.0.1:41733 --as ada@example.org --poll 0
+front-ends: ready  http://127.0.0.1:41733/ after 0.6s
+front-ends: browser chromium 131, viewport 1536x656 at 1.25 (1920x820)
+  1 open    /                                   0.3s
+  2 shot    tableau                             tableau.png
+  3 click   a[href^="/task?task=9f31"]          0.2s  at 412,175 112x34
+  4 shot    task                                task.png
+  5 scroll  #events                             0.1s
+  6 shot    events                              events.png
+front-ends: take ~/takes/tableaux/t01-plan-in-git/front-ends/ (3 stills, 0.9 MB; demo at 4f2a9c1)
+front-ends: serve stopped; worktree removed
+
+# An OBS capture: tudeo switches OBS to the author's scene, records, and prompts each step. The author drives.
+$ tudeo capture pieces/t01-plan-in-git.yaml history
+history: OBS 31.0.2 at ws://windows-host:4455; scene gitk found; video 1920x1080 at 30 fps
+history: drive the application; Enter marks a step, Escape abandons the take
+  1 Show the history of the demonstration repository     [Enter]  recording  0.0s
+  2 Select the commit "Authorise the sensor board"       [Enter]            6.8s
+  3 Show its diff of .tableaux/tasks/9f31.yaml           [Enter]           12.1s
+    end                                                  [Enter]           17.4s
+history: recording stopped; program scene restored to Desk
+history: take ~/takes/tableaux/t01-plan-in-git/history/ (17.4s, 1920x1080, marks 0.0 6.8 12.1; demo at 4f2a9c1)
+history: keep this take? [Y/n] y
+
+# The next cut composes both takes; it starts no browser and speaks to no OBS (M4).
+$ tudeo cut pieces/t01-plan-in-git.yaml
+ 9/11 front-ends     18.4s  rendered
+10/11 history        18.0s  rendered
+cuts/t01-plan-in-git.mp4  2m43s
+
+# Weeks later the piece cites a newer demonstration commit. The check reports the stale takes and refuses nothing.
+$ tudeo check pieces/t01-plan-in-git.yaml
+pieces/t01-plan-in-git.yaml:13:5: warning: source demo cites 7c01e3d; take front-ends shows 4f2a9c1 (tudeo capture refreshes it)
+pieces/t01-plan-in-git.yaml:13:5: warning: source demo cites 7c01e3d; take history shows 4f2a9c1 (a live take: record it again)
+
+# A browser capture regenerates unattended; an OBS capture needs the author again.
+$ tudeo capture pieces/t01-plan-in-git.yaml --stale
+front-ends: source demo at 7c01e3d ... 3 stills
+history: a live take; skipped (tudeo capture t01-plan-in-git history records it)

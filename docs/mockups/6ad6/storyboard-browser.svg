@@ -1,0 +1,397 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1880" height="1820" viewBox="0 0 1880 1820">
+<title>Storyboard of a scripted browser capture</title>
+<rect x="0" y="0" width="1880" height="1820" fill="#ffffff" stroke="none" stroke-width="1" rx="0"/>
+<text x="30" y="46" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" fill="#222" font-weight="bold" text-anchor="start">Storyboard: scene front-ends, a scripted browser capture of tableaud serve (drawn; no browser ran)</text>
+<text x="30" y="78" font-family="DejaVu Sans, Verdana, sans-serif" font-size="19" fill="#444" font-weight="normal" text-anchor="start">tudeo capture takes three named stills; tudeo cut places each at its [[cue]] by word position (TQ5) and holds the last.</text>
+<g transform="translate(30,110) scale(0.45833)">
+<rect x="0" y="0" width="1920" height="1080" fill="#1e2430" stroke="none" stroke-width="1" rx="0"/>
+<rect x="0" y="0" width="1920" height="820" fill="#1e2430" stroke="none" stroke-width="1" rx="0"/>
+<g transform="translate(0.00,0.00) scale(1.25000)">
+<rect x="0" y="0" width="1536" height="656" fill="#fcfcfa" stroke="none" stroke-width="1" rx="0"/>
+<text x="208" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1c1d1f" font-weight="bold" text-anchor="start">Tableau</text>
+<text x="293" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">My corner</text>
+<text x="396" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Queue</text>
+<text x="463" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Blockage</text>
+<text x="557" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Task</text>
+<text x="615" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Assignment</text>
+<text x="727" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Authority</text>
+<text x="830" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">History</text>
+<text x="915" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Audit</text>
+<text x="982" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Gates</text>
+<text x="208" y="56" font-family="DejaVu Sans, Verdana, sans-serif" font-size="14" fill="#5d6066" font-weight="normal" text-anchor="start">Demonstration · main at 4f2a9c1, 2026-12-11 · viewer ada@example.org, owner</text>
+<line x1="208" y1="70" x2="1328" y2="70" stroke="#d9d9d4" stroke-width="1"/>
+<text x="208" y="108" font-family="DejaVu Sans, Verdana, sans-serif" font-size="24" fill="#1c1d1f" font-weight="bold" text-anchor="start">Global tableau</text>
+<text x="208" y="136" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#5d6066" font-weight="normal" text-anchor="start">How does the whole project stand?</text>
+<text x="208" y="176" font-family="DejaVu Sans, Verdana, sans-serif" font-size="18" fill="#1c1d1f" font-weight="bold" text-anchor="start">6 of 6 tasks</text>
+<rect x="208" y="192" width="1120" height="34" fill="#f1f1ec" stroke="none" stroke-width="1" rx="0"/>
+<text x="216" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="start">Task</text>
+<text x="581.8888888888889" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">def</text>
+<text x="669.6666666666667" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">mock</text>
+<text x="757.4444444444445" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">func</text>
+<text x="845.2222222222222" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">des</text>
+<text x="933.0" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">impl</text>
+<text x="1020.7777777777778" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">unit</text>
+<text x="1108.5555555555554" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">int</text>
+<text x="1196.3333333333333" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">val</text>
+<text x="1284.111111111111" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">rel</text>
+<line x1="208" y1="226" x2="1328" y2="226" stroke="#d9d9d4" stroke-width="1"/>
+<text x="216" y="248" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#1c1d1f" font-weight="normal" text-anchor="start">4e2b</text>
+<text x="264" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="start">Weather station</text>
+<circle cx="819.2222222222222" cy="243" r="5" fill="#2f7d32"/>
+<text x="849.2222222222222" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#1c1d1f" font-weight="normal" text-anchor="middle">nominal</text>
+<text x="933.0" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<text x="1020.7777777777778" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<text x="1108.5555555555554" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<text x="1196.3333333333333" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<text x="1284.111111111111" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<line x1="208" y1="260" x2="1328" y2="260" stroke="#d9d9d4" stroke-width="1"/>
+<text x="234" y="282" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#1c1d1f" font-weight="normal" text-anchor="start">9f31</text>
+<text x="282" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">Sensor board</text>
+<circle cx="643.6666666666667" cy="277" r="5" fill="#b26a00"/>
+<text x="673.6666666666667" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#1c1d1f" font-weight="normal" text-anchor="middle">review</text>
+<text x="757.4444444444445" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="845.2222222222222" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="933.0" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1020.7777777777778" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1108.5555555555554" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1196.3333333333333" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1284.111111111111" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<line x1="208" y1="294" x2="1328" y2="294" stroke="#d9d9d4" stroke-width="1"/>
+<text x="234" y="316" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#1c1d1f" font-weight="normal" text-anchor="start">a7c0</text>
+<text x="282" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">Enclosure</text>
+<circle cx="731.4444444444445" cy="311" r="5" fill="#2f7d32"/>
+<text x="761.4444444444445" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#1c1d1f" font-weight="normal" text-anchor="middle">nominal</text>
+<text x="845.2222222222222" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="933.0" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1020.7777777777778" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1108.5555555555554" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1196.3333333333333" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<text x="1284.111111111111" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<line x1="208" y1="328" x2="1328" y2="328" stroke="#d9d9d4" stroke-width="1"/>
+<text x="234" y="350" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#1c1d1f" font-weight="normal" text-anchor="start">c21d</text>
+<text x="282" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="start">Firmware</text>
+<circle cx="555.8888888888889" cy="345" r="5" fill="#2f7d32"/>
+<text x="585.8888888888889" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#1c1d1f" font-weight="normal" text-anchor="middle">nominal</text>
+<text x="669.6666666666667" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="757.4444444444445" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="845.2222222222222" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="933.0" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1020.7777777777778" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1108.5555555555554" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1196.3333333333333" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1284.111111111111" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<line x1="208" y1="362" x2="1328" y2="362" stroke="#d9d9d4" stroke-width="1"/>
+<text x="252" y="384" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#1c1d1f" font-weight="normal" text-anchor="start">d5e8</text>
+<text x="300" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">Sampling loop</text>
+<circle cx="731.4444444444445" cy="379" r="5" fill="#b3261e"/>
+<text x="761.4444444444445" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#1c1d1f" font-weight="normal" text-anchor="middle">blocked</text>
+<text x="845.2222222222222" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="933.0" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1020.7777777777778" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1108.5555555555554" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1196.3333333333333" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1284.111111111111" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<line x1="208" y1="396" x2="1328" y2="396" stroke="#d9d9d4" stroke-width="1"/>
+<text x="252" y="418" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#1c1d1f" font-weight="normal" text-anchor="start">e90f</text>
+<text x="300" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">Radio link</text>
+<circle cx="555.8888888888889" cy="413" r="5" fill="#2f7d32"/>
+<text x="585.8888888888889" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#1c1d1f" font-weight="normal" text-anchor="middle">nominal</text>
+<text x="669.6666666666667" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="757.4444444444445" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="845.2222222222222" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="933.0" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1020.7777777777778" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1108.5555555555554" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1196.3333333333333" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1284.111111111111" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<line x1="208" y1="430" x2="1328" y2="430" stroke="#d9d9d4" stroke-width="1"/>
+<text x="208" y="464" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">A row is a task, indented by depth, with a parent in bold. The cell at the gate a task passed</text>
+<text x="208" y="486" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">last holds its state, and its reason when it has one. Each later cell says who works there.</text>
+</g>
+<rect x="0" y="820" width="1920" height="260" fill="#11151d" stroke="none" stroke-width="1" rx="0"/>
+<text x="60" y="885" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">The same views appear on the command line with tabloio, in a terminal with</text>
+<text x="60" y="931" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">tablotui, and in a browser with tableaud. Its global tableau shows every task</text>
+<text x="60" y="977" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">against the ladder of gates. One click opens a task's own view, down to the</text>
+<text x="60" y="1023" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">events that moved it.</text>
+</g>
+<rect x="30" y="110" width="880" height="495.0" fill="none" stroke="#444" stroke-width="1" rx="0"/>
+<text x="30" y="635" font-family="DejaVu Sans, Verdana, sans-serif" font-size="21" fill="#222" font-weight="bold" text-anchor="start">1  0.0 s  ·  shot tableau</text>
+<text x="30" y="663" font-family="DejaVu Sans Mono, monospace" font-size="19" fill="#555" font-weight="normal" text-anchor="start">open / ; shot tableau</text>
+<g transform="translate(950,110) scale(0.45833)">
+<rect x="0" y="0" width="1920" height="1080" fill="#1e2430" stroke="none" stroke-width="1" rx="0"/>
+<rect x="0" y="0" width="1920" height="820" fill="#1e2430" stroke="none" stroke-width="1" rx="0"/>
+<g transform="translate(0.00,0.00) scale(1.25000)">
+<rect x="0" y="0" width="1536" height="656" fill="#fcfcfa" stroke="none" stroke-width="1" rx="0"/>
+<text x="208" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1c1d1f" font-weight="bold" text-anchor="start">Tableau</text>
+<text x="293" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">My corner</text>
+<text x="396" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Queue</text>
+<text x="463" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Blockage</text>
+<text x="557" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Task</text>
+<text x="615" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Assignment</text>
+<text x="727" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Authority</text>
+<text x="830" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">History</text>
+<text x="915" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Audit</text>
+<text x="982" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Gates</text>
+<text x="208" y="56" font-family="DejaVu Sans, Verdana, sans-serif" font-size="14" fill="#5d6066" font-weight="normal" text-anchor="start">Demonstration · main at 4f2a9c1, 2026-12-11 · viewer ada@example.org, owner</text>
+<line x1="208" y1="70" x2="1328" y2="70" stroke="#d9d9d4" stroke-width="1"/>
+<text x="208" y="108" font-family="DejaVu Sans, Verdana, sans-serif" font-size="24" fill="#1c1d1f" font-weight="bold" text-anchor="start">Global tableau</text>
+<text x="208" y="136" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#5d6066" font-weight="normal" text-anchor="start">How does the whole project stand?</text>
+<text x="208" y="176" font-family="DejaVu Sans, Verdana, sans-serif" font-size="18" fill="#1c1d1f" font-weight="bold" text-anchor="start">6 of 6 tasks</text>
+<rect x="208" y="192" width="1120" height="34" fill="#f1f1ec" stroke="none" stroke-width="1" rx="0"/>
+<text x="216" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="start">Task</text>
+<text x="581.8888888888889" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">def</text>
+<text x="669.6666666666667" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">mock</text>
+<text x="757.4444444444445" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">func</text>
+<text x="845.2222222222222" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">des</text>
+<text x="933.0" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">impl</text>
+<text x="1020.7777777777778" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">unit</text>
+<text x="1108.5555555555554" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">int</text>
+<text x="1196.3333333333333" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">val</text>
+<text x="1284.111111111111" y="214" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="middle">rel</text>
+<line x1="208" y1="226" x2="1328" y2="226" stroke="#d9d9d4" stroke-width="1"/>
+<text x="216" y="248" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#1c1d1f" font-weight="normal" text-anchor="start">4e2b</text>
+<text x="264" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="start">Weather station</text>
+<circle cx="819.2222222222222" cy="243" r="5" fill="#2f7d32"/>
+<text x="849.2222222222222" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#1c1d1f" font-weight="normal" text-anchor="middle">nominal</text>
+<text x="933.0" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<text x="1020.7777777777778" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<text x="1108.5555555555554" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<text x="1196.3333333333333" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<text x="1284.111111111111" y="248" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<line x1="208" y1="260" x2="1328" y2="260" stroke="#d9d9d4" stroke-width="1"/>
+<rect x="208" y="260" width="1120" height="34" fill="#fff3c4" stroke="none" stroke-width="1" rx="0"/>
+<text x="234" y="282" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#1c1d1f" font-weight="normal" text-anchor="start">9f31</text>
+<text x="282" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">Sensor board</text>
+<circle cx="643.6666666666667" cy="277" r="5" fill="#b26a00"/>
+<text x="673.6666666666667" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#1c1d1f" font-weight="normal" text-anchor="middle">review</text>
+<text x="757.4444444444445" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="845.2222222222222" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="933.0" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1020.7777777777778" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1108.5555555555554" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1196.3333333333333" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1284.111111111111" y="282" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<line x1="208" y1="294" x2="1328" y2="294" stroke="#d9d9d4" stroke-width="1"/>
+<text x="234" y="316" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#1c1d1f" font-weight="normal" text-anchor="start">a7c0</text>
+<text x="282" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">Enclosure</text>
+<circle cx="731.4444444444445" cy="311" r="5" fill="#2f7d32"/>
+<text x="761.4444444444445" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#1c1d1f" font-weight="normal" text-anchor="middle">nominal</text>
+<text x="845.2222222222222" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="933.0" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1020.7777777777778" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1108.5555555555554" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1196.3333333333333" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<text x="1284.111111111111" y="316" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<line x1="208" y1="328" x2="1328" y2="328" stroke="#d9d9d4" stroke-width="1"/>
+<text x="234" y="350" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#1c1d1f" font-weight="normal" text-anchor="start">c21d</text>
+<text x="282" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="bold" text-anchor="start">Firmware</text>
+<circle cx="555.8888888888889" cy="345" r="5" fill="#2f7d32"/>
+<text x="585.8888888888889" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#1c1d1f" font-weight="normal" text-anchor="middle">nominal</text>
+<text x="669.6666666666667" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="757.4444444444445" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="845.2222222222222" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="933.0" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1020.7777777777778" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1108.5555555555554" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1196.3333333333333" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1284.111111111111" y="350" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<line x1="208" y1="362" x2="1328" y2="362" stroke="#d9d9d4" stroke-width="1"/>
+<text x="252" y="384" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#1c1d1f" font-weight="normal" text-anchor="start">d5e8</text>
+<text x="300" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">Sampling loop</text>
+<circle cx="731.4444444444445" cy="379" r="5" fill="#b3261e"/>
+<text x="761.4444444444445" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#1c1d1f" font-weight="normal" text-anchor="middle">blocked</text>
+<text x="845.2222222222222" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="933.0" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1020.7777777777778" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1108.5555555555554" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1196.3333333333333" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1284.111111111111" y="384" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<line x1="208" y1="396" x2="1328" y2="396" stroke="#d9d9d4" stroke-width="1"/>
+<text x="252" y="418" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#1c1d1f" font-weight="normal" text-anchor="start">e90f</text>
+<text x="300" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">Radio link</text>
+<circle cx="555.8888888888889" cy="413" r="5" fill="#2f7d32"/>
+<text x="585.8888888888889" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#1c1d1f" font-weight="normal" text-anchor="middle">nominal</text>
+<text x="669.6666666666667" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="757.4444444444445" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="845.2222222222222" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="933.0" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1020.7777777777778" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1108.5555555555554" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1196.3333333333333" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ada</text>
+<text x="1284.111111111111" y="418" font-family="DejaVu Sans, Verdana, sans-serif" font-size="13" fill="#5d6066" font-weight="normal" text-anchor="middle">ben</text>
+<line x1="208" y1="430" x2="1328" y2="430" stroke="#d9d9d4" stroke-width="1"/>
+<text x="208" y="464" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">A row is a task, indented by depth, with a parent in bold. The cell at the gate a task passed</text>
+<text x="208" y="486" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">last holds its state, and its reason when it has one. Each later cell says who works there.</text>
+</g>
+<circle cx="520" cy="352" r="34" fill="none" stroke="#e5484d" stroke-width="6" stroke-opacity="0.8"/>
+<path d="M520,352 l0,52 l13,-13 l11,24 l9,-4 l-11,-23 l19,0 z" fill="#111" stroke="#fff" stroke-width="3"/>
+<rect x="0" y="820" width="1920" height="260" fill="#11151d" stroke="none" stroke-width="1" rx="0"/>
+<text x="60" y="885" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">The same views appear on the command line with tabloio, in a terminal with</text>
+<text x="60" y="931" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">tablotui, and in a browser with tableaud. Its global tableau shows every task</text>
+<text x="60" y="977" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">against the ladder of gates. One click opens a task's own view, down to the</text>
+<text x="60" y="1023" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">events that moved it.</text>
+</g>
+<rect x="950" y="110" width="880" height="495.0" fill="none" stroke="#444" stroke-width="1" rx="0"/>
+<text x="950" y="635" font-family="DejaVu Sans, Verdana, sans-serif" font-size="21" fill="#222" font-weight="bold" text-anchor="start">2  11.9 s  ·  click ring (optional overlay)</text>
+<text x="950" y="663" font-family="DejaVu Sans Mono, monospace" font-size="19" fill="#555" font-weight="normal" text-anchor="start">click a[href^="/task?task=9f31"]</text>
+<g transform="translate(30,690) scale(0.45833)">
+<rect x="0" y="0" width="1920" height="1080" fill="#1e2430" stroke="none" stroke-width="1" rx="0"/>
+<rect x="0" y="0" width="1920" height="820" fill="#1e2430" stroke="none" stroke-width="1" rx="0"/>
+<g transform="translate(0.00,0.00) scale(1.25000)">
+<rect x="0" y="0" width="1536" height="656" fill="#fcfcfa" stroke="none" stroke-width="1" rx="0"/>
+<text x="208" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Tableau</text>
+<text x="293" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">My corner</text>
+<text x="396" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Queue</text>
+<text x="463" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Blockage</text>
+<text x="557" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1c1d1f" font-weight="bold" text-anchor="start">Task</text>
+<text x="615" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Assignment</text>
+<text x="727" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Authority</text>
+<text x="830" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">History</text>
+<text x="915" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Audit</text>
+<text x="982" y="30" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1f5fa8" font-weight="normal" text-anchor="start" text-decoration="underline">Gates</text>
+<text x="208" y="56" font-family="DejaVu Sans, Verdana, sans-serif" font-size="14" fill="#5d6066" font-weight="normal" text-anchor="start">Demonstration · main at 4f2a9c1, 2026-12-11 · viewer ada@example.org, owner</text>
+<line x1="208" y1="70" x2="1328" y2="70" stroke="#d9d9d4" stroke-width="1"/>
+<text x="208" y="108" font-family="DejaVu Sans, Verdana, sans-serif" font-size="24" fill="#1c1d1f" font-weight="bold" text-anchor="start">Task definition</text>
+<text x="208" y="136" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#5d6066" font-weight="normal" text-anchor="start">What is this task and where does it stand?</text>
+<text x="208" y="180" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#5d6066" font-weight="normal" text-anchor="start">id</text>
+<text x="338" y="180" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#1c1d1f" font-weight="normal" text-anchor="start">9f31</text>
+<text x="208" y="208" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#5d6066" font-weight="normal" text-anchor="start">title</text>
+<text x="338" y="208" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1c1d1f" font-weight="normal" text-anchor="start">Sensor board</text>
+<text x="208" y="236" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#5d6066" font-weight="normal" text-anchor="start">description</text>
+<text x="338" y="236" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1c1d1f" font-weight="normal" text-anchor="start">The PCB that carries the barometer, hygrometer and thermometer</text>
+<text x="208" y="264" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#5d6066" font-weight="normal" text-anchor="start">assignee</text>
+<text x="338" y="264" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1c1d1f" font-weight="normal" text-anchor="start">ada@example.org</text>
+<text x="208" y="292" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#5d6066" font-weight="normal" text-anchor="start">parent</text>
+<text x="338" y="292" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1c1d1f" font-weight="normal" text-anchor="start">4e2b Weather station, order 1</text>
+<text x="208" y="320" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#5d6066" font-weight="normal" text-anchor="start">status</text>
+<text x="338" y="320" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1c1d1f" font-weight="normal" text-anchor="start">mockup · nominal · review, 2026-12-11</text>
+<text x="208" y="372" font-family="DejaVu Sans, Verdana, sans-serif" font-size="18" fill="#1c1d1f" font-weight="bold" text-anchor="start">Edges</text>
+<text x="208" y="402" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1c1d1f" font-weight="normal" text-anchor="start">requires a7c0 Enclosure from design to design: the board outline</text>
+<text x="208" y="430" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1c1d1f" font-weight="normal" text-anchor="start">unblocks d5e8 Sampling loop at function</text>
+<text x="208" y="484" font-family="DejaVu Sans, Verdana, sans-serif" font-size="18" fill="#1c1d1f" font-weight="bold" text-anchor="start">Events</text>
+<line x1="208" y1="498" x2="1328" y2="498" stroke="#d9d9d4" stroke-width="1"/>
+<text x="212" y="522" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">2026-12-11</text>
+<text x="338" y="522" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">ada@example.org</text>
+<text x="548" y="522" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">mockup · nominal · review</text>
+<text x="808" y="522" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">The mockup awaits review</text>
+<line x1="208" y1="534" x2="1328" y2="534" stroke="#d9d9d4" stroke-width="1"/>
+<text x="212" y="558" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">2026-12-09</text>
+<text x="338" y="558" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">ben@example.org</text>
+<text x="548" y="558" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">authorised</text>
+<text x="808" y="558" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">Authorise the sensor board</text>
+<line x1="208" y1="570" x2="1328" y2="570" stroke="#d9d9d4" stroke-width="1"/>
+<text x="212" y="594" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">2026-12-08</text>
+<text x="338" y="594" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">ada@example.org</text>
+<text x="548" y="594" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">defined · nominal</text>
+<text x="808" y="594" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">Define the sensor board</text>
+<line x1="208" y1="606" x2="1328" y2="606" stroke="#d9d9d4" stroke-width="1"/>
+<text x="212" y="630" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">2026-12-02</text>
+<text x="338" y="630" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">ben@example.org</text>
+<text x="548" y="630" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">proposed</text>
+<text x="808" y="630" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">Propose the sensor board</text>
+<line x1="208" y1="642" x2="1328" y2="642" stroke="#d9d9d4" stroke-width="1"/>
+</g>
+<rect x="0" y="820" width="1920" height="260" fill="#11151d" stroke="none" stroke-width="1" rx="0"/>
+<text x="60" y="885" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">The same views appear on the command line with tabloio, in a terminal with</text>
+<text x="60" y="931" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">tablotui, and in a browser with tableaud. Its global tableau shows every task</text>
+<text x="60" y="977" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">against the ladder of gates. One click opens a task's own view, down to the</text>
+<text x="60" y="1023" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">events that moved it.</text>
+</g>
+<rect x="30" y="690" width="880" height="495.0" fill="none" stroke="#444" stroke-width="1" rx="0"/>
+<text x="30" y="1215" font-family="DejaVu Sans, Verdana, sans-serif" font-size="21" fill="#222" font-weight="bold" text-anchor="start">3  12.4 s  ·  [[task]]: shot task</text>
+<text x="30" y="1243" font-family="DejaVu Sans Mono, monospace" font-size="19" fill="#555" font-weight="normal" text-anchor="start">shot task</text>
+<g transform="translate(950,690) scale(0.45833)">
+<rect x="0" y="0" width="1920" height="1080" fill="#1e2430" stroke="none" stroke-width="1" rx="0"/>
+<rect x="0" y="0" width="1920" height="820" fill="#1e2430" stroke="none" stroke-width="1" rx="0"/>
+<g transform="translate(0.00,0.00) scale(1.25000)">
+<rect x="0" y="0" width="1536" height="656" fill="#fcfcfa" stroke="none" stroke-width="1" rx="0"/>
+<text x="208" y="20" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#5d6066" font-weight="normal" text-anchor="start">status</text>
+<text x="338" y="20" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1c1d1f" font-weight="normal" text-anchor="start">mockup · nominal · review, 2026-12-11</text>
+<text x="208" y="72" font-family="DejaVu Sans, Verdana, sans-serif" font-size="18" fill="#1c1d1f" font-weight="bold" text-anchor="start">Edges</text>
+<text x="208" y="102" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1c1d1f" font-weight="normal" text-anchor="start">requires a7c0 Enclosure from design to design: the board outline</text>
+<text x="208" y="130" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#1c1d1f" font-weight="normal" text-anchor="start">unblocks d5e8 Sampling loop at function</text>
+<text x="208" y="184" font-family="DejaVu Sans, Verdana, sans-serif" font-size="18" fill="#1c1d1f" font-weight="bold" text-anchor="start">Events</text>
+<line x1="208" y1="198" x2="1328" y2="198" stroke="#d9d9d4" stroke-width="1"/>
+<text x="212" y="222" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">2026-12-11</text>
+<text x="338" y="222" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">ada@example.org</text>
+<text x="548" y="222" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">mockup · nominal · review</text>
+<text x="808" y="222" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">The mockup awaits review</text>
+<line x1="208" y1="234" x2="1328" y2="234" stroke="#d9d9d4" stroke-width="1"/>
+<text x="212" y="258" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">2026-12-09</text>
+<text x="338" y="258" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">ben@example.org</text>
+<text x="548" y="258" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">authorised</text>
+<text x="808" y="258" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">Authorise the sensor board</text>
+<line x1="208" y1="270" x2="1328" y2="270" stroke="#d9d9d4" stroke-width="1"/>
+<text x="212" y="294" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">2026-12-08</text>
+<text x="338" y="294" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">ada@example.org</text>
+<text x="548" y="294" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">defined · nominal</text>
+<text x="808" y="294" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">Define the sensor board</text>
+<line x1="208" y1="306" x2="1328" y2="306" stroke="#d9d9d4" stroke-width="1"/>
+<text x="212" y="330" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">2026-12-02</text>
+<text x="338" y="330" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">ben@example.org</text>
+<text x="548" y="330" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">proposed</text>
+<text x="808" y="330" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">Propose the sensor board</text>
+<line x1="208" y1="342" x2="1328" y2="342" stroke="#d9d9d4" stroke-width="1"/>
+<text x="212" y="366" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">2026-11-30</text>
+<text x="338" y="366" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">ben@example.org</text>
+<text x="548" y="366" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#1c1d1f" font-weight="normal" text-anchor="start">parent 4e2b</text>
+<text x="808" y="366" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#5d6066" font-weight="normal" text-anchor="start">Start the weather station</text>
+<line x1="208" y1="378" x2="1328" y2="378" stroke="#d9d9d4" stroke-width="1"/>
+<rect x="1524" y="330" width="6" height="260" fill="#b8b8b2" stroke="none" stroke-width="1" rx="3"/>
+</g>
+<rect x="0" y="820" width="1920" height="260" fill="#11151d" stroke="none" stroke-width="1" rx="0"/>
+<text x="60" y="885" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">The same views appear on the command line with tabloio, in a terminal with</text>
+<text x="60" y="931" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">tablotui, and in a browser with tableaud. Its global tableau shows every task</text>
+<text x="60" y="977" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">against the ladder of gates. One click opens a task's own view, down to the</text>
+<text x="60" y="1023" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" fill="#c9d1e0" font-weight="normal" text-anchor="start">events that moved it.</text>
+</g>
+<rect x="950" y="690" width="880" height="495.0" fill="none" stroke="#444" stroke-width="1" rx="0"/>
+<text x="950" y="1215" font-family="DejaVu Sans, Verdana, sans-serif" font-size="21" fill="#222" font-weight="bold" text-anchor="start">4  15.1 s  ·  [[events]]: shot events</text>
+<text x="950" y="1243" font-family="DejaVu Sans Mono, monospace" font-size="19" fill="#555" font-weight="normal" text-anchor="start">scroll #events ; shot events</text>
+<text x="30" y="1290" font-family="DejaVu Sans, Verdana, sans-serif" font-size="20" fill="#222" font-weight="bold" text-anchor="start">The hold: narration 17.8 s plus the 0.6 s pad (M2); stills cross-fade in 0.3 s at their cues</text>
+<rect x="80.0" y="1340" width="1159.1304347826087" height="54" fill="#dbe7f5" stroke="#666" stroke-width="1" rx="0"/>
+<text x="659.5652173913044" y="1374" font-family="DejaVu Sans, Verdana, sans-serif" font-size="19" fill="#222" font-weight="normal" text-anchor="middle">still: tableau</text>
+<rect x="1239.1304347826087" y="1340" width="252.39130434782624" height="54" fill="#e6dcf2" stroke="#666" stroke-width="1" rx="0"/>
+<text x="1365.326086956522" y="1374" font-family="DejaVu Sans, Verdana, sans-serif" font-size="19" fill="#222" font-weight="normal" text-anchor="middle">still: task</text>
+<rect x="1491.521739130435" y="1340" width="308.478260869565" height="54" fill="#dcefe0" stroke="#666" stroke-width="1" rx="0"/>
+<text x="1645.7608695652175" y="1374" font-family="DejaVu Sans, Verdana, sans-serif" font-size="19" fill="#222" font-weight="normal" text-anchor="middle">still: events</text>
+<rect x="1192.3913043478262" y="1332" width="46.73913043478251" height="70" fill="none" stroke="#e5484d" stroke-width="2" rx="0" stroke-dasharray="6 4"/>
+<text x="1186.3913043478262" y="1326" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#e5484d" font-weight="normal" text-anchor="end">click ring</text>
+<rect x="80.0" y="1410" width="1663.913043478261" height="40" fill="#f4f4f4" stroke="#999" stroke-width="1" rx="0"/>
+<rect x="1743.913043478261" y="1410" width="56.08695652173901" height="40" fill="#eeeeee" stroke="#999" stroke-width="1" rx="0" stroke-dasharray="4 3"/>
+<text x="90.0" y="1436" font-family="DejaVu Sans, Verdana, sans-serif" font-size="17" fill="#444" font-weight="normal" text-anchor="start">narration (Piper)</text>
+<text x="1808.0" y="1436" font-family="DejaVu Sans, Verdana, sans-serif" font-size="15" fill="#666" font-weight="normal" text-anchor="start">pad</text>
+<line x1="837.1739130434784" y1="1404" x2="837.1739130434784" y2="1458" stroke="#b26a00" stroke-width="2"/>
+<text x="837.1739130434784" y="1478" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#b26a00" font-weight="normal" text-anchor="middle">[[tableau]]</text>
+<line x1="1239.1304347826087" y1="1404" x2="1239.1304347826087" y2="1458" stroke="#b26a00" stroke-width="2"/>
+<text x="1239.1304347826087" y="1478" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#b26a00" font-weight="normal" text-anchor="middle">[[task]]</text>
+<line x1="1491.521739130435" y1="1404" x2="1491.521739130435" y2="1458" stroke="#b26a00" stroke-width="2"/>
+<text x="1491.521739130435" y="1478" font-family="DejaVu Sans, Verdana, sans-serif" font-size="16" fill="#b26a00" font-weight="normal" text-anchor="middle">[[events]]</text>
+<line x1="80.0" y1="1490" x2="80.0" y2="1498" stroke="#999" stroke-width="1"/>
+<text x="80.0" y="1516" font-family="DejaVu Sans, Verdana, sans-serif" font-size="14" fill="#777" font-weight="normal" text-anchor="middle">0 s</text>
+<line x1="266.95652173913044" y1="1490" x2="266.95652173913044" y2="1498" stroke="#999" stroke-width="1"/>
+<text x="266.95652173913044" y="1516" font-family="DejaVu Sans, Verdana, sans-serif" font-size="14" fill="#777" font-weight="normal" text-anchor="middle">2 s</text>
+<line x1="453.9130434782609" y1="1490" x2="453.9130434782609" y2="1498" stroke="#999" stroke-width="1"/>
+<text x="453.9130434782609" y="1516" font-family="DejaVu Sans, Verdana, sans-serif" font-size="14" fill="#777" font-weight="normal" text-anchor="middle">4 s</text>
+<line x1="640.8695652173914" y1="1490" x2="640.8695652173914" y2="1498" stroke="#999" stroke-width="1"/>
+<text x="640.8695652173914" y="1516" font-family="DejaVu Sans, Verdana, sans-serif" font-size="14" fill="#777" font-weight="normal" text-anchor="middle">6 s</text>
+<line x1="827.8260869565217" y1="1490" x2="827.8260869565217" y2="1498" stroke="#999" stroke-width="1"/>
+<text x="827.8260869565217" y="1516" font-family="DejaVu Sans, Verdana, sans-serif" font-size="14" fill="#777" font-weight="normal" text-anchor="middle">8 s</text>
+<line x1="1014.7826086956522" y1="1490" x2="1014.7826086956522" y2="1498" stroke="#999" stroke-width="1"/>
+<text x="1014.7826086956522" y="1516" font-family="DejaVu Sans, Verdana, sans-serif" font-size="14" fill="#777" font-weight="normal" text-anchor="middle">10 s</text>
+<line x1="1201.7391304347827" y1="1490" x2="1201.7391304347827" y2="1498" stroke="#999" stroke-width="1"/>
+<text x="1201.7391304347827" y="1516" font-family="DejaVu Sans, Verdana, sans-serif" font-size="14" fill="#777" font-weight="normal" text-anchor="middle">12 s</text>
+<line x1="1388.6956521739132" y1="1490" x2="1388.6956521739132" y2="1498" stroke="#999" stroke-width="1"/>
+<text x="1388.6956521739132" y="1516" font-family="DejaVu Sans, Verdana, sans-serif" font-size="14" fill="#777" font-weight="normal" text-anchor="middle">14 s</text>
+<line x1="1575.6521739130435" y1="1490" x2="1575.6521739130435" y2="1498" stroke="#999" stroke-width="1"/>
+<text x="1575.6521739130435" y="1516" font-family="DejaVu Sans, Verdana, sans-serif" font-size="14" fill="#777" font-weight="normal" text-anchor="middle">16 s</text>
+<line x1="1762.608695652174" y1="1490" x2="1762.608695652174" y2="1498" stroke="#999" stroke-width="1"/>
+<text x="1762.608695652174" y="1516" font-family="DejaVu Sans, Verdana, sans-serif" font-size="14" fill="#777" font-weight="normal" text-anchor="middle">18 s</text>
+<text x="30" y="1564" font-family="DejaVu Sans, Verdana, sans-serif" font-size="20" fill="#222" font-weight="bold" text-anchor="start">Notes</text>
+<text x="30" y="1596" font-family="DejaVu Sans, Verdana, sans-serif" font-size="18" fill="#333" font-weight="normal" text-anchor="start">· [[tableau]] falls at 8.1 s, but the first still shows from the scene's start: nothing precedes it.</text>
+<text x="30" y="1624" font-family="DejaVu Sans, Verdana, sans-serif" font-size="18" fill="#333" font-weight="normal" text-anchor="start">· The narration decides the times, so an edit to the script re-composes the scene and re-captures nothing (M3).</text>
+<text x="30" y="1652" font-family="DejaVu Sans, Verdana, sans-serif" font-size="18" fill="#333" font-weight="normal" text-anchor="start">· A headless capture shows the page alone: no browser chrome, no address bar, no pointer. ffmpeg draws the optional</text>
+<text x="30" y="1680" font-family="DejaVu Sans, Verdana, sans-serif" font-size="18" fill="#333" font-weight="normal" text-anchor="start">  click ring at the box that the browser reports for the click's target (M3).</text>
+<text x="30" y="1708" font-family="DejaVu Sans, Verdana, sans-serif" font-size="18" fill="#333" font-weight="normal" text-anchor="start">· The stills are 1920×820: a 1536×656 viewport at device scale 1.25, so the page fills the width above the strip (M9).</text>
+<text x="30" y="1736" font-family="DejaVu Sans, Verdana, sans-serif" font-size="18" fill="#333" font-weight="normal" text-anchor="start">· The caption omits the [[cue]] markers above proxy fidelity (fcb6 A9); its colours stay D4's until a214 styles it.</text>
+</svg>
