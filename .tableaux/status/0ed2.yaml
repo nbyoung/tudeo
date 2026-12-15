@@ -1,3 +1,5 @@
 # status/0ed2.yaml
 gate: defined
 state: nominal
+reason: review
+note: The mockup in docs/mockups/0ed2 awaits review; MOCKUP.md lists trade-offs M1 to M9
