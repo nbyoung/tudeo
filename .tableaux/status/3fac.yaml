@@ -1,3 +1,5 @@
 # status/3fac.yaml
 gate: defined
 state: nominal
+reason: review
+note: The mockup in docs/mockups/3fac awaits review; MOCKUP.md lists trade-offs M1 to M9
