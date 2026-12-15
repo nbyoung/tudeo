@@ -1,0 +1,64 @@
+# Three vector scenes of a sample Tableaux piece: the 0ed2 mockup's input. The script is a sample; its content
+# belongs to the Tableaux series (cd86). Each `visual` block shows the fields a vector scene might add to § 9's
+# minimum; 6d63 owns the schema. Comments mark the alternatives that MOCKUP.md's trade-offs name.
+piece: t02-gates
+title: Gates
+series: tableaux-technical
+voice: en_US-bryce-medium
+sources:
+  - { id: tableaux, url: https://github.com/nbyoung/tableaux, commit: main, paths: [SYNTAX.md] }
+  - { id: tudeo, url: https://github.com/nbyoung/tudeo, commit: ebbed6e, paths: [.tableaux/tasks] }
+scenes:
+
+  # Sketch fidelity: an unstyled Graphviz layout, with ffmpeg pan and zoom that the narration's cues trigger.
+  # Raising `fidelity` to rendered changes nothing else: the same source takes the theme (M3), and the same
+  # camera moves over the styled diagram.
+  - id: ladder
+    form: vector
+    fidelity: sketch
+    visual:
+      source: diagrams/gate-ladder.dot        # M1: DOT or SVG
+      describe: The gate ladder, defined at the foot and release at the top, each rung with the risk it retires
+      camera:                                 # M5 (a): moves on cues; the scene opens on `all`
+        - { at: foot,  view: [defined, mockup],   over: 1.5s }   # M6 (a): targets by node id
+        - { at: top,   view: [validate, release], over: 2s }
+        - { at: whole, view: all,                 over: 1s }
+      # M6 (b), the same move by frame coordinates: { at: foot, view: { x: 0.25, y: 0.70, w: 0.5 }, over: 1.5s }
+    narration: |
+      Every task climbs the same ladder of gates. It starts at the foot, [[foot]] where everyone agrees what the
+      task delivers, and then a mockup checks that it is the outcome anyone wants. Near the top, [[top]] validate
+      asks whether it serves its users, and release whether anyone can reproduce it. [[whole]] Nine gates, and
+      each one retires a single risk.
+
+  # Sketch fidelity with no camera: the whole diagram holds still (M5's default). The source is generated from
+  # the subject's own data (M2 d): diagrams/task-tree.py read Tudeo's .tableaux at ebbed6e and wrote the DOT.
+  - id: tree
+    form: vector
+    fidelity: sketch
+    visual:
+      source: diagrams/task-tree.dot
+      describe: Tudeo's own task tree, the root and its fourteen tasks, each with its gate
+      # M2 (c), generated at every cut instead, against the cited commit:
+      # generate: { command: python3 diagrams/task-tree.py {source:tudeo}, output: dot }
+    narration: |
+      Tasks form a tree. Tudeo's own plan has one root and fourteen tasks beneath it, and each task stands at
+      its own gate.
+
+  # Rendered fidelity: an animated transformation. Each step names the cue that starts it (M8 a hands the cue
+  # times to the renderer). An element that a step shows starts hidden. Ids refer to diagrams/climb.svg.
+  - id: climb
+    form: vector
+    fidelity: rendered
+    visual:
+      source: diagrams/climb.svg              # authored SVG, styled by the theme's stylesheet (M3 b)
+      describe: Task 9f31 climbs from defined to mockup; the reviewer's commit passes the gate
+      steps:                                  # M7 (b): declarative steps over SVG ids
+        - { at: mockup, move: token, to: slot-mockup, over: 1s, show: [badge-review, commit-record] }
+        - { at: review, show: [commit-review], fade: 0.4s }
+        - { at: accept, hide: [badge-review], class: { rung-mockup: passed, rung-function: next } }
+      # M7 (a), the same scene through the optional Manim renderer:
+      # manim: { file: diagrams/climb_manim.py, class: Climb }
+    narration: |
+      Task nine f thirty-one stands at defined. Its contributor builds the mockup, and [[mockup]] records it
+      for review. The reviewer reads it and [[review]] commits the trailer Reviewed on the trunk. [[accept]] The
+      mockup gate is passed, and the functional prototype comes next.

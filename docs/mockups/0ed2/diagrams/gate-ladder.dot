@@ -1,0 +1,16 @@
+// The Tableaux gate ladder, written by the extraction agent (M2 a).
+// Node ids name the camera's and the steps' targets (M6). No styling: the theme applies it (M3).
+digraph gate_ladder {
+  rankdir=BT   // a ladder climbs upward
+  node [shape=box]
+  defined        [label="defined\nnobody agrees what it delivers"]
+  mockup         [label="mockup\nthe wrong outcome"]
+  function       [label="function\nthe technology cannot do it"]
+  design         [label="design\nit does not hold or compose"]
+  implementation [label="implementation\nit cannot be built repeatably"]
+  unit           [label="unit\na component misses its spec"]
+  integrate      [label="integrate\nparts fail together"]
+  validate       [label="validate\nit does not serve its users"]
+  release        [label="release\nit cannot be reproduced or traced"]
+  defined -> mockup -> function -> design -> implementation -> unit -> integrate -> validate -> release
+}

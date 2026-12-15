@@ -1,0 +1,301 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1594" width="1920" height="1594"><style>.themed .node rect, .themed .node circle { fill: #F6F3EC; stroke: #2B3A55; }.themed .label { fill: #2B3A55; font-family: 'DejaVu Sans'; }.themed .edge { stroke: #6B8794; }.themed .muted .label, .themed .label.muted { fill: #6B8794; }.themed .muted rect { stroke: #6B8794; }.themed .emphasis > circle { fill: #D9822B; stroke: #D9822B; }.themed .emphasis > .label { fill: #F6F3EC; font-weight: bold; }.themed .passed rect { fill: #2B3A55; }.themed .passed .label { fill: #F6F3EC; }.themed .next rect { stroke: #D9822B; stroke-width: 5; stroke-dasharray: 14 8; }</style><rect width="1920" height="1594" fill="#ececec"/><text x="56.8" y="70" font-family="DejaVu Sans" font-size="36" fill="#1e2430">climb · vector · rendered: steps on cues (frames after each step; magenta marks annotate)</text><svg x="56.8" y="120.0" width="883.2" height="496.8" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="#F6F3EC"/><g class="themed"><g xmlns="http://www.w3.org/2000/svg" id="f0-ladder">
+    <line class="edge" x1="850" y1="50" x2="850" y2="790" stroke="black" stroke-width="3" />
+    <line class="edge" x1="1230" y1="50" x2="1230" y2="790" stroke="black" stroke-width="3" />
+    <g id="f0-rung-defined" class="node">
+      <rect x="870" y="721" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="760" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">defined</text>
+    </g>
+    <g id="f0-rung-mockup" class="node">
+      <rect x="870" y="639" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="678" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">mockup</text>
+    </g>
+    <g id="f0-rung-function" class="node">
+      <rect x="870" y="557" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="596" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">function</text>
+    </g>
+    <g id="f0-rung-design" class="node">
+      <rect x="870" y="475" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="514" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">design</text>
+    </g>
+    <g id="f0-rung-implementation" class="node">
+      <rect x="870" y="393" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="432" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">implementation</text>
+    </g>
+    <g id="f0-rung-unit" class="node">
+      <rect x="870" y="311" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="350" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">unit</text>
+    </g>
+    <g id="f0-rung-integrate" class="node">
+      <rect x="870" y="229" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="268" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">integrate</text>
+    </g>
+    <g id="f0-rung-validate" class="node">
+      <rect x="870" y="147" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="186" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">validate</text>
+    </g>
+    <g id="f0-rung-release" class="node">
+      <rect x="870" y="65" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="104" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">release</text>
+    </g>
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="f0-slots">
+    <circle id="f0-slot-defined" class="slot" cx="740" cy="750" r="0" />
+    <circle id="f0-slot-mockup" class="slot" cx="740" cy="668" r="0" />
+    <circle id="f0-slot-function" class="slot" cx="740" cy="586" r="0" />
+    <circle id="f0-slot-design" class="slot" cx="740" cy="504" r="0" />
+    <circle id="f0-slot-implementation" class="slot" cx="740" cy="422" r="0" />
+    <circle id="f0-slot-unit" class="slot" cx="740" cy="340" r="0" />
+    <circle id="f0-slot-integrate" class="slot" cx="740" cy="258" r="0" />
+    <circle id="f0-slot-validate" class="slot" cx="740" cy="176" r="0" />
+    <circle id="f0-slot-release" class="slot" cx="740" cy="94" r="0" />
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="f0-trunk">
+    <text class="label muted" x="1340" y="520" font-family="sans-serif" font-size="26" fill="black">trunk</text>
+    <line class="edge" x1="1360" y1="545" x2="1360" y2="775" stroke="black" stroke-width="3" />
+    <g id="f0-commit-authorise" class="node">
+      <circle cx="1360" cy="570" r="12" fill="white" stroke="black" stroke-width="2" />
+      <text class="label" x="1390" y="579" font-family="sans-serif" font-size="26" fill="black">Authorise 9f31</text>
+    </g>
+    <g id="f0-commit-record" class="node" display="none">
+      <circle cx="1360" cy="650" r="12" fill="white" stroke="black" stroke-width="2" />
+      <text class="label" x="1390" y="659" font-family="sans-serif" font-size="26" fill="black">Record 9f31: mockup, review</text>
+    </g>
+    <g id="f0-commit-review" class="node" display="none">
+      <circle cx="1360" cy="730" r="12" fill="white" stroke="black" stroke-width="2" />
+      <text class="label" x="1390" y="739" font-family="sans-serif" font-size="26" fill="black">Reviewed: 9f31 mockup</text>
+    </g>
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="f0-token" class="node emphasis" transform="translate(740.0,750.0)">
+    <circle cx="0" cy="0" r="40" fill="white" stroke="black" stroke-width="3" />
+    <text class="label" x="0" y="9" text-anchor="middle" font-family="sans-serif" font-size="26" fill="black">9f31</text>
+    <g id="f0-badge-review" class="node muted" display="none">
+      <rect x="-210" y="-24" width="140" height="48" rx="24" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="-140" y="9" text-anchor="middle" font-family="sans-serif" font-size="24" fill="black">review</text>
+    </g>
+  </g>
+</g><rect x="1654.8" y="38.879999999999995" width="150" height="64" fill="none" stroke="#6B8794" stroke-dasharray="8 6"/><text x="1729.8" y="79.88" text-anchor="middle" font-family="DejaVu Sans" font-size="24" fill="#6B8794">logo</text><text x="115.19999999999999" y="79.88" font-family="DejaVu Sans" font-size="24" fill="#6B8794">placeholder theme: a214 designs the real one</text><rect x="0" y="820" width="1920" height="260" fill="#11151d"/><text x="60" y="884" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">Task nine f thirty-one stands at defined. Its contributor builds the mockup, and records</text><text x="60" y="930" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">it for review. The reviewer reads it and commits the trailer Reviewed on the trunk. The</text><text x="60" y="976" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">mockup gate is passed, and the functional prototype comes next.</text></svg><rect x="56.8" y="120.0" width="883.2" height="496.8" fill="none" stroke="#777"/><text x="56.8" y="650.8" font-family="DejaVu Sans" font-size="24" fill="#1e2430">1  opens at defined</text><svg x="980.0" y="120.0" width="883.2" height="496.8" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="#F6F3EC"/><g class="themed"><g xmlns="http://www.w3.org/2000/svg" id="f1-ladder">
+    <line class="edge" x1="850" y1="50" x2="850" y2="790" stroke="black" stroke-width="3" />
+    <line class="edge" x1="1230" y1="50" x2="1230" y2="790" stroke="black" stroke-width="3" />
+    <g id="f1-rung-defined" class="node">
+      <rect x="870" y="721" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="760" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">defined</text>
+    </g>
+    <g id="f1-rung-mockup" class="node">
+      <rect x="870" y="639" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="678" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">mockup</text>
+    </g>
+    <g id="f1-rung-function" class="node">
+      <rect x="870" y="557" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="596" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">function</text>
+    </g>
+    <g id="f1-rung-design" class="node">
+      <rect x="870" y="475" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="514" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">design</text>
+    </g>
+    <g id="f1-rung-implementation" class="node">
+      <rect x="870" y="393" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="432" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">implementation</text>
+    </g>
+    <g id="f1-rung-unit" class="node">
+      <rect x="870" y="311" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="350" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">unit</text>
+    </g>
+    <g id="f1-rung-integrate" class="node">
+      <rect x="870" y="229" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="268" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">integrate</text>
+    </g>
+    <g id="f1-rung-validate" class="node">
+      <rect x="870" y="147" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="186" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">validate</text>
+    </g>
+    <g id="f1-rung-release" class="node">
+      <rect x="870" y="65" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="104" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">release</text>
+    </g>
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="f1-slots">
+    <circle id="f1-slot-defined" class="slot" cx="740" cy="750" r="0" />
+    <circle id="f1-slot-mockup" class="slot" cx="740" cy="668" r="0" />
+    <circle id="f1-slot-function" class="slot" cx="740" cy="586" r="0" />
+    <circle id="f1-slot-design" class="slot" cx="740" cy="504" r="0" />
+    <circle id="f1-slot-implementation" class="slot" cx="740" cy="422" r="0" />
+    <circle id="f1-slot-unit" class="slot" cx="740" cy="340" r="0" />
+    <circle id="f1-slot-integrate" class="slot" cx="740" cy="258" r="0" />
+    <circle id="f1-slot-validate" class="slot" cx="740" cy="176" r="0" />
+    <circle id="f1-slot-release" class="slot" cx="740" cy="94" r="0" />
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="f1-trunk">
+    <text class="label muted" x="1340" y="520" font-family="sans-serif" font-size="26" fill="black">trunk</text>
+    <line class="edge" x1="1360" y1="545" x2="1360" y2="775" stroke="black" stroke-width="3" />
+    <g id="f1-commit-authorise" class="node">
+      <circle cx="1360" cy="570" r="12" fill="white" stroke="black" stroke-width="2" />
+      <text class="label" x="1390" y="579" font-family="sans-serif" font-size="26" fill="black">Authorise 9f31</text>
+    </g>
+    <g id="f1-commit-record" class="node">
+      <circle cx="1360" cy="650" r="12" fill="white" stroke="black" stroke-width="2" />
+      <text class="label" x="1390" y="659" font-family="sans-serif" font-size="26" fill="black">Record 9f31: mockup, review</text>
+    </g>
+    <g id="f1-commit-review" class="node" display="none">
+      <circle cx="1360" cy="730" r="12" fill="white" stroke="black" stroke-width="2" />
+      <text class="label" x="1390" y="739" font-family="sans-serif" font-size="26" fill="black">Reviewed: 9f31 mockup</text>
+    </g>
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="f1-token" class="node emphasis" transform="translate(740.0,668.0)">
+    <circle cx="0" cy="0" r="40" fill="white" stroke="black" stroke-width="3" />
+    <text class="label" x="0" y="9" text-anchor="middle" font-family="sans-serif" font-size="26" fill="black">9f31</text>
+    <g id="f1-badge-review" class="node muted">
+      <rect x="-210" y="-24" width="140" height="48" rx="24" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="-140" y="9" text-anchor="middle" font-family="sans-serif" font-size="24" fill="black">review</text>
+    </g>
+  </g>
+</g><circle cx="740" cy="750" r="40" fill="none" stroke="#C2185B" stroke-width="3" stroke-dasharray="8 6"/><path d="M 740 710 L 740 716" stroke="#C2185B" stroke-width="4"/><text x="470" y="760" font-family="DejaVu Sans" font-size="26" fill="#C2185B">from here, 1 s</text><rect x="1654.8" y="38.879999999999995" width="150" height="64" fill="none" stroke="#6B8794" stroke-dasharray="8 6"/><text x="1729.8" y="79.88" text-anchor="middle" font-family="DejaVu Sans" font-size="24" fill="#6B8794">logo</text><text x="115.19999999999999" y="79.88" font-family="DejaVu Sans" font-size="24" fill="#6B8794">placeholder theme: a214 designs the real one</text><rect x="0" y="820" width="1920" height="260" fill="#11151d"/><text x="60" y="884" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">Task nine f thirty-one stands at defined. Its contributor builds the mockup, and records</text><text x="60" y="930" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">it for review. The reviewer reads it and commits the trailer Reviewed on the trunk. The</text><text x="60" y="976" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">mockup gate is passed, and the functional prototype comes next.</text></svg><rect x="980.0" y="120.0" width="883.2" height="496.8" fill="none" stroke="#777"/><text x="980.0" y="650.8" font-family="DejaVu Sans" font-size="24" fill="#1e2430">2  [[mockup]] at 5.0s: move token 1s, show badge-review,</text><text x="980.0" y="680.8" font-family="DejaVu Sans" font-size="24" fill="#1e2430">commit-record</text><svg x="56.8" y="726.8" width="883.2" height="496.8" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="#F6F3EC"/><g class="themed"><g xmlns="http://www.w3.org/2000/svg" id="f2-ladder">
+    <line class="edge" x1="850" y1="50" x2="850" y2="790" stroke="black" stroke-width="3" />
+    <line class="edge" x1="1230" y1="50" x2="1230" y2="790" stroke="black" stroke-width="3" />
+    <g id="f2-rung-defined" class="node">
+      <rect x="870" y="721" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="760" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">defined</text>
+    </g>
+    <g id="f2-rung-mockup" class="node">
+      <rect x="870" y="639" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="678" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">mockup</text>
+    </g>
+    <g id="f2-rung-function" class="node">
+      <rect x="870" y="557" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="596" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">function</text>
+    </g>
+    <g id="f2-rung-design" class="node">
+      <rect x="870" y="475" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="514" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">design</text>
+    </g>
+    <g id="f2-rung-implementation" class="node">
+      <rect x="870" y="393" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="432" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">implementation</text>
+    </g>
+    <g id="f2-rung-unit" class="node">
+      <rect x="870" y="311" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="350" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">unit</text>
+    </g>
+    <g id="f2-rung-integrate" class="node">
+      <rect x="870" y="229" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="268" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">integrate</text>
+    </g>
+    <g id="f2-rung-validate" class="node">
+      <rect x="870" y="147" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="186" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">validate</text>
+    </g>
+    <g id="f2-rung-release" class="node">
+      <rect x="870" y="65" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="104" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">release</text>
+    </g>
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="f2-slots">
+    <circle id="f2-slot-defined" class="slot" cx="740" cy="750" r="0" />
+    <circle id="f2-slot-mockup" class="slot" cx="740" cy="668" r="0" />
+    <circle id="f2-slot-function" class="slot" cx="740" cy="586" r="0" />
+    <circle id="f2-slot-design" class="slot" cx="740" cy="504" r="0" />
+    <circle id="f2-slot-implementation" class="slot" cx="740" cy="422" r="0" />
+    <circle id="f2-slot-unit" class="slot" cx="740" cy="340" r="0" />
+    <circle id="f2-slot-integrate" class="slot" cx="740" cy="258" r="0" />
+    <circle id="f2-slot-validate" class="slot" cx="740" cy="176" r="0" />
+    <circle id="f2-slot-release" class="slot" cx="740" cy="94" r="0" />
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="f2-trunk">
+    <text class="label muted" x="1340" y="520" font-family="sans-serif" font-size="26" fill="black">trunk</text>
+    <line class="edge" x1="1360" y1="545" x2="1360" y2="775" stroke="black" stroke-width="3" />
+    <g id="f2-commit-authorise" class="node">
+      <circle cx="1360" cy="570" r="12" fill="white" stroke="black" stroke-width="2" />
+      <text class="label" x="1390" y="579" font-family="sans-serif" font-size="26" fill="black">Authorise 9f31</text>
+    </g>
+    <g id="f2-commit-record" class="node">
+      <circle cx="1360" cy="650" r="12" fill="white" stroke="black" stroke-width="2" />
+      <text class="label" x="1390" y="659" font-family="sans-serif" font-size="26" fill="black">Record 9f31: mockup, review</text>
+    </g>
+    <g id="f2-commit-review" class="node" opacity="1.000">
+      <circle cx="1360" cy="730" r="12" fill="white" stroke="black" stroke-width="2" />
+      <text class="label" x="1390" y="739" font-family="sans-serif" font-size="26" fill="black">Reviewed: 9f31 mockup</text>
+    </g>
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="f2-token" class="node emphasis" transform="translate(740.0,668.0)">
+    <circle cx="0" cy="0" r="40" fill="white" stroke="black" stroke-width="3" />
+    <text class="label" x="0" y="9" text-anchor="middle" font-family="sans-serif" font-size="26" fill="black">9f31</text>
+    <g id="f2-badge-review" class="node muted">
+      <rect x="-210" y="-24" width="140" height="48" rx="24" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="-140" y="9" text-anchor="middle" font-family="sans-serif" font-size="24" fill="black">review</text>
+    </g>
+  </g>
+</g><rect x="1654.8" y="38.879999999999995" width="150" height="64" fill="none" stroke="#6B8794" stroke-dasharray="8 6"/><text x="1729.8" y="79.88" text-anchor="middle" font-family="DejaVu Sans" font-size="24" fill="#6B8794">logo</text><text x="115.19999999999999" y="79.88" font-family="DejaVu Sans" font-size="24" fill="#6B8794">placeholder theme: a214 designs the real one</text><rect x="0" y="820" width="1920" height="260" fill="#11151d"/><text x="60" y="884" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">Task nine f thirty-one stands at defined. Its contributor builds the mockup, and records</text><text x="60" y="930" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">it for review. The reviewer reads it and commits the trailer Reviewed on the trunk. The</text><text x="60" y="976" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">mockup gate is passed, and the functional prototype comes next.</text></svg><rect x="56.8" y="726.8" width="883.2" height="496.8" fill="none" stroke="#777"/><text x="56.8" y="1257.6" font-family="DejaVu Sans" font-size="24" fill="#1e2430">3  [[review]] at 8.5s: show commit-review</text><svg x="980.0" y="726.8" width="883.2" height="496.8" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="#F6F3EC"/><g class="themed"><g xmlns="http://www.w3.org/2000/svg" id="f3-ladder">
+    <line class="edge" x1="850" y1="50" x2="850" y2="790" stroke="black" stroke-width="3" />
+    <line class="edge" x1="1230" y1="50" x2="1230" y2="790" stroke="black" stroke-width="3" />
+    <g id="f3-rung-defined" class="node">
+      <rect x="870" y="721" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="760" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">defined</text>
+    </g>
+    <g id="f3-rung-mockup" class="node passed">
+      <rect x="870" y="639" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="678" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">mockup</text>
+    </g>
+    <g id="f3-rung-function" class="node next">
+      <rect x="870" y="557" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="596" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">function</text>
+    </g>
+    <g id="f3-rung-design" class="node">
+      <rect x="870" y="475" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="514" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">design</text>
+    </g>
+    <g id="f3-rung-implementation" class="node">
+      <rect x="870" y="393" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="432" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">implementation</text>
+    </g>
+    <g id="f3-rung-unit" class="node">
+      <rect x="870" y="311" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="350" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">unit</text>
+    </g>
+    <g id="f3-rung-integrate" class="node">
+      <rect x="870" y="229" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="268" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">integrate</text>
+    </g>
+    <g id="f3-rung-validate" class="node">
+      <rect x="870" y="147" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="186" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">validate</text>
+    </g>
+    <g id="f3-rung-release" class="node">
+      <rect x="870" y="65" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="1040" y="104" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">release</text>
+    </g>
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="f3-slots">
+    <circle id="f3-slot-defined" class="slot" cx="740" cy="750" r="0" />
+    <circle id="f3-slot-mockup" class="slot" cx="740" cy="668" r="0" />
+    <circle id="f3-slot-function" class="slot" cx="740" cy="586" r="0" />
+    <circle id="f3-slot-design" class="slot" cx="740" cy="504" r="0" />
+    <circle id="f3-slot-implementation" class="slot" cx="740" cy="422" r="0" />
+    <circle id="f3-slot-unit" class="slot" cx="740" cy="340" r="0" />
+    <circle id="f3-slot-integrate" class="slot" cx="740" cy="258" r="0" />
+    <circle id="f3-slot-validate" class="slot" cx="740" cy="176" r="0" />
+    <circle id="f3-slot-release" class="slot" cx="740" cy="94" r="0" />
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="f3-trunk">
+    <text class="label muted" x="1340" y="520" font-family="sans-serif" font-size="26" fill="black">trunk</text>
+    <line class="edge" x1="1360" y1="545" x2="1360" y2="775" stroke="black" stroke-width="3" />
+    <g id="f3-commit-authorise" class="node">
+      <circle cx="1360" cy="570" r="12" fill="white" stroke="black" stroke-width="2" />
+      <text class="label" x="1390" y="579" font-family="sans-serif" font-size="26" fill="black">Authorise 9f31</text>
+    </g>
+    <g id="f3-commit-record" class="node">
+      <circle cx="1360" cy="650" r="12" fill="white" stroke="black" stroke-width="2" />
+      <text class="label" x="1390" y="659" font-family="sans-serif" font-size="26" fill="black">Record 9f31: mockup, review</text>
+    </g>
+    <g id="f3-commit-review" class="node" opacity="1.000">
+      <circle cx="1360" cy="730" r="12" fill="white" stroke="black" stroke-width="2" />
+      <text class="label" x="1390" y="739" font-family="sans-serif" font-size="26" fill="black">Reviewed: 9f31 mockup</text>
+    </g>
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="f3-token" class="node emphasis" transform="translate(740.0,668.0)">
+    <circle cx="0" cy="0" r="40" fill="white" stroke="black" stroke-width="3" />
+    <text class="label" x="0" y="9" text-anchor="middle" font-family="sans-serif" font-size="26" fill="black">9f31</text>
+    <g id="f3-badge-review" class="node muted" display="none">
+      <rect x="-210" y="-24" width="140" height="48" rx="24" fill="none" stroke="black" stroke-width="2" />
+      <text class="label" x="-140" y="9" text-anchor="middle" font-family="sans-serif" font-size="24" fill="black">review</text>
+    </g>
+  </g>
+</g><rect x="1654.8" y="38.879999999999995" width="150" height="64" fill="none" stroke="#6B8794" stroke-dasharray="8 6"/><text x="1729.8" y="79.88" text-anchor="middle" font-family="DejaVu Sans" font-size="24" fill="#6B8794">logo</text><text x="115.19999999999999" y="79.88" font-family="DejaVu Sans" font-size="24" fill="#6B8794">placeholder theme: a214 designs the real one</text><rect x="0" y="820" width="1920" height="260" fill="#11151d"/><text x="60" y="884" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">Task nine f thirty-one stands at defined. Its contributor builds the mockup, and records</text><text x="60" y="930" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">it for review. The reviewer reads it and commits the trailer Reviewed on the trunk. The</text><text x="60" y="976" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">mockup gate is passed, and the functional prototype comes next.</text></svg><rect x="980.0" y="726.8" width="883.2" height="496.8" fill="none" stroke="#777"/><text x="980.0" y="1257.6" font-family="DejaVu Sans" font-size="24" fill="#1e2430">4  [[accept]] at 11.2s: hide badge-review, class</text><text x="980.0" y="1287.6" font-family="DejaVu Sans" font-size="24" fill="#1e2430">rung-mockup=passed, rung-function=next</text><text x="80" y="1353.6" font-family="DejaVu Sans" font-size="24" fill="#333">Timeline: narration estimated at 2.6 words a second; cues by word position (TQ5)</text><rect x="80" y="1373.6" width="1693.9" height="26" fill="#9fb4c7"/><rect x="1773.9" y="1373.6" width="66.1" height="26" fill="#d9d9d9"/><text x="88" y="1394.6" font-family="DejaVu Sans" font-size="18" fill="#1e2430">narration</text><text x="1777.9" y="1394.6" font-family="DejaVu Sans" font-size="18" fill="#1e2430">pad</text><line x1="80.0" y1="1403.6" x2="80.0" y2="1411.6" stroke="#333"/><text x="80.0" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">0s</text><line x1="190.1" y1="1403.6" x2="190.1" y2="1411.6" stroke="#333"/><text x="190.1" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">1s</text><line x1="300.2" y1="1403.6" x2="300.2" y2="1411.6" stroke="#333"/><text x="300.2" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">2s</text><line x1="410.3" y1="1403.6" x2="410.3" y2="1411.6" stroke="#333"/><text x="410.3" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">3s</text><line x1="520.4" y1="1403.6" x2="520.4" y2="1411.6" stroke="#333"/><text x="520.4" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">4s</text><line x1="630.5" y1="1403.6" x2="630.5" y2="1411.6" stroke="#333"/><text x="630.5" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">5s</text><line x1="740.6" y1="1403.6" x2="740.6" y2="1411.6" stroke="#333"/><text x="740.6" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">6s</text><line x1="850.7" y1="1403.6" x2="850.7" y2="1411.6" stroke="#333"/><text x="850.7" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">7s</text><line x1="960.8" y1="1403.6" x2="960.8" y2="1411.6" stroke="#333"/><text x="960.8" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">8s</text><line x1="1071.0" y1="1403.6" x2="1071.0" y2="1411.6" stroke="#333"/><text x="1071.0" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">9s</text><line x1="1181.1" y1="1403.6" x2="1181.1" y2="1411.6" stroke="#333"/><text x="1181.1" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">10s</text><line x1="1291.2" y1="1403.6" x2="1291.2" y2="1411.6" stroke="#333"/><text x="1291.2" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">11s</text><line x1="1401.3" y1="1403.6" x2="1401.3" y2="1411.6" stroke="#333"/><text x="1401.3" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">12s</text><line x1="1511.4" y1="1403.6" x2="1511.4" y2="1411.6" stroke="#333"/><text x="1511.4" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">13s</text><line x1="1621.5" y1="1403.6" x2="1621.5" y2="1411.6" stroke="#333"/><text x="1621.5" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">14s</text><line x1="1731.6" y1="1403.6" x2="1731.6" y2="1411.6" stroke="#333"/><text x="1731.6" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">15s</text><line x1="630.5" y1="1367.6" x2="630.5" y2="1513.6" stroke="#C2185B" stroke-width="3"/><text x="636.5" y="1461.6" font-family="DejaVu Sans Mono" font-size="20" fill="#C2185B">[[mockup]]</text><line x1="1011.7" y1="1367.6" x2="1011.7" y2="1513.6" stroke="#C2185B" stroke-width="3"/><text x="1017.7" y="1461.6" font-family="DejaVu Sans Mono" font-size="20" fill="#C2185B">[[review]]</text><line x1="1308.1" y1="1367.6" x2="1308.1" y2="1513.6" stroke="#C2185B" stroke-width="3"/><text x="1314.1" y="1461.6" font-family="DejaVu Sans Mono" font-size="20" fill="#C2185B">[[accept]]</text><rect x="630.5" y="1473.6" width="110.1" height="22" fill="#6B8794"/><text x="634.5" y="1515.6" font-family="DejaVu Sans" font-size="17" fill="#333">mockup</text><rect x="1011.7" y="1473.6" width="44.0" height="22" fill="#6B8794"/><text x="1015.7" y="1515.6" font-family="DejaVu Sans" font-size="17" fill="#333">review</text><rect x="1308.1" y="1473.6" width="6.0" height="22" fill="#6B8794"/><text x="1312.1" y="1515.6" font-family="DejaVu Sans" font-size="17" fill="#333">accept</text><circle cx="80.0" cy="1549.6" r="16" fill="#1e2430"/><text x="80.0" y="1556.6" text-anchor="middle" font-family="DejaVu Sans" font-size="20" fill="white">1</text><circle cx="740.6" cy="1549.6" r="16" fill="#1e2430"/><text x="740.6" y="1556.6" text-anchor="middle" font-family="DejaVu Sans" font-size="20" fill="white">2</text><circle cx="1055.7" cy="1549.6" r="16" fill="#1e2430"/><text x="1055.7" y="1556.6" text-anchor="middle" font-family="DejaVu Sans" font-size="20" fill="white">3</text><circle cx="1308.1" cy="1549.6" r="16" fill="#1e2430"/><text x="1308.1" y="1556.6" text-anchor="middle" font-family="DejaVu Sans" font-size="20" fill="white">4</text></svg>

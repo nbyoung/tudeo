@@ -1,0 +1,13 @@
+# A placeholder brand for the 0ed2 mockup alone. Visual motifs (a214) deliver the Tableaux brand; nothing here
+# anticipates it. The colours and the typeface only make the rendered fidelity visibly different from the sketch.
+brand: placeholder
+logo: { mark: none }
+colours:
+  primary:   '#2B3A55'
+  secondary: '#6B8794'
+  surface:   '#F6F3EC'
+  accent:    '#D9822B'
+typefaces:
+  display: DejaVu Sans
+  body: DejaVu Sans
+  mono: DejaVu Sans Mono

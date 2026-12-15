@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- One task climbing the gate ladder: an authored SVG source for the climb scene of the 0ed2 mockup.
+     The presentation attributes give the unstyled sketch; the theme's stylesheet overrides them by class
+     (M3 b): node, edge, label, muted, slot. Steps in piece.yaml refer to the ids. Slots mark where the token
+     may move; an element that a step shows starts hidden. Everything sits above y = 820, the caption strip. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <g id="ladder">
+    <line class="edge" x1="850" y1="50" x2="850" y2="790" stroke="black" stroke-width="3"/>
+    <line class="edge" x1="1230" y1="50" x2="1230" y2="790" stroke="black" stroke-width="3"/>
+    <g id="rung-defined" class="node">
+      <rect x="870" y="721" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2"/>
+      <text class="label" x="1040" y="760" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">defined</text>
+    </g>
+    <g id="rung-mockup" class="node">
+      <rect x="870" y="639" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2"/>
+      <text class="label" x="1040" y="678" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">mockup</text>
+    </g>
+    <g id="rung-function" class="node">
+      <rect x="870" y="557" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2"/>
+      <text class="label" x="1040" y="596" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">function</text>
+    </g>
+    <g id="rung-design" class="node">
+      <rect x="870" y="475" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2"/>
+      <text class="label" x="1040" y="514" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">design</text>
+    </g>
+    <g id="rung-implementation" class="node">
+      <rect x="870" y="393" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2"/>
+      <text class="label" x="1040" y="432" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">implementation</text>
+    </g>
+    <g id="rung-unit" class="node">
+      <rect x="870" y="311" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2"/>
+      <text class="label" x="1040" y="350" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">unit</text>
+    </g>
+    <g id="rung-integrate" class="node">
+      <rect x="870" y="229" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2"/>
+      <text class="label" x="1040" y="268" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">integrate</text>
+    </g>
+    <g id="rung-validate" class="node">
+      <rect x="870" y="147" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2"/>
+      <text class="label" x="1040" y="186" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">validate</text>
+    </g>
+    <g id="rung-release" class="node">
+      <rect x="870" y="65" width="340" height="58" rx="10" fill="none" stroke="black" stroke-width="2"/>
+      <text class="label" x="1040" y="104" text-anchor="middle" font-family="sans-serif" font-size="30" fill="black">release</text>
+    </g>
+  </g>
+  <g id="slots">
+    <circle id="slot-defined" class="slot" cx="740" cy="750" r="0"/>
+    <circle id="slot-mockup" class="slot" cx="740" cy="668" r="0"/>
+    <circle id="slot-function" class="slot" cx="740" cy="586" r="0"/>
+    <circle id="slot-design" class="slot" cx="740" cy="504" r="0"/>
+    <circle id="slot-implementation" class="slot" cx="740" cy="422" r="0"/>
+    <circle id="slot-unit" class="slot" cx="740" cy="340" r="0"/>
+    <circle id="slot-integrate" class="slot" cx="740" cy="258" r="0"/>
+    <circle id="slot-validate" class="slot" cx="740" cy="176" r="0"/>
+    <circle id="slot-release" class="slot" cx="740" cy="94" r="0"/>
+  </g>
+  <g id="trunk">
+    <text class="label muted" x="1340" y="520" font-family="sans-serif" font-size="26" fill="black">trunk</text>
+    <line class="edge" x1="1360" y1="545" x2="1360" y2="775" stroke="black" stroke-width="3"/>
+    <g id="commit-authorise" class="node">
+      <circle cx="1360" cy="570" r="12" fill="white" stroke="black" stroke-width="2"/>
+      <text class="label" x="1390" y="579" font-family="sans-serif" font-size="26" fill="black">Authorise 9f31</text>
+    </g>
+    <g id="commit-record" class="node">
+      <circle cx="1360" cy="650" r="12" fill="white" stroke="black" stroke-width="2"/>
+      <text class="label" x="1390" y="659" font-family="sans-serif" font-size="26" fill="black">Record 9f31: mockup, review</text>
+    </g>
+    <g id="commit-review" class="node">
+      <circle cx="1360" cy="730" r="12" fill="white" stroke="black" stroke-width="2"/>
+      <text class="label" x="1390" y="739" font-family="sans-serif" font-size="26" fill="black">Reviewed: 9f31 mockup</text>
+    </g>
+  </g>
+  <g id="token" class="node emphasis" transform="translate(740,750)">
+    <circle cx="0" cy="0" r="40" fill="white" stroke="black" stroke-width="3"/>
+    <text class="label" x="0" y="9" text-anchor="middle" font-family="sans-serif" font-size="26" fill="black">9f31</text>
+    <g id="badge-review" class="node muted">
+      <rect x="-210" y="-24" width="140" height="48" rx="24" fill="none" stroke="black" stroke-width="2"/>
+      <text class="label" x="-140" y="9" text-anchor="middle" font-family="sans-serif" font-size="24" fill="black">review</text>
+    </g>
+  </g>
+</svg>

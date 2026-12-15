@@ -1,0 +1,16 @@
+# A placeholder theme for the 0ed2 mockup alone, in the shape of DESCRIPTION.md § 6. The `diagram` block is
+# M4's option (b): the roles a vector scene asks of a theme. Under option (a) it is absent, and the vector
+# renderer derives the same values from the roles above it by fixed rules.
+theme: placeholder-technical
+brand: placeholder
+background: surface
+emphasis: accent
+saturation: 0.8
+contrast: high
+framing: { margin: 6%, border: none, logo: corner }
+diagram:                       # M4 (b); each value names a brand role, never a colour
+  node:     { fill: surface, stroke: primary, text: primary, font: body }
+  edge:     { stroke: secondary }
+  emphasis: { fill: accent, text: surface }
+  muted:    { stroke: secondary, text: secondary }
+  corner:   rounded

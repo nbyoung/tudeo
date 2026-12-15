@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1594" width="1920" height="1594"><defs><g xmlns="http://www.w3.org/2000/svg" id="dia-graph" class="graph" transform="scale(1 1) rotate(0) translate(4 634)">
+<title>gate_ladder</title>
+<polygon fill="white" stroke="transparent" points="-4,4 -4,-634 261,-634 261,4 -4,4" />
+
+<g id="node1" class="node">
+<title>defined</title>
+<polygon fill="none" stroke="black" points="247,-38 10,-38 10,0 247,0 247,-38" />
+<text text-anchor="middle" x="128.5" y="-22.8" font-family="Times,serif" font-size="14.00">defined</text>
+<text text-anchor="middle" x="128.5" y="-7.8" font-family="Times,serif" font-size="14.00">nobody agrees what it delivers</text>
+</g>
+
+<g id="node2" class="node">
+<title>mockup</title>
+<polygon fill="none" stroke="black" points="206,-112 51,-112 51,-74 206,-74 206,-112" />
+<text text-anchor="middle" x="128.5" y="-96.8" font-family="Times,serif" font-size="14.00">mockup</text>
+<text text-anchor="middle" x="128.5" y="-81.8" font-family="Times,serif" font-size="14.00">the wrong outcome</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>defined-&gt;mockup</title>
+<path fill="none" stroke="black" d="M128.5,-38.17C128.5,-45.87 128.5,-55.03 128.5,-63.58" />
+<polygon fill="black" stroke="black" points="125,-63.59 128.5,-73.59 132,-63.59 125,-63.59" />
+</g>
+
+<g id="node3" class="node">
+<title>function</title>
+<polygon fill="none" stroke="black" points="234.5,-186 22.5,-186 22.5,-148 234.5,-148 234.5,-186" />
+<text text-anchor="middle" x="128.5" y="-170.8" font-family="Times,serif" font-size="14.00">function</text>
+<text text-anchor="middle" x="128.5" y="-155.8" font-family="Times,serif" font-size="14.00">the technology cannot do it</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>mockup-&gt;function</title>
+<path fill="none" stroke="black" d="M128.5,-112.17C128.5,-119.87 128.5,-129.03 128.5,-137.58" />
+<polygon fill="black" stroke="black" points="125,-137.59 128.5,-147.59 132,-137.59 125,-137.59" />
+</g>
+
+<g id="node4" class="node">
+<title>design</title>
+<polygon fill="none" stroke="black" points="235.5,-260 21.5,-260 21.5,-222 235.5,-222 235.5,-260" />
+<text text-anchor="middle" x="128.5" y="-244.8" font-family="Times,serif" font-size="14.00">design</text>
+<text text-anchor="middle" x="128.5" y="-229.8" font-family="Times,serif" font-size="14.00">it does not hold or compose</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>function-&gt;design</title>
+<path fill="none" stroke="black" d="M128.5,-186.17C128.5,-193.87 128.5,-203.03 128.5,-211.58" />
+<polygon fill="black" stroke="black" points="125,-211.59 128.5,-221.59 132,-211.59 125,-211.59" />
+</g>
+
+<g id="node5" class="node">
+<title>implementation</title>
+<polygon fill="none" stroke="black" points="238.5,-334 18.5,-334 18.5,-296 238.5,-296 238.5,-334" />
+<text text-anchor="middle" x="128.5" y="-318.8" font-family="Times,serif" font-size="14.00">implementation</text>
+<text text-anchor="middle" x="128.5" y="-303.8" font-family="Times,serif" font-size="14.00">it cannot be built repeatably</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>design-&gt;implementation</title>
+<path fill="none" stroke="black" d="M128.5,-260.17C128.5,-267.87 128.5,-277.03 128.5,-285.58" />
+<polygon fill="black" stroke="black" points="125,-285.59 128.5,-295.59 132,-285.59 125,-285.59" />
+</g>
+
+<g id="node6" class="node">
+<title>unit</title>
+<polygon fill="none" stroke="black" points="239,-408 18,-408 18,-370 239,-370 239,-408" />
+<text text-anchor="middle" x="128.5" y="-392.8" font-family="Times,serif" font-size="14.00">unit</text>
+<text text-anchor="middle" x="128.5" y="-377.8" font-family="Times,serif" font-size="14.00">a component misses its spec</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>implementation-&gt;unit</title>
+<path fill="none" stroke="black" d="M128.5,-334.17C128.5,-341.87 128.5,-351.03 128.5,-359.58" />
+<polygon fill="black" stroke="black" points="125,-359.59 128.5,-369.59 132,-359.59 125,-359.59" />
+</g>
+
+<g id="node7" class="node">
+<title>integrate</title>
+<polygon fill="none" stroke="black" points="202,-482 55,-482 55,-444 202,-444 202,-482" />
+<text text-anchor="middle" x="128.5" y="-466.8" font-family="Times,serif" font-size="14.00">integrate</text>
+<text text-anchor="middle" x="128.5" y="-451.8" font-family="Times,serif" font-size="14.00">parts fail together</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>unit-&gt;integrate</title>
+<path fill="none" stroke="black" d="M128.5,-408.17C128.5,-415.87 128.5,-425.03 128.5,-433.58" />
+<polygon fill="black" stroke="black" points="125,-433.59 128.5,-443.59 132,-433.59 125,-433.59" />
+</g>
+
+<g id="node8" class="node">
+<title>validate</title>
+<polygon fill="none" stroke="black" points="229.5,-556 27.5,-556 27.5,-518 229.5,-518 229.5,-556" />
+<text text-anchor="middle" x="128.5" y="-540.8" font-family="Times,serif" font-size="14.00">validate</text>
+<text text-anchor="middle" x="128.5" y="-525.8" font-family="Times,serif" font-size="14.00">it does not serve its users</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>integrate-&gt;validate</title>
+<path fill="none" stroke="black" d="M128.5,-482.17C128.5,-489.87 128.5,-499.03 128.5,-507.58" />
+<polygon fill="black" stroke="black" points="125,-507.59 128.5,-517.59 132,-507.59 125,-507.59" />
+</g>
+
+<g id="node9" class="node">
+<title>release</title>
+<polygon fill="none" stroke="black" points="257,-630 0,-630 0,-592 257,-592 257,-630" />
+<text text-anchor="middle" x="128.5" y="-614.8" font-family="Times,serif" font-size="14.00">release</text>
+<text text-anchor="middle" x="128.5" y="-599.8" font-family="Times,serif" font-size="14.00">it cannot be reproduced or traced</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>validate-&gt;release</title>
+<path fill="none" stroke="black" d="M128.5,-556.17C128.5,-563.87 128.5,-573.03 128.5,-581.58" />
+<polygon fill="black" stroke="black" points="125,-581.59 128.5,-591.59 132,-581.59 125,-581.59" />
+</g>
+</g>
+</defs><rect width="1920" height="1594" fill="#ececec"/><text x="56.8" y="70" font-family="DejaVu Sans" font-size="36" fill="#1e2430">ladder · vector · sketch: pan and zoom on cues (frames after each move)</text><svg x="56.8" y="120.0" width="883.2" height="496.8" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="white"/><g transform="translate(960.0,410.0) scale(1.1310) translate(-132.50,-319.00)"><use href="#dia-graph"/></g><rect x="0" y="820" width="1920" height="260" fill="#11151d"/><text x="60" y="884" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">Every task climbs the same ladder of gates. It starts at the foot, where everyone agrees</text><text x="60" y="930" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">what the task delivers, and then a mockup checks that it is the outcome anyone wants. Near</text><text x="60" y="976" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">the top, validate asks whether it serves its users, and release whether anyone can</text><text x="60" y="1022" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">reproduce it. Nine gates, and each one retires a single risk.</text></svg><rect x="56.8" y="120.0" width="883.2" height="496.8" fill="none" stroke="#777"/><text x="56.8" y="650.8" font-family="DejaVu Sans" font-size="24" fill="#1e2430">1  opens on all</text><svg x="980.0" y="120.0" width="883.2" height="496.8" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="white"/><g transform="translate(960.0,410.0) scale(3.7763) translate(-132.50,-578.00)"><use href="#dia-graph"/></g><rect x="0" y="820" width="1920" height="260" fill="#11151d"/><text x="60" y="884" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">Every task climbs the same ladder of gates. It starts at the foot, where everyone agrees</text><text x="60" y="930" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">what the task delivers, and then a mockup checks that it is the outcome anyone wants. Near</text><text x="60" y="976" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">the top, validate asks whether it serves its users, and release whether anyone can</text><text x="60" y="1022" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">reproduce it. Nine gates, and each one retires a single risk.</text></svg><rect x="980.0" y="120.0" width="883.2" height="496.8" fill="none" stroke="#777"/><text x="980.0" y="650.8" font-family="DejaVu Sans" font-size="24" fill="#1e2430">2  [[foot]] at 5.0s, then 1.5s to defined, mockup</text><svg x="56.8" y="726.8" width="883.2" height="496.8" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="white"/><g transform="translate(960.0,410.0) scale(3.7763) translate(-132.50,-60.00)"><use href="#dia-graph"/></g><rect x="0" y="820" width="1920" height="260" fill="#11151d"/><text x="60" y="884" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">Every task climbs the same ladder of gates. It starts at the foot, where everyone agrees</text><text x="60" y="930" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">what the task delivers, and then a mockup checks that it is the outcome anyone wants. Near</text><text x="60" y="976" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">the top, validate asks whether it serves its users, and release whether anyone can</text><text x="60" y="1022" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">reproduce it. Nine gates, and each one retires a single risk.</text></svg><rect x="56.8" y="726.8" width="883.2" height="496.8" fill="none" stroke="#777"/><text x="56.8" y="1257.6" font-family="DejaVu Sans" font-size="24" fill="#1e2430">3  [[top]] at 13.5s, then 2s to validate, release</text><svg x="980.0" y="726.8" width="883.2" height="496.8" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="white"/><g transform="translate(960.0,410.0) scale(1.1310) translate(-132.50,-319.00)"><use href="#dia-graph"/></g><rect x="0" y="820" width="1920" height="260" fill="#11151d"/><text x="60" y="884" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">Every task climbs the same ladder of gates. It starts at the foot, where everyone agrees</text><text x="60" y="930" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">what the task delivers, and then a mockup checks that it is the outcome anyone wants. Near</text><text x="60" y="976" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">the top, validate asks whether it serves its users, and release whether anyone can</text><text x="60" y="1022" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">reproduce it. Nine gates, and each one retires a single risk.</text></svg><rect x="980.0" y="726.8" width="883.2" height="496.8" fill="none" stroke="#777"/><text x="980.0" y="1257.6" font-family="DejaVu Sans" font-size="24" fill="#1e2430">4  [[whole]] at 18.8s, then 1s to all</text><text x="80" y="1353.6" font-family="DejaVu Sans" font-size="24" fill="#333">Timeline: narration estimated at 2.6 words a second; cues by word position (TQ5)</text><rect x="80" y="1373.6" width="1713.9" height="26" fill="#9fb4c7"/><rect x="1793.9" y="1373.6" width="46.1" height="26" fill="#d9d9d9"/><text x="88" y="1394.6" font-family="DejaVu Sans" font-size="18" fill="#1e2430">narration</text><text x="1797.9" y="1394.6" font-family="DejaVu Sans" font-size="18" fill="#1e2430">pad</text><line x1="80.0" y1="1403.6" x2="80.0" y2="1411.6" stroke="#333"/><text x="80.0" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">0s</text><line x1="156.8" y1="1403.6" x2="156.8" y2="1411.6" stroke="#333"/><text x="156.8" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">1s</text><line x1="233.7" y1="1403.6" x2="233.7" y2="1411.6" stroke="#333"/><text x="233.7" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">2s</text><line x1="310.5" y1="1403.6" x2="310.5" y2="1411.6" stroke="#333"/><text x="310.5" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">3s</text><line x1="387.3" y1="1403.6" x2="387.3" y2="1411.6" stroke="#333"/><text x="387.3" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">4s</text><line x1="464.2" y1="1403.6" x2="464.2" y2="1411.6" stroke="#333"/><text x="464.2" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">5s</text><line x1="541.0" y1="1403.6" x2="541.0" y2="1411.6" stroke="#333"/><text x="541.0" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">6s</text><line x1="617.8" y1="1403.6" x2="617.8" y2="1411.6" stroke="#333"/><text x="617.8" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">7s</text><line x1="694.6" y1="1403.6" x2="694.6" y2="1411.6" stroke="#333"/><text x="694.6" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">8s</text><line x1="771.5" y1="1403.6" x2="771.5" y2="1411.6" stroke="#333"/><text x="771.5" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">9s</text><line x1="848.3" y1="1403.6" x2="848.3" y2="1411.6" stroke="#333"/><text x="848.3" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">10s</text><line x1="925.1" y1="1403.6" x2="925.1" y2="1411.6" stroke="#333"/><text x="925.1" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">11s</text><line x1="1002.0" y1="1403.6" x2="1002.0" y2="1411.6" stroke="#333"/><text x="1002.0" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">12s</text><line x1="1078.8" y1="1403.6" x2="1078.8" y2="1411.6" stroke="#333"/><text x="1078.8" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">13s</text><line x1="1155.6" y1="1403.6" x2="1155.6" y2="1411.6" stroke="#333"/><text x="1155.6" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">14s</text><line x1="1232.5" y1="1403.6" x2="1232.5" y2="1411.6" stroke="#333"/><text x="1232.5" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">15s</text><line x1="1309.3" y1="1403.6" x2="1309.3" y2="1411.6" stroke="#333"/><text x="1309.3" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">16s</text><line x1="1386.1" y1="1403.6" x2="1386.1" y2="1411.6" stroke="#333"/><text x="1386.1" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">17s</text><line x1="1462.9" y1="1403.6" x2="1462.9" y2="1411.6" stroke="#333"/><text x="1462.9" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">18s</text><line x1="1539.8" y1="1403.6" x2="1539.8" y2="1411.6" stroke="#333"/><text x="1539.8" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">19s</text><line x1="1616.6" y1="1403.6" x2="1616.6" y2="1411.6" stroke="#333"/><text x="1616.6" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">20s</text><line x1="1693.4" y1="1403.6" x2="1693.4" y2="1411.6" stroke="#333"/><text x="1693.4" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">21s</text><line x1="1770.3" y1="1403.6" x2="1770.3" y2="1411.6" stroke="#333"/><text x="1770.3" y="1433.6" text-anchor="middle" font-family="DejaVu Sans" font-size="18" fill="#333">22s</text><line x1="464.2" y1="1367.6" x2="464.2" y2="1513.6" stroke="#C2185B" stroke-width="3"/><text x="470.2" y="1461.6" font-family="DejaVu Sans Mono" font-size="20" fill="#C2185B">[[foot]]</text><line x1="1114.3" y1="1367.6" x2="1114.3" y2="1513.6" stroke="#C2185B" stroke-width="3"/><text x="1120.3" y="1461.6" font-family="DejaVu Sans Mono" font-size="20" fill="#C2185B">[[top]]</text><line x1="1528.0" y1="1367.6" x2="1528.0" y2="1513.6" stroke="#C2185B" stroke-width="3"/><text x="1534.0" y="1461.6" font-family="DejaVu Sans Mono" font-size="20" fill="#C2185B">[[whole]]</text><rect x="464.2" y="1473.6" width="115.2" height="22" fill="#6B8794"/><text x="468.2" y="1515.6" font-family="DejaVu Sans" font-size="17" fill="#333">camera 1.5s</text><rect x="1114.3" y="1473.6" width="153.7" height="22" fill="#6B8794"/><text x="1118.3" y="1515.6" font-family="DejaVu Sans" font-size="17" fill="#333">camera 2s</text><rect x="1528.0" y="1473.6" width="76.8" height="22" fill="#6B8794"/><text x="1532.0" y="1515.6" font-family="DejaVu Sans" font-size="17" fill="#333">camera 1s</text><circle cx="80.0" cy="1549.6" r="16" fill="#1e2430"/><text x="80.0" y="1556.6" text-anchor="middle" font-family="DejaVu Sans" font-size="20" fill="white">1</text><circle cx="579.4" cy="1549.6" r="16" fill="#1e2430"/><text x="579.4" y="1556.6" text-anchor="middle" font-family="DejaVu Sans" font-size="20" fill="white">2</text><circle cx="1267.9" cy="1549.6" r="16" fill="#1e2430"/><text x="1267.9" y="1556.6" text-anchor="middle" font-family="DejaVu Sans" font-size="20" fill="white">3</text><circle cx="1604.8" cy="1549.6" r="16" fill="#1e2430"/><text x="1604.8" y="1556.6" text-anchor="middle" font-family="DejaVu Sans" font-size="20" fill="white">4</text></svg>

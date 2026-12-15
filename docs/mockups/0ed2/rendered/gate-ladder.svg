@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080"><rect width="1920" height="1080" fill="#F6F3EC"/><defs><g xmlns="http://www.w3.org/2000/svg" id="dia-graph" class="graph" transform="scale(1 1) rotate(0) translate(4 666)">
+<title>gate_ladder</title>
+
+<g id="node1" class="node">
+<title>defined</title>
+<path fill="#f6f3ec" stroke="#2b3a55" stroke-width="2" d="M294,-54C294,-54 24,-54 24,-54 18,-54 12,-48 12,-42 12,-42 12,-12 12,-12 12,-6 18,0 24,0 24,0 294,0 294,0 300,0 306,-6 306,-12 306,-12 306,-42 306,-42 306,-48 300,-54 294,-54" />
+<text text-anchor="middle" x="159" y="-32.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">defined</text>
+<text text-anchor="middle" x="159" y="-14.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">nobody agrees what it delivers</text>
+</g>
+
+<g id="node2" class="node">
+<title>mockup</title>
+<path fill="#f6f3ec" stroke="#2b3a55" stroke-width="2" d="M247.5,-130C247.5,-130 70.5,-130 70.5,-130 64.5,-130 58.5,-124 58.5,-118 58.5,-118 58.5,-88 58.5,-88 58.5,-82 64.5,-76 70.5,-76 70.5,-76 247.5,-76 247.5,-76 253.5,-76 259.5,-82 259.5,-88 259.5,-88 259.5,-118 259.5,-118 259.5,-124 253.5,-130 247.5,-130" />
+<text text-anchor="middle" x="159" y="-108.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">mockup</text>
+<text text-anchor="middle" x="159" y="-90.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">the wrong outcome</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>defined-&gt;mockup</title>
+<path fill="none" stroke="#6b8794" stroke-width="2" d="M159,-54.3C159,-58.66 159,-63.24 159,-67.76" />
+<polygon fill="#6b8794" stroke="#6b8794" stroke-width="2" points="156.2,-67.79 159,-75.79 161.8,-67.79 156.2,-67.79" />
+</g>
+
+<g id="node3" class="node">
+<title>function</title>
+<path fill="#f6f3ec" stroke="#2b3a55" stroke-width="2" d="M281,-206C281,-206 37,-206 37,-206 31,-206 25,-200 25,-194 25,-194 25,-164 25,-164 25,-158 31,-152 37,-152 37,-152 281,-152 281,-152 287,-152 293,-158 293,-164 293,-164 293,-194 293,-194 293,-200 287,-206 281,-206" />
+<text text-anchor="middle" x="159" y="-184.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">function</text>
+<text text-anchor="middle" x="159" y="-166.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">the technology cannot do it</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>mockup-&gt;function</title>
+<path fill="none" stroke="#6b8794" stroke-width="2" d="M159,-130.3C159,-134.66 159,-139.24 159,-143.76" />
+<polygon fill="#6b8794" stroke="#6b8794" stroke-width="2" points="156.2,-143.79 159,-151.79 161.8,-143.79 156.2,-143.79" />
+</g>
+
+<g id="node4" class="node">
+<title>design</title>
+<path fill="#f6f3ec" stroke="#2b3a55" stroke-width="2" d="M282,-282C282,-282 36,-282 36,-282 30,-282 24,-276 24,-270 24,-270 24,-240 24,-240 24,-234 30,-228 36,-228 36,-228 282,-228 282,-228 288,-228 294,-234 294,-240 294,-240 294,-270 294,-270 294,-276 288,-282 282,-282" />
+<text text-anchor="middle" x="159" y="-260.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">design</text>
+<text text-anchor="middle" x="159" y="-242.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">it does not hold or compose</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>function-&gt;design</title>
+<path fill="none" stroke="#6b8794" stroke-width="2" d="M159,-206.3C159,-210.66 159,-215.24 159,-219.76" />
+<polygon fill="#6b8794" stroke="#6b8794" stroke-width="2" points="156.2,-219.79 159,-227.79 161.8,-219.79 156.2,-219.79" />
+</g>
+
+<g id="node5" class="node">
+<title>implementation</title>
+<path fill="#f6f3ec" stroke="#2b3a55" stroke-width="2" d="M284,-358C284,-358 34,-358 34,-358 28,-358 22,-352 22,-346 22,-346 22,-316 22,-316 22,-310 28,-304 34,-304 34,-304 284,-304 284,-304 290,-304 296,-310 296,-316 296,-316 296,-346 296,-346 296,-352 290,-358 284,-358" />
+<text text-anchor="middle" x="159" y="-336.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">implementation</text>
+<text text-anchor="middle" x="159" y="-318.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">it cannot be built repeatably</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>design-&gt;implementation</title>
+<path fill="none" stroke="#6b8794" stroke-width="2" d="M159,-282.3C159,-286.66 159,-291.24 159,-295.76" />
+<polygon fill="#6b8794" stroke="#6b8794" stroke-width="2" points="156.2,-295.79 159,-303.79 161.8,-295.79 156.2,-295.79" />
+</g>
+
+<g id="node6" class="node">
+<title>unit</title>
+<path fill="#f6f3ec" stroke="#2b3a55" stroke-width="2" d="M286,-434C286,-434 32,-434 32,-434 26,-434 20,-428 20,-422 20,-422 20,-392 20,-392 20,-386 26,-380 32,-380 32,-380 286,-380 286,-380 292,-380 298,-386 298,-392 298,-392 298,-422 298,-422 298,-428 292,-434 286,-434" />
+<text text-anchor="middle" x="159" y="-412.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">unit</text>
+<text text-anchor="middle" x="159" y="-394.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">a component misses its spec</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>implementation-&gt;unit</title>
+<path fill="none" stroke="#6b8794" stroke-width="2" d="M159,-358.3C159,-362.66 159,-367.24 159,-371.76" />
+<polygon fill="#6b8794" stroke="#6b8794" stroke-width="2" points="156.2,-371.79 159,-379.79 161.8,-371.79 156.2,-371.79" />
+</g>
+
+<g id="node7" class="node">
+<title>integrate</title>
+<path fill="#f6f3ec" stroke="#2b3a55" stroke-width="2" d="M242,-510C242,-510 76,-510 76,-510 70,-510 64,-504 64,-498 64,-498 64,-468 64,-468 64,-462 70,-456 76,-456 76,-456 242,-456 242,-456 248,-456 254,-462 254,-468 254,-468 254,-498 254,-498 254,-504 248,-510 242,-510" />
+<text text-anchor="middle" x="159" y="-488.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">integrate</text>
+<text text-anchor="middle" x="159" y="-470.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">parts fail together</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>unit-&gt;integrate</title>
+<path fill="none" stroke="#6b8794" stroke-width="2" d="M159,-434.3C159,-438.66 159,-443.24 159,-447.76" />
+<polygon fill="#6b8794" stroke="#6b8794" stroke-width="2" points="156.2,-447.79 159,-455.79 161.8,-447.79 156.2,-447.79" />
+</g>
+
+<g id="node8" class="node">
+<title>validate</title>
+<path fill="#f6f3ec" stroke="#2b3a55" stroke-width="2" d="M273,-586C273,-586 45,-586 45,-586 39,-586 33,-580 33,-574 33,-574 33,-544 33,-544 33,-538 39,-532 45,-532 45,-532 273,-532 273,-532 279,-532 285,-538 285,-544 285,-544 285,-574 285,-574 285,-580 279,-586 273,-586" />
+<text text-anchor="middle" x="159" y="-564.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">validate</text>
+<text text-anchor="middle" x="159" y="-546.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">it does not serve its users</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>integrate-&gt;validate</title>
+<path fill="none" stroke="#6b8794" stroke-width="2" d="M159,-510.3C159,-514.66 159,-519.24 159,-523.76" />
+<polygon fill="#6b8794" stroke="#6b8794" stroke-width="2" points="156.2,-523.79 159,-531.79 161.8,-523.79 156.2,-523.79" />
+</g>
+
+<g id="node9" class="node">
+<title>release</title>
+<path fill="#f6f3ec" stroke="#2b3a55" stroke-width="2" d="M306,-662C306,-662 12,-662 12,-662 6,-662 0,-656 0,-650 0,-650 0,-620 0,-620 0,-614 6,-608 12,-608 12,-608 306,-608 306,-608 312,-608 318,-614 318,-620 318,-620 318,-650 318,-650 318,-656 312,-662 306,-662" />
+<text text-anchor="middle" x="159" y="-640.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">release</text>
+<text text-anchor="middle" x="159" y="-622.2" font-family="DejaVu Sans" font-size="16.00" fill="#2b3a55">it cannot be reproduced or traced</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>validate-&gt;release</title>
+<path fill="none" stroke="#6b8794" stroke-width="2" d="M159,-586.3C159,-590.66 159,-595.24 159,-599.76" />
+<polygon fill="#6b8794" stroke="#6b8794" stroke-width="2" points="156.2,-599.79 159,-607.79 161.8,-599.79 156.2,-599.79" />
+</g>
+</g>
+</defs><g transform="translate(791.9,118.9) scale(1.0315)"><use href="#dia-graph"/></g><rect x="1654.8" y="38.879999999999995" width="150" height="64" fill="none" stroke="#6B8794" stroke-dasharray="8 6"/><text x="1729.8" y="79.88" text-anchor="middle" font-family="DejaVu Sans" font-size="24" fill="#6B8794">logo</text><text x="115.19999999999999" y="79.88" font-family="DejaVu Sans" font-size="24" fill="#6B8794">placeholder theme: a214 designs the real one</text><rect x="0" y="820" width="1920" height="260" fill="#11151d"/><text x="60" y="884" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">Every task climbs the same ladder of gates. It starts at the foot, where everyone agrees</text><text x="60" y="930" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">what the task delivers, and then a mockup checks that it is the outcome anyone wants. Near</text><text x="60" y="976" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">the top, validate asks whether it serves its users, and release whether anyone can</text><text x="60" y="1022" font-family="DejaVu Sans" font-size="34" fill="#c9d1e0">reproduce it. Nine gates, and each one retires a single risk.</text></svg>
