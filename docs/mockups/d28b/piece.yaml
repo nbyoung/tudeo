@@ -1,0 +1,63 @@
+# A hypothetical hardware piece: the d28b mockup's input. No public subject supplies photographs or footage yet
+# (DESCRIPTION.md § 14), so every source names a placeholder that mock.py generates outside Git.
+piece: s01-sensor-board
+title: Inside the sensor board
+voice: en_US-bryce-medium
+media: ~/tudeo-media/sensor-demo        # M1: outside Git and backed up; photographs, clips and takes (TQ7) live here
+scenes:
+  - id: board
+    form: photograph
+    fidelity: rendered
+    visual:
+      source: photos/sensor-board.jpg   # resolves against media
+      describe: The sensor board on the bench, from above
+      fit: fill                         # M2: fill | contain | blur
+      crop: { x: 0.50, y: 0.50, w: 0.92 }      # M4: centre and width as fractions of the image; height follows 16:9
+      move:
+        to: { x: 0.30, y: 0.47, w: 0.36 }      # M4, M5: from the crop to this rectangle across the narration
+        ease: in-out
+    narration: |
+      The board carries three sensors. The barometer sits at the left, beside the header that feeds it power.
+
+  - id: enclosure
+    form: photograph
+    fidelity: sketch
+    visual:
+      source: photos/enclosure.jpg      # a portrait photograph, 3:4
+      describe: The weatherproof enclosure, upright
+      fit: contain
+    narration: |
+      An upright enclosure keeps the rain out and lets the air in.
+
+  - id: reflow
+    form: video
+    fidelity: rendered
+    visual:
+      source: clips/reflow.mp4          # a 4:3 clip, 20 seconds long
+      describe: The board passing through the reflow oven
+      trim: { in: 4.0s, out: 11.5s }    # one span of the source; a second span is a second scene
+      fit: contain
+      audio: under                      # M7: mute | under | full
+    narration: |
+      The oven melts the solder paste, and the parts settle onto their pads.
+
+  - id: bench
+    form: photograph
+    fidelity: sketch
+    visual:
+      source: photos/bench.jpg          # not shot yet: M9
+      describe: The test bench with the board under load
+      aspect: "3:2"                     # M9: the placeholder's shape until the photograph exists
+      crop: { x: 0.50, y: 0.55, w: 0.80 }
+      move:
+        to: { x: 0.62, y: 0.50, w: 0.45 }
+    narration: |
+      On the bench, a load test runs the board for a day.
+
+  - id: assembly
+    form: video
+    visual:
+      source: clips/assembly.mp4
+      describe: Placing the parts by hand, in time-lapse
+    narration: |
+      Every board starts as a bare panel and a reel of parts.

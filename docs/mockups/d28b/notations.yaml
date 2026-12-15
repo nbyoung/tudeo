@@ -1,0 +1,49 @@
+# The same photograph scene in three notations for pan and zoom (M4) and three timings (M5).
+# Only option (a) of each runs in mock.py; the others show what the author would write.
+
+# M4 (a), recommended: rectangles. Each rectangle is a centre (x, y) and a width w, all fractions of the image;
+# its height follows the 16:9 frame. The move runs from the crop to `to`.
+- id: board
+  form: photograph
+  visual:
+    source: photos/sensor-board.jpg
+    crop: { x: 0.50, y: 0.50, w: 0.92 }
+    move: { to: { x: 0.30, y: 0.47, w: 0.36 }, ease: in-out }
+
+# M4 (b): named moves about a focus point, with a zoom factor relative to the crop.
+- id: board
+  form: photograph
+  visual:
+    source: photos/sensor-board.jpg
+    move: { kind: push-in, focus: { x: 0.30, y: 0.47 }, zoom: 2.5 }   # also pull-out, pan-left, pan-right
+
+# M4 (c): pixel rectangles of the source, as an editor's crop tool reports them.
+- id: board
+  form: photograph
+  visual:
+    source: photos/sensor-board.jpg
+    crop: 3680x2070+160+465               # width x height + left + top, in pixels of the 4000x3000 source
+    move: { to: 1440x810+480+1005 }
+
+# M5 (a), recommended: one move across the narration; the pad holds the last frame. (As (a) above.)
+
+# M5 (b): keyframes at cues, each placed by its word position in the narration (TQ5).
+- id: board
+  form: photograph
+  visual:
+    source: photos/sensor-board.jpg
+    crop: { x: 0.50, y: 0.50, w: 0.92 }
+    move:
+      - { at: baro,   to: { x: 0.30, y: 0.47, w: 0.36 } }
+      - { at: header, to: { x: 0.18, y: 0.40, w: 0.30 } }
+  narration: |
+    The board carries three sensors. [[baro]] The barometer sits at the left, [[header]] beside the header that
+    feeds it power.
+
+# M5 (c): a stated duration; the move finishes and the frame holds, whatever the narration's length.
+- id: board
+  form: photograph
+  visual:
+    source: photos/sensor-board.jpg
+    crop: { x: 0.50, y: 0.50, w: 0.92 }
+    move: { to: { x: 0.30, y: 0.47, w: 0.36 }, duration: 4s }
