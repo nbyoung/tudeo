@@ -1,3 +1,5 @@
 # status/a214.yaml
 gate: defined
 state: nominal
+reason: review
+note: The mockup in docs/mockups/a214 awaits review; MOCKUP.md lists trade-offs M1 to M9
