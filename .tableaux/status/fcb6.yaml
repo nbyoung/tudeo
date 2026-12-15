@@ -1,5 +1,4 @@
 # status/fcb6.yaml
-gate: function
+gate: design
 state: nominal
-reason: review
-note: The design in docs/design/fcb6.md awaits review; its Decisions at review list Q1 to Q8
+note: The design in docs/design/fcb6.md is accepted with rulings Q1 to Q9
