@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -56 1920 1136" width="960" height="568">
+<rect x="0" y="-56" width="1920" height="56" fill="#ffffff"/><text x="8" y="-16" fill="#c2185b" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="30">t 10.30 s, regenerated after the subject moves: the narration no longer fits (20 rows scrolled off; 23 rows show)</text>
+<rect x="0" y="0" width="1920" height="820" fill="#161b24"/>
+
+<text y="103" fill="#8a93a6" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">Command: tabloio queue --person ada@example.org --ref main --level glance --text --width 100</tspan></text>
+<text y="135" fill="#7fd1b9" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="bold" xml:space="preserve"><tspan x="48">$</tspan></text>
+<text y="135" fill="#ffffff" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="bold" xml:space="preserve"><tspan x="79">tabloio task 9f31 --text --width 100</tspan></text>
+<text y="166" fill="#e6e9ef" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">Task definition: 9f31 Sensor board</tspan></text>
+<text y="197" fill="#e6e9ef" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">══════════════════════════════════</tspan></text>
+
+<text y="259" fill="#8a93a6" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">*What is this task and where does it stand?* Weather station · ref main · task 9f31 · level glance</tspan></text>
+
+<text y="322" fill="#8a93a6" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">Legend: tabloio gates.</tspan></text>
+
+<text y="384" fill="#e6e9ef" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">┌──────────</tspan><tspan x="220">┬───────────────────────────────</tspan><tspan x="721">┐</tspan></text>
+<text y="415" fill="#e6e9ef" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">│ Field    </tspan><tspan x="220">│ Value                         </tspan><tspan x="721">│</tspan></text>
+<text y="447" fill="#e6e9ef" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">├──────────</tspan><tspan x="220">┼───────────────────────────────</tspan><tspan x="721">┤</tspan></text>
+<text y="478" fill="#e6e9ef" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">│ Task     </tspan><tspan x="220">│ 9f31 Sensor board             </tspan><tspan x="721">│</tspan></text>
+<text y="509" fill="#e6e9ef" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">│ Assignee </tspan><tspan x="220">│ ada@example.org               </tspan><tspan x="721">│</tspan></text>
+<text y="540" fill="#e6e9ef" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">│ Parent   </tspan><tspan x="220">│ 4e2b Sensor node, order 1     </tspan><tspan x="721">│</tspan></text>
+<text y="571" fill="#e6e9ef" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">│ Status   </tspan><tspan x="220">│ ⚙ function </tspan><tspan x="424">🟢</tspan><tspan x="455"> nominal         </tspan><tspan x="721">│</tspan></text>
+<text y="603" fill="#e6e9ef" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">│ Note     </tspan><tspan x="220">│                               </tspan><tspan x="721">│</tspan></text>
+<text y="634" fill="#e6e9ef" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">│ Recorded </tspan><tspan x="220">│ 2026-10-05 by ada@example.org </tspan><tspan x="721">│</tspan></text>
+<text y="665" fill="#e6e9ef" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">└──────────</tspan><tspan x="220">┴───────────────────────────────</tspan><tspan x="721">┘</tspan></text>
+
+<text y="727" fill="#8a93a6" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="normal" xml:space="preserve"><tspan x="48">Command: tabloio task 9f31 --ref main --level glance --text --width 100</tspan></text>
+<text y="759" fill="#7fd1b9" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="26" font-weight="bold" xml:space="preserve"><tspan x="48">$</tspan></text>
+
+<rect x="79" y="738" width="16" height="27" fill="#7fd1b9"/>
+<rect x="0" y="820" width="1920" height="260" fill="#11151d"/>
+<text x="60" y="884" fill="#c9d1e0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="34">Ask what to do next, and tabloio answers from the files and the history: a gateway to define, a</text>
+<text x="60" y="930" fill="#c9d1e0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="34">board to reaffirm, and work that waits. The sensor board's own view says why: its barometer</text>
+<text x="60" y="976" fill="#c9d1e0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="34">chips are on backorder.</text>
+</svg>

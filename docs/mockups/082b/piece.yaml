@@ -1,0 +1,70 @@
+# The terminal scenes of the first Tableaux piece, as 082b would read them: the mockup's input.
+# The fields under each `visual` beyond fcb6's `lines`, `type` and `wait` are proposals for review (M2, M3, M4, M6);
+# 6d63 owns the schema. The weather-station entry of the Tableaux conformance corpus stands in for the small
+# demonstration repository that cd86 creates (TQ6).
+piece: t01-plan-in-git
+title: A plan that lives in Git
+series: tableaux-technical
+voice: en_US-bryce-medium
+sources:
+  - { id: tableaux, url: https://github.com/nbyoung/tableaux, commit: cbcb3a2, paths: [corpus/entries/weather-station] }
+scenes:
+  # terminal-static: the text of a command's output as one styled still.
+  - id: task
+    form: terminal-static
+    fidelity: rendered
+    visual:
+      session: demo                    # M4: run in the session `demo` defines below
+      run: tabloio task 9f31 --text --width 100   # M2: captured when the scene renders
+      lines:                           # fcb6's field: what the proxy card shows, and the fallback
+        - "$ tabloio task 9f31"
+        - "Status   ⚙ function 🔴 stalled ⛔ blocked"
+        - "Note     Barometer ICs on 14-week backorder"
+    narration: |
+      Each task has its own view: who carries it, where it stands, and why.
+
+  # terminal-interactive: a scripted session rendered to video from a VHS 2 tape (queue.tape).
+  - id: queue
+    form: terminal-interactive
+    fidelity: rendered
+    visual:
+      session:                         # M4: where the session runs; the first scene to state it names it
+        name: demo
+        source: tableaux               # cloned at the piece's cited commit, in a throwaway directory
+        setup:                         # hidden: runs before the first frame
+          - sh corpus/build.sh weather-station >/dev/null
+          - cd corpus/build/weather-station
+        env:                           # the session's identity; never the author's environment
+          GIT_AUTHOR_NAME: Ada Byron
+          GIT_AUTHOR_EMAIL: ada@example.org
+          GIT_COMMITTER_NAME: Ada Byron
+          GIT_COMMITTER_EMAIL: ada@example.org
+        require: [git, tabloio]        # M5: their versions enter the renderer's key
+      steps:
+        - type: tabloio queue --text --width 100
+          cue: queue                   # M6: Enter lands on the cue
+        - wait: 3s
+        - type: tabloio task 9f31 --text --width 100
+          cue: task
+        - wait: 2s
+    narration: |
+      Ask what to do next, and [[queue]] tabloio answers from the files and the history:
+      a gateway to define, a board to reaffirm, and work that waits.
+      [[task]] The sensor board's own view says why: its barometer chips are on backorder.
+
+  # M3: a full-screen program needs keys, not only typed lines. Two ways to say it. Illustrative: unrun, and the
+  # keys are placeholders. tablotui reads its settings from the user configuration directory, so HOME matters (M4).
+  - id: tui
+    form: terminal-interactive
+    fidelity: sketch
+    visual:
+      session: demo
+      steps:
+        - type: tablotui
+        - keys: [Down, Down, Enter]    # (a) a small key vocabulary in the steps
+          cue: open
+        - wait: 2s
+        - keys: [q]
+      # tape: sessions/tui.tape        # (b) or a hand-written tape that replaces `steps` wholesale
+    narration: |
+      tablotui draws the same plan full-screen, and [[open]] the keys move through it.

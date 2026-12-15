@@ -1,0 +1,43 @@
+$ tabloio queue --text --width 100
+Contributor work queue
+══════════════════════
+
+*What do I do next?* Weather station · ref main · person ada@example.org · level glance
+
+Legend: tabloio gates.
+
+4 items: 0 reviews owed, 1 authorisation owed, 2 work ready, 1 reaffirmation, 0 work waiting.
+
+┌────────────────────┬───────────────────────────────┬────────────────┬───────┬────────────────────┐
+│ Kind               │ Task                          │ Gate           │ Model │ Since              │
+├────────────────────┼───────────────────────────────┼────────────────┼───────┼────────────────────┤
+│ Authorisation owed │ 3c5d Dashboard; proposed; the │ 📝 defined     │       │ 2026-09-22         │
+│                    │ deciding commit is not by an  │                │       │                    │
+│                    │ authority                     │                │       │                    │
+│ Work ready         │ 9f31 Sensor board             │ ⚡ performance │       │ 2026-10-05         │
+│ Work ready         │ 7b2e Gateway                  │ 📝 defined     │       │ 2026-09-15         │
+│ Reaffirmation      │ 9f31 Sensor board             │ ⚙ function     │       │ 2026-10-05, 0 days │
+└────────────────────┴───────────────────────────────┴────────────────┴───────┴────────────────────┘
+
+Command: tabloio queue --person ada@example.org --ref main --level glance --text --width 100
+$ tabloio task 9f31 --text --width 100
+Task definition: 9f31 Sensor board
+══════════════════════════════════
+
+*What is this task and where does it stand?* Weather station · ref main · task 9f31 · level glance
+
+Legend: tabloio gates.
+
+┌──────────┬───────────────────────────────┐
+│ Field    │ Value                         │
+├──────────┼───────────────────────────────┤
+│ Task     │ 9f31 Sensor board             │
+│ Assignee │ ada@example.org               │
+│ Parent   │ 4e2b Sensor node, order 1     │
+│ Status   │ ⚙ function 🟢 nominal         │
+│ Note     │                               │
+│ Recorded │ 2026-10-05 by ada@example.org │
+└──────────┴───────────────────────────────┘
+
+Command: tabloio task 9f31 --ref main --level glance --text --width 100
+$ 

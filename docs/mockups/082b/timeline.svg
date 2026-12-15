@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 560" width="1100" height="280">
+<rect width="2200" height="560" fill="#ffffff"/>
+<line x1="220" y1="40" x2="220" y2="470" stroke="#eee"/>
+<text x="220" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">0 s</text>
+<line x1="320" y1="40" x2="320" y2="470" stroke="#eee"/>
+<text x="320" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">1 s</text>
+<line x1="420" y1="40" x2="420" y2="470" stroke="#eee"/>
+<text x="420" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">2 s</text>
+<line x1="520" y1="40" x2="520" y2="470" stroke="#eee"/>
+<text x="520" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">3 s</text>
+<line x1="620" y1="40" x2="620" y2="470" stroke="#eee"/>
+<text x="620" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">4 s</text>
+<line x1="720" y1="40" x2="720" y2="470" stroke="#eee"/>
+<text x="720" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">5 s</text>
+<line x1="820" y1="40" x2="820" y2="470" stroke="#eee"/>
+<text x="820" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">6 s</text>
+<line x1="920" y1="40" x2="920" y2="470" stroke="#eee"/>
+<text x="920" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">7 s</text>
+<line x1="1020" y1="40" x2="1020" y2="470" stroke="#eee"/>
+<text x="1020" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">8 s</text>
+<line x1="1120" y1="40" x2="1120" y2="470" stroke="#eee"/>
+<text x="1120" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">9 s</text>
+<line x1="1220" y1="40" x2="1220" y2="470" stroke="#eee"/>
+<text x="1220" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">10 s</text>
+<line x1="1320" y1="40" x2="1320" y2="470" stroke="#eee"/>
+<text x="1320" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">11 s</text>
+<line x1="1420" y1="40" x2="1420" y2="470" stroke="#eee"/>
+<text x="1420" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">12 s</text>
+<line x1="1520" y1="40" x2="1520" y2="470" stroke="#eee"/>
+<text x="1520" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">13 s</text>
+<line x1="1620" y1="40" x2="1620" y2="470" stroke="#eee"/>
+<text x="1620" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">14 s</text>
+<line x1="1720" y1="40" x2="1720" y2="470" stroke="#eee"/>
+<text x="1720" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">15 s</text>
+<line x1="1820" y1="40" x2="1820" y2="470" stroke="#eee"/>
+<text x="1820" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">16 s</text>
+<line x1="1920" y1="40" x2="1920" y2="470" stroke="#eee"/>
+<text x="1920" y="30" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#666" text-anchor="middle">17 s</text>
+<text x="10" y="90" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="22" fill="#333">narration words</text>
+<line x1="220" y1="70" x2="220" y2="100" stroke="#999"/>
+<line x1="260" y1="70" x2="260" y2="100" stroke="#999"/>
+<line x1="299" y1="70" x2="299" y2="100" stroke="#999"/>
+<line x1="339" y1="70" x2="339" y2="100" stroke="#999"/>
+<line x1="378" y1="70" x2="378" y2="100" stroke="#999"/>
+<line x1="418" y1="70" x2="418" y2="100" stroke="#999"/>
+<line x1="457" y1="70" x2="457" y2="100" stroke="#999"/>
+<line x1="497" y1="70" x2="497" y2="100" stroke="#999"/>
+<line x1="536" y1="70" x2="536" y2="100" stroke="#999"/>
+<line x1="576" y1="70" x2="576" y2="100" stroke="#999"/>
+<line x1="615" y1="70" x2="615" y2="100" stroke="#999"/>
+<line x1="655" y1="70" x2="655" y2="100" stroke="#999"/>
+<line x1="694" y1="70" x2="694" y2="100" stroke="#999"/>
+<line x1="734" y1="70" x2="734" y2="100" stroke="#999"/>
+<line x1="773" y1="70" x2="773" y2="100" stroke="#999"/>
+<line x1="813" y1="70" x2="813" y2="100" stroke="#999"/>
+<line x1="853" y1="70" x2="853" y2="100" stroke="#999"/>
+<line x1="892" y1="70" x2="892" y2="100" stroke="#999"/>
+<line x1="932" y1="70" x2="932" y2="100" stroke="#999"/>
+<line x1="971" y1="70" x2="971" y2="100" stroke="#999"/>
+<line x1="1011" y1="70" x2="1011" y2="100" stroke="#999"/>
+<line x1="1050" y1="70" x2="1050" y2="100" stroke="#999"/>
+<line x1="1090" y1="70" x2="1090" y2="100" stroke="#999"/>
+<line x1="1129" y1="70" x2="1129" y2="100" stroke="#999"/>
+<line x1="1169" y1="70" x2="1169" y2="100" stroke="#999"/>
+<line x1="1208" y1="70" x2="1208" y2="100" stroke="#999"/>
+<line x1="1248" y1="70" x2="1248" y2="100" stroke="#999"/>
+<line x1="1287" y1="70" x2="1287" y2="100" stroke="#999"/>
+<line x1="1327" y1="70" x2="1327" y2="100" stroke="#999"/>
+<line x1="1366" y1="70" x2="1366" y2="100" stroke="#999"/>
+<line x1="1406" y1="70" x2="1406" y2="100" stroke="#999"/>
+<line x1="1446" y1="70" x2="1446" y2="100" stroke="#999"/>
+<line x1="1485" y1="70" x2="1485" y2="100" stroke="#999"/>
+<line x1="1525" y1="70" x2="1525" y2="100" stroke="#999"/>
+<line x1="1564" y1="70" x2="1564" y2="100" stroke="#999"/>
+<line x1="1604" y1="70" x2="1604" y2="100" stroke="#999"/>
+<line x1="1643" y1="70" x2="1643" y2="100" stroke="#999"/>
+<line x1="1683" y1="70" x2="1683" y2="100" stroke="#999"/>
+<line x1="1722" y1="70" x2="1722" y2="100" stroke="#999"/>
+<rect x="220" y="110" width="1542" height="44" fill="#cfe3f7" stroke="#fff"/>
+<text x="226" y="139" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#111">synthetic narration 15.42 s, 39 spoken words</text>
+<text x="10" y="210" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="22" fill="#333">tape steps</text>
+<rect x="220" y="180" width="66" height="44" fill="#eeeeee" stroke="#fff"/>
+<text x="226" y="209" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#111">sleep</text>
+<rect x="286" y="180" width="144" height="44" fill="#ffe7a8" stroke="#fff"/>
+<text x="292" y="209" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#111">type step 1</text>
+<rect x="460" y="180" width="10" height="44" fill="#f7b0b0" stroke="#fff"/>
+<rect x="470" y="180" width="300" height="44" fill="#eeeeee" stroke="#fff"/>
+<text x="476" y="209" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#111">wait 3s</text>
+<rect x="770" y="180" width="298" height="44" fill="#eeeeee" stroke="#fff"/>
+<text x="776" y="209" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#111">sleep</text>
+<rect x="1068" y="180" width="162" height="44" fill="#ffe7a8" stroke="#fff"/>
+<text x="1074" y="209" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#111">type step 3</text>
+<rect x="1260" y="180" width="10" height="44" fill="#f7b0b0" stroke="#fff"/>
+<rect x="1270" y="180" width="200" height="44" fill="#eeeeee" stroke="#fff"/>
+<text x="1276" y="209" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#111">wait 2s</text>
+<text x="10" y="290" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="22" fill="#333">video and hold</text>
+<rect x="220" y="260" width="1250" height="44" fill="#c8ecd9" stroke="#fff"/>
+<text x="226" y="289" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#111">session video 12.50 s</text>
+<rect x="1470" y="260" width="353" height="44" fill="#e0e0e0" stroke="#fff"/>
+<text x="1476" y="289" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#111">last frame held</text>
+<text x="1829" y="289" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#111">hold 16.03 s</text>
+<line x1="460" y1="60" x2="460" y2="330" stroke="#c2185b" stroke-width="3"/>
+<text x="466" y="350" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" fill="#c2185b">[[queue]] 2.40 s: Enter</text>
+<line x1="1250" y1="60" x2="1250" y2="330" stroke="#c2185b" stroke-width="3"/>
+<text x="1256" y="350" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" fill="#c2185b">[[task]] 10.30 s: Enter</text>
+<text x="10" y="400" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" fill="#333">A cue's time is its word position over the narration's length (TQ5): [[queue]] after 6 of 39 words, [[task]] after 26.</text>
+<text x="10" y="434" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" fill="#333">tudeo writes Sleeps so each Enter lands on its cue; red marks a command's run time (0.1 s assumed),</text>
+<text x="10" y="468" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" fill="#333">which the tape cannot know, so a later Enter lands late by the sum of earlier run times, never early (M6).</text>
+<text x="10" y="502" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" fill="#333">The scene holds max(video, narration) + pad = 16.03 s (fcb6 D6); the cut clones the last frame.</text>
+</svg>
