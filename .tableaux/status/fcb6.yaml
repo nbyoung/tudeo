@@ -1,4 +1,4 @@
 # status/fcb6.yaml
-gate: design
+gate: implementation
 state: nominal
-note: The design in docs/design/fcb6.md is accepted with rulings Q1 to Q9
+note: tudeo cut implements docs/design/fcb6.md D1 to D14; tests T1 to T23 pass
