@@ -87,7 +87,7 @@ hear cognitively; the workflow relies on that synthesis rather than on the viewe
 - A visual event or animation transition within a scene aligns only approximately with its cue in the narration.
 
 Tudeo implements this with one rule: **a scene's duration is the longer of its visual and its narration, plus a short
-pad.** A cue maps to a time in proportion to its word position within the narration, so no forced alignment, phoneme
+pad.** The pad defaults to 0.6 seconds, and a piece or a scene may state its own (M2). A cue maps to a time in proportion to its word position within the narration, so no forced alignment, phoneme
 timing or manual synchronisation enters the workflow (TQ5).
 
 ### 4.2 Expedience over thoroughness
@@ -102,7 +102,7 @@ Each scene's visual and narration climb a fidelity ladder independently (TQ3):
 
 | Fidelity | Visual | Narration |
 |---|---|---|
-| **proxy** | A text card that names what the scene will show | Synthetic voice reading the first script |
+| **proxy** | A text card that names what the scene will show, with the narration as a caption strip in which each cue shows as its `[[name]]` marker (M1, M3) | Synthetic voice reading the first script |
 | **sketch** | A rough rendering in the scene's own form: an unstyled diagram, a raw terminal run, a placeholder photograph | Synthetic voice reading a revised script |
 | **rendered** | The scene in its form, styled by the brand and theme | A human scratch read |
 | **final** | The rendered scene after the author's review | The human take the author accepts, or the synthetic voice where the author chooses to release with it (TQ4) |
@@ -135,7 +135,8 @@ sketch fidelity, and the candidate tool for rendered fidelity.
 | **video** | Footage of a physical process or an external clip | A text card naming the clip | The clip, trimmed and framed by theme |
 
 A scene's YAML names its form and a form-specific `visual` block (§ 9). A scene without a renderable visual still
-renders: Tudeo falls back to a proxy card, so a cut never fails for want of one scene.
+renders: Tudeo falls back to a proxy card, so a cut never fails for want of one scene. Every proxy card also carries
+the scene's narration as a caption strip, with each cue shown in place as its `[[name]]` marker (M1, M3).
 
 ## 6. Visual motifs
 
@@ -185,7 +186,8 @@ the goal. The author can enter, re-enter or skip any stage.
    and its pedagogical goals, and writes the piece's YAML: scenes, forms, narration scripts and source references. All
    visuals start at proxy fidelity. `tudeo brief extract` composes the agent's brief.
 2. **Scratch cut.** `tudeo cut` synthesises each scene's narration, renders each visual at its current fidelity, and
-   assembles the piece. This stage targets minutes, not hours.
+   assembles the piece. This stage targets minutes, not hours. A scene re-renders only when its content changes, and
+   `--fresh` re-renders every scene (M4).
 3. **Review.** The author watches the cut and directs changes: to the script, the scene order, the forms, or the
    fidelity of particular scenes. An agent applies the changes to the YAML.
 4. **Refine.** Tudeo, an agent or the author raises chosen scenes' fidelity: renders a diagram, scripts a terminal
@@ -248,12 +250,14 @@ series:
 series: tableaux-technical
 title: Tableaux for practitioners
 theme: tableaux-technical
+voice: en_US-bryce-medium
 pieces: [t01-plan-in-git, t02-gates, t03-roles]
 
 # pieces/t01-plan-in-git.yaml
 piece: t01-plan-in-git
 title: A plan that lives in Git
 estimate: 3m
+pad: 0.6s
 sources:
   - { id: tableaux, commit: 0123abc, paths: [README.md] }
 scenes:
@@ -277,7 +281,24 @@ scenes:
     visual: { source: diagrams/gate-ladder.svg }
     narration: |
       Every task climbs the same ladder of gates, from defined to release.
+  - id: close
+    form: text
+    voice: en_US-ljspeech-medium
+    pad: 2s
+    visual: { heading: The plan lives in Git }
+    narration: |
+      Next, one task climbs the ladder.
 ```
+
+A scene's synthetic voice resolves from the scene, then the piece, then the series, then the configured default (M7).
+A scene's pad resolves from the scene, then the piece, then the default of 0.6 seconds (M2). A cue is a `[[name]]`
+marker in the narration; the synthesiser never speaks it (M3).
+
+The walking skeleton reads a minimum of the language: the piece's `piece`, `voice` and `pad`; each scene's `id`,
+`form`, `visual`, `narration`, `voice` and `pad`; and each form's `visual` block as its proxy card needs it: `heading`,
+`subheading` and `points` for text, `lines` for a static terminal, `steps` of `type` and `wait` for an interactive
+terminal, and `describe` for every other form. It accepts the other fields this sketch shows without acting on them,
+and warns of any field it does not know; the cut still proceeds (M8).
 
 `tudeo check` validates the YAML against published schemas and reports problems as warnings wherever a cut can still
 proceed with a proxy.
@@ -292,7 +313,7 @@ software-directed control of a third-party application. A first command set:
 | `tudeo init` | Creates a production workspace for a programme |
 | `tudeo check` | Validates the YAML and reports source drift |
 | `tudeo brief <stage>` | Writes an agent brief for extraction, refinement or audit |
-| `tudeo cut <piece>` | Renders and assembles a cut at each scene's current fidelity |
+| `tudeo cut <piece>` | Renders and assembles a cut at each scene's current fidelity into `cuts/`; `--fresh` bypasses the scene cache, and `--out` names another directory (M4, M9) |
 | `tudeo scene <piece> <scene>` | Renders one scene, for quick review |
 | `tudeo capture <piece> <scene>` | Drives a terminal or graphical capture |
 | `tudeo voice <piece>` | Lists the takes a piece needs and places recorded takes |
@@ -306,6 +327,16 @@ Windows build (TQ9).
 `tudeo doctor` makes every third-party tool optional: a missing tool lowers the fidelity a form can reach and never
 stops a cut.
 
+`tudeo` reaches a synthetic voice through a command template in its configuration: the command reads the text on
+standard input, writes a WAV file to a path `tudeo` gives it, and takes the voice as a parameter. Piper is the built-in
+default, so nothing needs configuring to start (M6).
+
+Every cut is 1920×1080 at 30 frames per second, H.264 video and AAC audio in MP4, at every fidelity, so a scene keeps
+its layout from proxy to final (M5).
+
+A production workspace keeps its cuts in `cuts/`, and the scene cache in `cuts/.cache/`; `tudeo init` lists `cuts/` in
+the workspace's `.gitignore`, and deleting it resets every cut (M9).
+
 Go implements `tudeo` (TQ8): it matches the Tableaux tools, yields one static binary per platform, and embeds CVT
 directly.
 
@@ -313,7 +344,7 @@ directly.
 
 | Role | Candidate | Notes |
 |---|---|---|
-| Synthetic narration | `piper` | Local, fast and offline |
+| Synthetic narration | `piper` | Local, fast and offline; the default of the synthesiser command template (M6) |
 | Vector animation | Manim | Powerful but needs a Python environment and LaTeX for some features; used only at rendered fidelity, with static SVG and `ffmpeg` pan and zoom at sketch fidelity |
 | Static diagrams | Graphviz, hand or agent SVG | Quick structural sketches; theme styling applies to the SVG |
 | Terminal interaction | asciinema | Records a real session as a text cast; `agg` renders it. Suits a person demonstrating live |
@@ -434,3 +465,20 @@ The author ruled these questions on 2026-12-10.
 | TQ12 | Does the first scope include publication to a video host? | No; a final file, captions and a transcript |
 | TQ13 | Do pieces become Tableaux tasks, with the gate mapping of § 15.3? | Yes, in the production repository, as a subproject of the series task |
 | TQ14 | Does Tudeo carry the MIT licence? | Yes |
+
+### Rulings at the walking skeleton's mockup
+
+The author ruled these trade-offs, which the walking skeleton's mockup
+([`docs/mockups/fcb6/MOCKUP.md`](mockups/fcb6/MOCKUP.md)) raised, on 2026-12-14.
+
+| # | Trade-off | Ruling |
+|---|---|---|
+| M1 | What a proxy card shows | The intended visual, with the narration as a caption strip |
+| M2 | How long a scene holds | Narration plus a pad that a scene or piece may state, defaulting to 0.6 seconds |
+| M3 | Cues at proxy fidelity | The caption strip shows each cue in place as its `[[name]]` marker; no timed event at proxy fidelity |
+| M4 | Re-cutting after an edit | A per-scene cache keyed by the scene's content, and `--fresh` to bypass it |
+| M5 | Output format | 1920×1080 at 30 frames per second, H.264 and AAC in MP4, at every fidelity |
+| M6 | How `tudeo` reaches the voice | A synthesiser command template in configuration, with Piper as the default |
+| M7 | Which voice a scene uses | The scene's, then the piece's, then the series', then the configured default |
+| M8 | The piece YAML the skeleton reads | The minimum in § 9; known fields accepted without effect; a warning for any unknown field |
+| M9 | Where cuts and the cache live | `cuts/` in the production workspace, ignored by Git, with the cache in `cuts/.cache/`; `--out` overrides |
