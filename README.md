@@ -17,6 +17,11 @@ against its sources rather than a gate before every cut.
 Tudeo is in planning. Its plan lives in [`.tableaux/`](.tableaux) as a [Tableaux](https://github.com/nbyoung/tableaux)
 project, and no release exists yet. The first milestone is a scratch cut of one real piece about Tableaux.
 
+## Building
+
+`go build -o tudeo ./cmd/tudeo` (or `go install ./cmd/tudeo`) builds the executable; `tudeo cut <piece.yaml>` needs
+`ffmpeg` and Piper. [`docs/function/fcb6.md`](docs/function/fcb6.md) records how to run and configure it.
+
 ## Contributing
 
 Agents contribute at every gate of the plan, and the owner reviews at the strategic gates. With the Tableaux tools
