@@ -1,0 +1,30 @@
+// What runs where when tudeo drives OBS Studio from WSL2. Regenerate: dot -Tsvg topology.dot -o topology.svg
+digraph topology {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=13, nodesep=0.35, ranksep=0.7, bgcolor="white",
+         label="tudeo under WSL2 drives OBS Studio on Windows: the mockup's proposal, not a tested setup", labelloc=b];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, fillcolor="#f4f6fa", color="#8a93a6"];
+  edge  [fontname="DejaVu Sans", fontsize=11, color="#4a5468"];
+
+  subgraph cluster_wsl {
+    label="Debian 13 under WSL2"; labelloc=t; style="rounded"; color="#1b3f63"; fontcolor="#1b3f63";
+    tudeo     [label="tudeo\ncut, capture, doctor", fillcolor="#dbe6f3"];
+    tools     [label="ffmpeg, piper\nVHS 2, dot, chromium"];
+    cache     [label="cuts/.cache/\nsegments, clips"];
+    wslg      [label="WSLg\nLinux windows,\nsuch as tablotui's terminal"];
+    tudeo -> tools [label="runs"];
+    tools -> cache;
+  }
+
+  subgraph cluster_win {
+    label="Windows"; labelloc=t; style="rounded"; color="#008f81"; fontcolor="#008f81";
+    obs       [label="OBS Studio\nWebSocket server :4455", fillcolor="#d7efec"];
+    desktop   [label="Desktop\nWindows apps, a browser,\nWSLg windows"];
+    videos    [label="C:\\Users\\you\\Videos\nrecordings"];
+    desktop -> obs [label="captures"];
+    obs -> videos [label="records"];
+  }
+
+  tudeo -> obs    [label="WebSocket\nmirrored: 127.0.0.1\nnat: default gateway", color="#1b3f63", fontcolor="#1b3f63"];
+  videos -> cache [label="wslpath, copy\n/mnt/c/…", style=dashed];
+  wslg -> desktop [label="shown as\nWindows windows", style=dotted];
+}

@@ -1,0 +1,30 @@
+# ~/.config/tudeo/config.yaml on a WSL2 host: a sample, not a schema.
+#
+# The file stays where internal/config finds it today ($TUDEO_CONFIG, else $XDG_CONFIG_HOME/tudeo/config.yaml, else
+# ~/.config/tudeo/config.yaml). It belongs to the author's account, never to a production repository, so a password
+# may live here (M7). Every key is optional; the comments give the defaults.
+
+# The synthesiser template (M6, fcb6 D7), here naming Piper in a virtual environment.
+synth: "${HOME}/.venvs/piper/bin/piper -m {voices_dir}/{voice}.onnx -f {out}"
+voices_dir: ~/.local/share/piper-voices
+default_voice: en_US-bryce-medium
+
+# Where tudeo finds an optional tool when PATH holds none, or the wrong one. tudeo doctor reports which path it uses.
+tools:
+  vhs: ~/go/bin/vhs              # VHS 2 ahead of Debian's /usr/bin/vhs 0.11
+  # freeze: ~/go/bin/freeze
+  # browser: /usr/bin/chromium
+  # manim: ~/.local/bin/manim
+
+# OBS Studio, reached over its WebSocket server (obs-websocket 5, built into OBS Studio 28 and later).
+obs:
+  enabled: true                  # false turns OBS off: doctor reports it "off" and never connects
+  host: auto                     # auto: 127.0.0.1 natively and under mirrored WSL2; the default route's
+                                 #   gateway under NAT WSL2 (M6). Or a host name or address.
+  port: 4455                     # OBS's default
+  password: "pick-a-long-one"    # the password OBS shows under Show Connect Info;
+                                 #   TUDEO_OBS_PASSWORD overrides it; doctor warns when the file is
+                                 #   readable by group or others (M7)
+  timeout: 3s                    # connection and request timeout
+  record_dir: auto               # auto: ask OBS for its recording directory and translate a Windows path
+                                 #   with wslpath (M8). Or a path as WSL2 sees it, such as /mnt/d/obs.
