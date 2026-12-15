@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1000" width="960" height="500">
+<rect width="1920" height="1000" fill="#ffffff"/>
+<text x="60" y="80" font-family="DejaVu Sans, Verdana, sans-serif" font-size="44" font-weight="bold" fill="#1c1d1f" text-anchor="start">tableaux-technical</text>
+<text x="60" y="125" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="normal" fill="#5d6066" text-anchor="start">brand tableaux, scheme dark, contrast ≥ 7:1</text>
+<rect x="60" y="165" width="90" height="48" fill="#17181A" stroke="#9a9a9a" stroke-width="2"/>
+<text x="170" y="199" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">background</text>
+<text x="500" y="199" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">paper  #17181A</text>
+<rect x="60" y="227" width="90" height="48" fill="#E6E6E3" stroke="#9a9a9a" stroke-width="2"/>
+<text x="170" y="261" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">text</text>
+<text x="500" y="261" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">ink  #E6E6E3</text>
+<text x="820" y="261" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="normal" fill="#2e6b30" text-anchor="start">14.2:1</text>
+<rect x="60" y="289" width="90" height="48" fill="#E6E6E3" stroke="#9a9a9a" stroke-width="2"/>
+<text x="170" y="323" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">heading</text>
+<text x="500" y="323" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">ink  #E6E6E3</text>
+<text x="820" y="323" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="normal" fill="#2e6b30" text-anchor="start">14.2:1</text>
+<rect x="60" y="351" width="90" height="48" fill="#8AB8EE" stroke="#9a9a9a" stroke-width="2"/>
+<text x="170" y="385" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">emphasis</text>
+<text x="500" y="385" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">primary  #8AB8EE</text>
+<text x="820" y="385" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="normal" fill="#2e6b30" text-anchor="start">8.6:1</text>
+<rect x="60" y="413" width="90" height="48" fill="#A2A5AB" stroke="#9a9a9a" stroke-width="2"/>
+<text x="170" y="447" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">muted</text>
+<text x="500" y="447" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">muted  #A2A5AB</text>
+<text x="820" y="447" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="normal" fill="#2e6b30" text-anchor="start">7.2:1</text>
+<rect x="60" y="475" width="90" height="48" fill="#3A3C40" stroke="#9a9a9a" stroke-width="2"/>
+<text x="170" y="509" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">rule</text>
+<text x="500" y="509" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">line  #3A3C40</text>
+<rect x="60" y="537" width="90" height="48" fill="#212326" stroke="#9a9a9a" stroke-width="2"/>
+<text x="170" y="571" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">panel</text>
+<text x="500" y="571" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">surface  #212326</text>
+<rect x="60" y="599" width="90" height="48" fill="#8AB8EE" stroke="#9a9a9a" stroke-width="2"/>
+<text x="170" y="633" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">underline</text>
+<text x="500" y="633" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">primary  #8AB8EE</text>
+<rect x="60" y="661" width="90" height="48" fill="#212326" stroke="#9a9a9a" stroke-width="2"/>
+<text x="170" y="695" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">caption.background</text>
+<text x="500" y="695" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">surface  #212326</text>
+<rect x="60" y="723" width="90" height="48" fill="#E6E6E3" stroke="#9a9a9a" stroke-width="2"/>
+<text x="170" y="757" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">caption.text</text>
+<text x="500" y="757" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">ink  #E6E6E3</text>
+<text x="820" y="757" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="normal" fill="#2e6b30" text-anchor="start">12.6:1</text>
+<rect x="60" y="785" width="90" height="48" fill="#212326" stroke="#9a9a9a" stroke-width="2"/>
+<text x="170" y="819" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">terminal.background</text>
+<text x="500" y="819" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">surface  #212326</text>
+<rect x="60" y="847" width="90" height="48" fill="#E6E6E3" stroke="#9a9a9a" stroke-width="2"/>
+<text x="170" y="881" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">terminal.text</text>
+<text x="500" y="881" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">ink  #E6E6E3</text>
+<text x="820" y="881" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="normal" fill="#2e6b30" text-anchor="start">12.6:1</text>
+<rect x="60" y="909" width="90" height="48" fill="#8AB8EE" stroke="#9a9a9a" stroke-width="2"/>
+<text x="170" y="943" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">terminal.prompt</text>
+<text x="500" y="943" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">primary  #8AB8EE</text>
+<text x="820" y="943" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="normal" fill="#2e6b30" text-anchor="start">7.6:1</text>
+<text x="990" y="80" font-family="DejaVu Sans, Verdana, sans-serif" font-size="44" font-weight="bold" fill="#1c1d1f" text-anchor="start">okos-technical</text>
+<text x="990" y="125" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="normal" fill="#5d6066" text-anchor="start">brand okos, scheme light, contrast ≥ 7:1</text>
+<rect x="990" y="165" width="90" height="48" fill="#EBECEF" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1100" y="199" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">background</text>
+<text x="1430" y="199" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">surface  #EBECEF</text>
+<rect x="990" y="227" width="90" height="48" fill="#1D2733" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1100" y="261" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">text</text>
+<text x="1430" y="261" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">ink  #1D2733</text>
+<text x="1750" y="261" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="normal" fill="#2e6b30" text-anchor="start">12.8:1</text>
+<rect x="990" y="289" width="90" height="48" fill="#1B3F63" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1100" y="323" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">heading</text>
+<text x="1430" y="323" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">primary  #1B3F63</text>
+<text x="1750" y="323" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="normal" fill="#2e6b30" text-anchor="start">9.2:1</text>
+<rect x="990" y="351" width="90" height="48" fill="#00756A" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1100" y="385" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">emphasis</text>
+<text x="1430" y="385" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">secondary  #00756A</text>
+<text x="1750" y="385" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="bold" fill="#b3261e" text-anchor="start">4.7:1</text>
+<rect x="990" y="413" width="90" height="48" fill="#5B6575" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1100" y="447" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">muted</text>
+<text x="1430" y="447" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">muted  #5B6575</text>
+<text x="1750" y="447" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="bold" fill="#b3261e" text-anchor="start">5.0:1</text>
+<rect x="990" y="475" width="90" height="48" fill="#D5D8DE" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1100" y="509" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">rule</text>
+<text x="1430" y="509" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">line  #D5D8DE</text>
+<rect x="990" y="537" width="90" height="48" fill="#FFFFFF" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1100" y="571" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">panel</text>
+<text x="1430" y="571" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">paper  #FFFFFF</text>
+<rect x="990" y="599" width="90" height="48" fill="#F2994A" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1100" y="633" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">underline</text>
+<text x="1430" y="633" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">accent  #F2994A</text>
+<rect x="990" y="661" width="90" height="48" fill="#1B3F63" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1100" y="695" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">caption.background</text>
+<text x="1430" y="695" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">primary  #1B3F63</text>
+<rect x="990" y="723" width="90" height="48" fill="#FFFFFF" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1100" y="757" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">caption.text</text>
+<text x="1430" y="757" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">paper  #FFFFFF</text>
+<text x="1750" y="757" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="normal" fill="#2e6b30" text-anchor="start">10.8:1</text>
+<rect x="990" y="785" width="90" height="48" fill="#1D2733" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1100" y="819" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">terminal.background</text>
+<text x="1430" y="819" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">ink  #1D2733</text>
+<rect x="990" y="847" width="90" height="48" fill="#FFFFFF" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1100" y="881" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">terminal.text</text>
+<text x="1430" y="881" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">paper  #FFFFFF</text>
+<text x="1750" y="881" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="normal" fill="#2e6b30" text-anchor="start">15.1:1</text>
+<rect x="990" y="909" width="90" height="48" fill="#F2994A" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1100" y="943" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">terminal.prompt</text>
+<text x="1430" y="943" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="start">accent  #F2994A</text>
+<text x="1750" y="943" font-family="DejaVu Sans, Verdana, sans-serif" font-size="28" font-weight="bold" fill="#b3261e" text-anchor="start">6.8:1</text>
+</svg>

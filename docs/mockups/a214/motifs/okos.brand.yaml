@@ -1,0 +1,26 @@
+# motifs/okos.brand.yaml
+#
+# The OKOS brand, drawn from the published site alone. The site's stylesheet names the colours
+# ("Foundation Blue for structure, Open Teal for links, System Gray for surfaces, Accent Orange
+# only as the wordmark's rule"), and its home page gives each mark a meaning.
+brand: okos
+sources:
+  - { url: "https://okos.foundation/style.css", retrieved: 2026-12-14 }
+  - { url: "https://okos.foundation/", retrieved: 2026-12-14 }
+logo:                       # copies fetched into the workspace, never into tudeo (M1)
+  wordmark: { file: brand/wordmark.svg, url: "https://okos.foundation/assets/wordmark.svg" }
+  marks:
+    outline: { file: brand/mark-outline.svg, url: "https://okos.foundation/assets/mark-outline.svg", means: proposed for ratification }
+    black:   { file: brand/mark-black.svg,   url: "https://okos.foundation/assets/mark-black.svg",   means: ratified by the Foundation }
+    colour:  { file: brand/mark-colour.svg,  url: "https://okos.foundation/assets/mark-colour.svg",  means: community work, at okos.dev }
+colours:                    # fixed roles (M2); each comment names the site's variable
+  primary:   '#1B3F63'      # --blue, Foundation Blue: structure, headings
+  secondary: { value: '#008F81', text: '#00756A' }   # --teal, Open Teal; --teal-text, "darkened for text contrast" (M4)
+  accent:    '#F2994A'      # --orange, Accent Orange: only as the wordmark's rule
+  surface:   '#EBECEF'      # --gray, System Gray: surfaces
+  paper:     '#FFFFFF'      # --bg
+  ink:       '#1D2733'      # --ink
+  muted:     '#5B6575'      # --muted
+  line:      '#D5D8DE'      # --line
+                            # the site also declares --green, '#2EB67D', which no rule of it uses; no role takes it
+typefaces: {}               # the site sets system-ui and publishes no typeface; the embedded DejaVu faces serve (M5)

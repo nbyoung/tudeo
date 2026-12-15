@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="640" height="360">
+<rect width="1920" height="1080" fill="#17181A"/>
+<rect x="96" y="54" width="1728" height="726" fill="#212326"/>
+<text x="146" y="144" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="44" font-weight="bold" fill="#8AB8EE" text-anchor="start">$</text>
+<text x="200" y="144" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="44" font-weight="normal" fill="#E6E6E3" text-anchor="start">ls .tableaux</text>
+<text x="146" y="210" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="44" font-weight="normal" fill="#E6E6E3" text-anchor="start">gates.yaml</text>
+<text x="463.856" y="210" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="44" font-weight="bold" fill="#729FCF" text-anchor="start">status</text>
+<text x="675.76" y="210" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="44" font-weight="bold" fill="#729FCF" text-anchor="start">tasks</text>
+<text x="146" y="276" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="44" font-weight="bold" fill="#8AB8EE" text-anchor="start">$</text>
+<text x="200" y="276" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="44" font-weight="normal" fill="#E6E6E3" text-anchor="start">head -3 .tableaux/tasks/a214.yaml</text>
+<text x="146" y="342" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="44" font-weight="normal" fill="#E6E6E3" text-anchor="start"># tasks/a214.yaml</text>
+<text x="146" y="408" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="44" font-weight="normal" fill="#E6E6E3" text-anchor="start">title: Visual motifs</text>
+<text x="146" y="474" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="44" font-weight="normal" fill="#E6E6E3" text-anchor="start">description: &gt;</text>
+<rect x="0" y="820" width="1920" height="260" fill="#212326"/>
+<text x="60" y="885" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" font-weight="normal" fill="#E6E6E3" text-anchor="start">The plan is plain files: the gates, the tasks, and each task's status.</text>
+</svg>

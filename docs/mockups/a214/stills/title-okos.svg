@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="640" height="360">
+<rect width="1920" height="1080" fill="#EBECEF"/>
+<rect x="115" y="65" width="300" height="119" fill="none" stroke="#5B6575" stroke-width="3" stroke-dasharray="12,8"/>
+<text x="265" y="135" font-family="DejaVu Sans, Verdana, sans-serif" font-size="30" font-weight="normal" fill="#5B6575" text-anchor="middle">wordmark.svg</text>
+<text x="115" y="430" font-family="DejaVu Sans, Verdana, sans-serif" font-size="104" font-weight="bold" fill="#1B3F63" text-anchor="start">A plan that lives in Git</text>
+<rect x="115" y="470" width="260" height="8" fill="#F2994A"/>
+<text x="115" y="570" font-family="DejaVu Sans, Verdana, sans-serif" font-size="52" font-weight="normal" fill="#5B6575" text-anchor="start">Tableaux, part 1</text>
+<rect x="0" y="820" width="1920" height="260" fill="#1B3F63"/>
+<text x="60" y="885" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" font-weight="normal" fill="#FFFFFF" text-anchor="start">Tableaux keeps a project's plan in its own Git repository, beside the work it</text>
+<text x="60" y="931" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" font-weight="normal" fill="#FFFFFF" text-anchor="start">plans.</text>
+</svg>

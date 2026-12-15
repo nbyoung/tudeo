@@ -1,0 +1,19 @@
+# motifs/tableaux-technical.theme.yaml
+#
+# The theme of Tableaux's technical series. Every value names a brand role, never a colour (§ 6).
+theme: tableaux-technical
+brand: tableaux
+scheme: dark                # the brand's dark set, as tableaud draws for a dark desktop (M7)
+background: paper
+text: ink
+heading: ink
+emphasis: primary
+muted: muted
+rule: line
+panel: surface
+underline: primary          # the rule beneath a title card's heading
+caption: { background: surface, text: ink }
+terminal: { palette: stock-dark, background: surface, text: ink, prompt: primary, font: mono }   # M9
+saturation: 0.8             # imported imagery only (M3)
+contrast: high              # every text pair at 7:1 or better (M4)
+framing: { margin: 5%, border: none, logo: none }

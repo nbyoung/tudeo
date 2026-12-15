@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 380" width="960" height="190">
+<rect width="1920" height="380" fill="#ffffff"/>
+<text x="60" y="60" font-family="DejaVu Sans, Verdana, sans-serif" font-size="30" font-weight="normal" fill="#1c1d1f" text-anchor="start">okos brand colours: as published (upper) and at saturation 0.8 (lower)</text>
+<rect x="60" y="90" width="200" height="90" fill="#1B3F63" stroke="#9a9a9a" stroke-width="2"/>
+<rect x="60" y="185" width="200" height="90" fill="#223F5C" stroke="#9a9a9a" stroke-width="2"/>
+<text x="160" y="315" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="middle">primary</text>
+<text x="160" y="350" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="18" font-weight="normal" fill="#5d6066" text-anchor="middle">#1B3F63 → #223F5C</text>
+<rect x="285" y="90" width="200" height="90" fill="#008F81" stroke="#9a9a9a" stroke-width="2"/>
+<rect x="285" y="185" width="200" height="90" fill="#0E8176" stroke="#9a9a9a" stroke-width="2"/>
+<text x="385" y="315" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="middle">secondary</text>
+<text x="385" y="350" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="18" font-weight="normal" fill="#5d6066" text-anchor="middle">#008F81 → #0E8176</text>
+<rect x="510" y="90" width="200" height="90" fill="#F2994A" stroke="#9a9a9a" stroke-width="2"/>
+<rect x="510" y="185" width="200" height="90" fill="#E19A5B" stroke="#9a9a9a" stroke-width="2"/>
+<text x="610" y="315" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="middle">accent</text>
+<text x="610" y="350" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="18" font-weight="normal" fill="#5d6066" text-anchor="middle">#F2994A → #E19A5B</text>
+<rect x="735" y="90" width="200" height="90" fill="#EBECEF" stroke="#9a9a9a" stroke-width="2"/>
+<rect x="735" y="185" width="200" height="90" fill="#EBECEF" stroke="#9a9a9a" stroke-width="2"/>
+<text x="835" y="315" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="middle">surface</text>
+<text x="835" y="350" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="18" font-weight="normal" fill="#5d6066" text-anchor="middle">#EBECEF → #EBECEF</text>
+<rect x="960" y="90" width="200" height="90" fill="#FFFFFF" stroke="#9a9a9a" stroke-width="2"/>
+<rect x="960" y="185" width="200" height="90" fill="#FFFFFF" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1060" y="315" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="middle">paper</text>
+<text x="1060" y="350" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="18" font-weight="normal" fill="#5d6066" text-anchor="middle">#FFFFFF → #FFFFFF</text>
+<rect x="1185" y="90" width="200" height="90" fill="#1D2733" stroke="#9a9a9a" stroke-width="2"/>
+<rect x="1185" y="185" width="200" height="90" fill="#1F2731" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1285" y="315" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="middle">ink</text>
+<text x="1285" y="350" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="18" font-weight="normal" fill="#5d6066" text-anchor="middle">#1D2733 → #1F2731</text>
+<rect x="1410" y="90" width="200" height="90" fill="#5B6575" stroke="#9a9a9a" stroke-width="2"/>
+<rect x="1410" y="185" width="200" height="90" fill="#5E6672" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1510" y="315" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="middle">muted</text>
+<text x="1510" y="350" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="18" font-weight="normal" fill="#5d6066" text-anchor="middle">#5B6575 → #5E6672</text>
+<rect x="1635" y="90" width="200" height="90" fill="#D5D8DE" stroke="#9a9a9a" stroke-width="2"/>
+<rect x="1635" y="185" width="200" height="90" fill="#D6D8DD" stroke="#9a9a9a" stroke-width="2"/>
+<text x="1735" y="315" font-family="DejaVu Sans, Verdana, sans-serif" font-size="26" font-weight="normal" fill="#1c1d1f" text-anchor="middle">line</text>
+<text x="1735" y="350" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="18" font-weight="normal" fill="#5d6066" text-anchor="middle">#D5D8DE → #D6D8DD</text>
+</svg>

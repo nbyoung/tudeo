@@ -1,0 +1,28 @@
+# motifs/tableaux.brand.yaml
+#
+# A minimal Tableaux brand. Tableaux publishes no brand, so every value comes from the
+# stylesheet that tableaud serves, in its light and its dark scheme. Tableaux has no mark,
+# and a214 designs none.
+brand: tableaux
+sources:
+  - { url: "https://github.com/nbyoung/tableaud", commit: 77580a8, path: internal/web/static/tableaud.css }
+logo: {}                    # no mark exists; a title card names the programme in type (M6)
+colours:                    # fixed roles (M2); each comment names the tableaud variable
+  primary:   '#1F5FA8'      # --accent: links, focus
+  secondary: '#B9A8D6'      # --prov-line: the provenance rule
+  accent:    '#FFF3C4'      # --mark: the reader's own rows
+  surface:   '#F1F1EC'      # --band: table heads, panels
+  paper:     '#FCFCFA'      # --bg
+  ink:       '#1C1D1F'      # --fg
+  muted:     '#5D6066'      # --muted
+  line:      '#D9D9D4'      # --line
+dark:                       # tableaud's prefers-color-scheme: dark (M7)
+  primary:   '#8AB8EE'
+  secondary: '#6A5A8A'
+  accent:    '#4A4010'
+  surface:   '#212326'
+  paper:     '#17181A'
+  ink:       '#E6E6E3'
+  muted:     '#A2A5AB'
+  line:      '#3A3C40'
+typefaces: {}               # tableaud sets system-ui; the embedded DejaVu faces serve (M5)

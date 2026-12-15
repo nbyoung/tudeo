@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="640" height="360">
+<rect width="1920" height="1080" fill="#17181A"/>
+<text x="96" y="114" font-family="DejaVu Sans, Verdana, sans-serif" font-size="60" font-weight="bold" fill="#E6E6E3" text-anchor="start">Every task climbs the same gates</text>
+<rect x="96" y="204" width="300" height="110" rx="6" fill="#212326" stroke="#3A3C40" stroke-width="3"/>
+<text x="246.0" y="272" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" font-weight="normal" fill="#E6E6E3" text-anchor="middle">defined</text>
+<path d="M402 259.0 h24" stroke="#A2A5AB" stroke-width="4"/>
+<path d="M432 259.0 l-14 -9 v18 z" fill="#A2A5AB"/>
+<rect x="436" y="204" width="300" height="110" rx="6" fill="#212326" stroke="#8AB8EE" stroke-width="8"/>
+<text x="586.0" y="272" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" font-weight="bold" fill="#8AB8EE" text-anchor="middle">mockup</text>
+<path d="M742 259.0 h24" stroke="#A2A5AB" stroke-width="4"/>
+<path d="M772 259.0 l-14 -9 v18 z" fill="#A2A5AB"/>
+<rect x="776" y="204" width="300" height="110" rx="6" fill="#212326" stroke="#3A3C40" stroke-width="3"/>
+<text x="926.0" y="272" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" font-weight="normal" fill="#E6E6E3" text-anchor="middle">function</text>
+<path d="M1082 259.0 h24" stroke="#A2A5AB" stroke-width="4"/>
+<path d="M1112 259.0 l-14 -9 v18 z" fill="#A2A5AB"/>
+<rect x="1116" y="204" width="300" height="110" rx="6" fill="#212326" stroke="#3A3C40" stroke-width="3"/>
+<text x="1266.0" y="272" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" font-weight="normal" fill="#E6E6E3" text-anchor="middle">design</text>
+<path d="M1422 259.0 h24" stroke="#A2A5AB" stroke-width="4"/>
+<path d="M1452 259.0 l-14 -9 v18 z" fill="#A2A5AB"/>
+<rect x="1456" y="204" width="300" height="110" rx="6" fill="#212326" stroke="#3A3C40" stroke-width="3"/>
+<text x="1606.0" y="272" font-family="DejaVu Sans, Verdana, sans-serif" font-size="30" font-weight="normal" fill="#E6E6E3" text-anchor="middle">implementation</text>
+<rect x="96" y="404" width="300" height="110" rx="6" fill="#212326" stroke="#3A3C40" stroke-width="3"/>
+<text x="246.0" y="472" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" font-weight="normal" fill="#E6E6E3" text-anchor="middle">unit</text>
+<path d="M402 459.0 h24" stroke="#A2A5AB" stroke-width="4"/>
+<path d="M432 459.0 l-14 -9 v18 z" fill="#A2A5AB"/>
+<rect x="436" y="404" width="300" height="110" rx="6" fill="#212326" stroke="#3A3C40" stroke-width="3"/>
+<text x="586.0" y="472" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" font-weight="normal" fill="#E6E6E3" text-anchor="middle">integrate</text>
+<path d="M742 459.0 h24" stroke="#A2A5AB" stroke-width="4"/>
+<path d="M772 459.0 l-14 -9 v18 z" fill="#A2A5AB"/>
+<rect x="776" y="404" width="300" height="110" rx="6" fill="#212326" stroke="#3A3C40" stroke-width="3"/>
+<text x="926.0" y="472" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" font-weight="normal" fill="#E6E6E3" text-anchor="middle">validate</text>
+<path d="M1082 459.0 h24" stroke="#A2A5AB" stroke-width="4"/>
+<path d="M1112 459.0 l-14 -9 v18 z" fill="#A2A5AB"/>
+<rect x="1116" y="404" width="300" height="110" rx="6" fill="#212326" stroke="#3A3C40" stroke-width="3"/>
+<text x="1266.0" y="472" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" font-weight="normal" fill="#E6E6E3" text-anchor="middle">release</text>
+<rect x="0" y="820" width="1920" height="260" fill="#212326"/>
+<text x="60" y="885" font-family="DejaVu Sans, Verdana, sans-serif" font-size="34" font-weight="normal" fill="#E6E6E3" text-anchor="start">Every task climbs the same ladder of gates, from defined to release.</text>
+</svg>

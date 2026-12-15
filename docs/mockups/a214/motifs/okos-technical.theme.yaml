@@ -1,0 +1,19 @@
+# motifs/okos-technical.theme.yaml
+#
+# The theme of the OKOS technical series. Every value names a brand role, never a colour (§ 6).
+theme: okos-technical
+brand: okos
+scheme: light               # the site publishes only a light scheme (M7)
+background: surface
+text: ink
+heading: primary
+emphasis: secondary         # resolves to the role's text shade wherever it colours text (M4)
+muted: muted
+rule: line
+panel: paper
+underline: accent           # the site's one use of Accent Orange: a rule
+caption: { background: primary, text: paper }
+terminal: { palette: stock-dark, background: ink, text: paper, prompt: accent, font: mono }   # M9
+saturation: 0.8             # imported imagery only (M3)
+contrast: high              # every text pair at 7:1 or better (M4)
+framing: { margin: 6%, border: none, logo: title }   # the wordmark on title cards alone (M6)
