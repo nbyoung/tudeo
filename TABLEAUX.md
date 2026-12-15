@@ -6,8 +6,8 @@ Legend: `tabloio gates`.
 
 | Id | Task | ❔ | 📝 | 📌 | 🔧 | 📐…🚀 ×0 |
 |---|---|:-:|:-:|:-:|:-:|:-:|
-| [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  | 🟢 | 🤖👀 | 🤖 |  |
-| [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  | 🟢 | 🤖👀 | 🤖 |  |
+| [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  | 🟢👓 | 🤖👀 | 🤖 |  |
+| [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  | 🟢👓 | 🤖👀 | 🤖 |  |
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  | 🟢 | 🤖👀 | 🤖 |  |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  | 🟢 | 🤖👀 | 🤖 |  |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  | 🟢 | 🤖👀 | 🤖 |  |
@@ -22,14 +22,15 @@ Legend: `tabloio gates`.
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 |  |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 |  |
 
-❔ undefined · 📝 defined · 📌 mockup · 🔧 function · 📐 design · 🚀 release · ⚪ undefined · 🟢 nominal · ⛔ blocked · 🤖 an agent contributes · 👀 a reviewer accepts.
+❔ undefined · 📝 defined · 📌 mockup · 🔧 function · 📐 design · 🚀 release · ⚪ undefined · 🟢 nominal · ⛔ blocked · 👓 review · 🤖 an agent contributes · 👀 a reviewer accepts.
 
 ## Notes
 
 | Rows | Date | Note | From |
 |---|---|---|---|
-| `2576` | 2026-12-14 |  | rolled up from `fcb6` Walking skeleton |
-| `fcb6` `6d63` `a214` `8f24` `38b5` `082b` `0ed2` `6ad6` `d28b` `043c` `3fac` `6e8c` | 2026-12-14 |  |  |
+| `2576` | 2026-12-14 | The mockup in docs/mockups/fcb6 awaits review; MOCKUP.md lists trade-offs M1 to M9 | rolled up from `fcb6` Walking skeleton |
+| `fcb6` | 2026-12-14 | The mockup in docs/mockups/fcb6 awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
+| `6d63` `a214` `8f24` `38b5` `082b` `0ed2` `6ad6` `d28b` `043c` `3fac` `6e8c` | 2026-12-14 |  |  |
 | `cd86` `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
 
 Command: `tabloio tableau --ref main --window 1 --level glance`
