@@ -6,9 +6,9 @@ Legend: `tabloio gates`.
 
 | Id | Task | ❔ | 📝 | 📌 | 🔧 | 📐 | 🧱 | 📏 | 🔗…🚀 ×0 |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  | 🟢 | 🤖 | 🤖 |  |
-| [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
@@ -28,10 +28,11 @@ Legend: `tabloio gates`.
 
 | Rows | Date | Note | From |
 |---|---|---|---|
-| `2576` | 2026-12-14 |  | rolled up from `6d63` Tudeo languages |
+| `2576` | 2026-12-14 | The mockup in docs/mockups/6d63 awaits review; MOCKUP.md lists trade-offs M1 to M9 | rolled up from `6d63` Tudeo languages |
 | `fcb6` | 2026-12-14 | The design in docs/design/fcb6.md is accepted with rulings Q1 to Q9 |  |
-| `6d63` `8f24` `082b` `0ed2` `6ad6` `d28b` | 2026-12-14 |  |  |
+| `6d63` | 2026-12-14 | The mockup in docs/mockups/6d63 awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `a214` | 2026-12-14 | The mockup in docs/mockups/a214 awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
+| `8f24` `082b` `0ed2` `6ad6` `d28b` | 2026-12-14 |  |  |
 | `38b5` | 2026-12-14 | The mockup in docs/mockups/38b5 awaits review; MOCKUP.md lists trade-offs M1 to M8 |  |
 | `043c` | 2026-12-14 | The mockup in docs/mockups/043c awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `3fac` | 2026-12-14 | The mockup in docs/mockups/3fac awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
