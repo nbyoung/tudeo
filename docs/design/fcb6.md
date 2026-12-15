@@ -168,8 +168,10 @@ heading and points, or a form with nothing to show, shows its id and warns that 
 
 ### D5. Fonts and layout
 
-`internal/fonts` embeds DejaVu Sans and DejaVu Sans Mono 2.37 (`go:embed`, 1.1 MB, with their licence). On the first
-cut it writes them to `<out>/.cache/fonts/<digest>-sans.ttf` and `-mono.ttf` for `ffmpeg`. Text is measured with
+`internal/fonts` embeds DejaVu Sans and DejaVu Sans Mono 2.37 (`go:embed`, 1.1 MB), unmodified, taken from the
+upstream DejaVu release rather than Debian's package, with their licence in `internal/fonts/LICENSE`. On the first cut
+it writes them to `<out>/.cache/fonts/<digest>-sans.ttf` and `-mono.ttf` for `ffmpeg`, and the licence beside them as
+`<digest>-LICENSE`, since the licence asks for its notice with every copy. Text is measured with
 `golang.org/x/image/font/opentype` at 72 dpi, where a size in points equals `drawtext`'s `fontsize` in pixels.
 
 ```go
@@ -271,7 +273,7 @@ The cache lives under `<out>/.cache/`:
 
 | Path | Holds |
 |---|---|
-| `fonts/` | The embedded fonts (D5) |
+| `fonts/` | The embedded fonts and their licence (D5) |
 | `narration/<key>.wav` | Narration (D7) |
 | `segments/<key>.mp4` | A scene's segment: video and audio at the cut's format |
 | `pieces/<piece>.keys` | The narration and segment keys of the piece's last successful cut |
@@ -420,7 +422,7 @@ No accepted design states a row about fcb6, since this is the project's first de
 | # | Assumption | Confirmed by |
 |---|---|---|
 | A1 | The piece schema keeps § 9's minimum fields with D4's and D12's meanings; `tudeo check` reuses `piece.Parse` and `piece.Warning`, and the schemas replace the cut's known-field sets | 6d63 design |
-| A2 | `tudeo init` writes `programme.yaml` at the workspace root and lists `cuts/` in `.gitignore`, which D2 relies on | The task the owner assigns it to (Q6) |
+| A2 | `tudeo init` writes `programme.yaml` at the workspace root and lists `cuts/` in `.gitignore`, which D2 relies on | 6d63 design (Q6) |
 | A3 | A theme reaches renderers as a field of `scene.Env`; the proxy card stays unstyled under every theme | a214 design |
 | A4 | Each form's renderers implement `scene.Renderer` and register by form and fidelity; a missing tool is a render error, which falls back to proxy | 38b5, 082b, 0ed2, 6ad6, d28b designs |
 | A5 | A recorded take is a `narrate.Source` keyed by the take file's digest, chosen through D9; captions and transcripts derive from `piece.Caption` | 043c design |
@@ -504,11 +506,13 @@ Each step builds and passes its tests alone:
 
 The prototype's packages turn into these; `internal/cut/card.go` moves to `internal/proxy`. The test piece and
 `fake-synth.sh` stay. `go.mod` gains `golang.org/x/image`. CI keeps its `ffmpeg` install and drops `fonts-dejavu-core`.
-The README's "Building" note changes to point at this design. `docs/function/fcb6.md` stays as the function gate's record.
+The README's "Building" note changes to point at this design. The release task ships a third-party notices file in
+each archive, holding the notices of the fonts, `yaml.v3`, `x/image` and Go's runtime. `docs/function/fcb6.md` stays as the function gate's record.
 
-The plan shows two findings, for the owner (Q5, Q6). The form tasks 38b5, 082b, 0ed2, 6ad6 and d28b, and 043c, require
+The plan shows two findings, which the owner accepts (Q5, Q6). The form tasks 38b5, 082b, 0ed2, 6ad6 and d28b, and 043c, require
 fcb6 at function for "the scene renderer interface", but D1 and D9 fix that interface here, at design. Each needs
-`{ id: "fcb6", from: design, to: design }`. And § 10 lists `tudeo init`, which no task's description claims.
+`{ id: "fcb6", from: design, to: design }`. And § 10 lists `tudeo init`, which no task's description claimed; 6d63 now
+claims it. The plan carries both changes, with a reference to this design from each task they touch.
 
 ## Decisions at review
 
@@ -529,4 +533,10 @@ fcb6 at function for "the scene renderer interface", but D1 and D9 fix that inte
 8. **Q8, pruning (D8).** A successful cut removes cache entries that no piece's last cut names. Alternative: never
    prune, and leave deleting `cuts/` to the author.
 
-The decisions bind no other accepted design; Q5 and Q6 change the plan, which only the owner edits.
+The decisions bind no other accepted design; Q5 and Q6 change the plan, which only the owner authorises.
+
+The owner rules every decision as the text states it, on 2026-12-14: embedded fonts (Q1), `golang.org/x/image` (Q2),
+no position in the header (Q3), caption pages (Q4), the six `requires` edges (Q5), `tudeo init` in 6d63 (Q6), workspace
+discovery from the piece file (Q7) and pruning after each successful cut (Q8). On Q1, the owner's question confirms that
+embedding leaves `tudeo` under MIT: the fonts' licence is permissive, binds only the fonts, and asks for its notice
+with every copy, which D5 and the implementation notes provide.
