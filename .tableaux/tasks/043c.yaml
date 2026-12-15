@@ -10,6 +10,8 @@ assignee: nbyoung@nbyoung.com
 references:
   - { url: "docs/DESCRIPTION.md#7-workflow", text: Workflow }
   - { url: "docs/DESCRIPTION.md#13-anti-goals", text: Anti-goals }
+  - { url: "docs/design/fcb6.md", text: Walking skeleton design }
 requires:
+  - { id: "fcb6", from: design, to: design, text: The narration source seam }
   - { id: "fcb6", from: function, to: function, text: The cut that takes replace narration in }
 parent: { id: "2576", order: 10 }

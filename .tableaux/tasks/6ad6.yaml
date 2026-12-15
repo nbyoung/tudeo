@@ -9,7 +9,9 @@ assignee: nbyoung@nbyoung.com
 references:
   - { url: "docs/DESCRIPTION.md#5-scenes-and-visual-forms", text: Scenes and visual forms }
   - { url: "docs/DESCRIPTION.md#11-third-party-media-tools", text: Third-party media tools }
+  - { url: "docs/design/fcb6.md", text: Walking skeleton design }
 requires:
+  - { id: "fcb6", from: design, to: design, text: The scene renderer seam }
   - { id: "fcb6", from: function, to: function, text: The scene renderer interface and the cut }
   - { id: "a214", from: design, to: design, text: Theme application }
 parent: { id: "2576", order: 8 }

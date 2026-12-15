@@ -3,7 +3,8 @@ title: Tudeo languages
 description: >
   The YAML languages for brands, themes, programmes, series and pieces,
   published as schemas, and tudeo check, which validates a production workspace
-  against them and reports source drift. Problems that still let a cut proceed
+  against them and reports source drift, and tudeo init, which creates a
+  production workspace. Problems that still let a cut proceed
   with a proxy are warnings, not errors. Out of scope: rendering, and any rule
   that blocks a cut on content correctness.
 assignee: nbyoung@nbyoung.com
@@ -11,6 +12,7 @@ references:
   - { url: "docs/DESCRIPTION.md#9-bespoke-languages", text: Bespoke languages }
   - { url: "docs/DESCRIPTION.md#8-source-material-and-provenance", text: Source material and provenance }
   - { url: "docs/DESCRIPTION.md#6-visual-motifs", text: Visual motifs }
+  - { url: "docs/design/fcb6.md", text: Walking skeleton design }
 requires:
   - { id: "fcb6", from: function, to: design, text: The piece YAML the skeleton reads }
 parent: { id: "2576", order: 2 }
