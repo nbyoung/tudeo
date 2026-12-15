@@ -14,7 +14,7 @@ Legend: `tabloio gates`.
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
-| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
@@ -36,7 +36,8 @@ Legend: `tabloio gates`.
 | `38b5` | 2026-12-14 | The mockup in docs/mockups/38b5 awaits review; MOCKUP.md lists trade-offs M1 to M8 |  |
 | `082b` | 2026-12-14 | The mockup in docs/mockups/082b awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `0ed2` | 2026-12-14 | The mockup in docs/mockups/0ed2 awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
-| `6ad6` `d28b` | 2026-12-14 |  |  |
+| `6ad6` | 2026-12-14 | The mockup in docs/mockups/6ad6 awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
+| `d28b` | 2026-12-14 |  |  |
 | `043c` | 2026-12-14 | The mockup in docs/mockups/043c awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `3fac` | 2026-12-14 | The mockup in docs/mockups/3fac awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `6e8c` | 2026-12-14 | The mockup in docs/mockups/6e8c awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
