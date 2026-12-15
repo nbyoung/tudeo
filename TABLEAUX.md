@@ -17,7 +17,7 @@ Legend: `tabloio gates`.
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
-| [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
+| [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 |  |
@@ -30,7 +30,8 @@ Legend: `tabloio gates`.
 |---|---|---|---|
 | `2576` | 2026-12-14 |  | rolled up from `6d63` Tudeo languages |
 | `fcb6` | 2026-12-14 | The design in docs/design/fcb6.md is accepted with rulings Q1 to Q9 |  |
-| `6d63` `a214` `8f24` `38b5` `082b` `0ed2` `6ad6` `d28b` `043c` `3fac` | 2026-12-14 |  |  |
+| `6d63` `a214` `8f24` `38b5` `082b` `0ed2` `6ad6` `d28b` `043c` | 2026-12-14 |  |  |
+| `3fac` | 2026-12-14 | The mockup in docs/mockups/3fac awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `6e8c` | 2026-12-14 | The mockup in docs/mockups/6e8c awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `cd86` `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
 
