@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6080 1440" width="1500" height="355" font-family="DejaVu Sans, Verdana, sans-serif">
+<!-- Mockup of 043c: three proxy frames at the walking skeleton's geometry (fcb6 D4, D6), showing when the captions setting burns a caption in (D14). Drawn by hand; scaffolding. -->
+<rect width="6080" height="1440" fill="#ffffff"/>
+<g transform="translate(80,80)">
+<rect width="1920" height="1080" fill="#1e2430"/>
+<text x="60" y="80" font-size="30" fill="#8a93a6">agents · text · proxy</text>
+<text x="960" y="248" font-size="64" fill="#f2f2f2" text-anchor="middle">People and agents</text>
+<text x="960" y="400" font-size="64" fill="#f2f2f2" text-anchor="middle">•  Each commits under its own identity</text>
+<text x="960" y="552" font-size="64" fill="#f2f2f2" text-anchor="middle">•  A Model: trailer names the model</text>
+<text x="960" y="704" font-size="64" fill="#f2f2f2" text-anchor="middle">•  A person reviews where the plan says so</text>
+<rect x="0" y="820" width="1920" height="260" fill="#11151d"/>
+<text x="960" y="884" font-size="34" fill="#c9d1e0" text-anchor="middle">Agents take part as people do, under their own identity, and each commit records the</text>
+<text x="960" y="930" font-size="34" fill="#c9d1e0" text-anchor="middle">model that made it. A person reviews the agent's work wherever the plan says so.</text>
+</g>
+<text x="1040.0" y="1250" font-size="52" fill="#1e2430" text-anchor="middle" font-weight="bold">8/10 agents: the synthetic voice</text>
+<text x="1040.0" y="1320" font-size="46" fill="#1e2430" text-anchor="middle">captions: auto  →  the caption burns in</text>
+<g transform="translate(2080,80)">
+<rect width="1920" height="1080" fill="#1e2430"/>
+<text x="60" y="80" font-size="30" fill="#8a93a6">title · text · proxy</text>
+<text x="960" y="400" font-size="64" fill="#f2f2f2" text-anchor="middle">A plan that lives in Git</text>
+<text x="960" y="552" font-size="64" fill="#f2f2f2" text-anchor="middle">Tableaux, part 1</text>
+<rect x="0" y="820" width="1920" height="260" fill="none" stroke="#8a93a6" stroke-width="3" stroke-dasharray="18 12"/>
+<text x="960" y="960" font-size="30" fill="#8a93a6" text-anchor="middle" font-style="italic">no strip: the take speaks, and the caption files carry the words</text>
+</g>
+<text x="3040.0" y="1250" font-size="52" fill="#1e2430" text-anchor="middle" font-weight="bold">1/10 title: the take title.2.wav</text>
+<text x="3040.0" y="1320" font-size="46" fill="#1e2430" text-anchor="middle">captions: auto  →  no caption</text>
+<g transform="translate(4080,80)">
+<rect width="1920" height="1080" fill="#1e2430"/>
+<text x="60" y="80" font-size="30" fill="#8a93a6">queue · terminal-interactive · proxy</text>
+<text x="960" y="408" font-size="48" fill="#f2f2f2" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">$ tabloio queue</text>
+<text x="960" y="528" font-size="48" fill="#f2f2f2" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">[a scripted terminal session]</text>
+<rect x="0" y="820" width="1920" height="260" fill="#11151d"/>
+<text x="960" y="884" font-size="34" fill="#c9d1e0" text-anchor="middle">Ask what to do next, and [[queue]] tabloio answers from the files and the history: the work</text>
+<text x="960" y="930" font-size="34" fill="#c9d1e0" text-anchor="middle">ready at your junctions, the reviews you owe, and the statuses due for reaffirmation.</text>
+</g>
+<text x="5040.0" y="1250" font-size="52" fill="#1e2430" text-anchor="middle" font-weight="bold">7/10 queue: the take queue.2.wav</text>
+<text x="5040.0" y="1320" font-size="46" fill="#1e2430" text-anchor="middle">captions: on  →  the caption burns in</text>
+</svg>

@@ -1,0 +1,108 @@
+# The walking skeleton's test piece, with the fields the narration takes mockup adds (043c).
+# New: the piece's `takes` directory (M1), `captions` at piece and scene level (D14), and a scene's `take` pin (M2).
+piece: t01-plan-in-git
+title: A plan that lives in Git
+series: tableaux-technical
+estimate: 3m
+pad: 0.6s
+voice: en_US-bryce-medium
+takes: tableaux/t01-plan-in-git     # under takes_root in the configuration, outside Git (TQ7, M1)
+captions: auto                      # the default: a burned-in caption only while a scene's narration is synthetic (D14)
+sources:
+  - { id: tableaux, url: https://github.com/nbyoung/tableaux, commit: main, paths: [README.md, SYNTAX.md] }
+scenes:
+  - id: title
+    form: text
+    take: 2                         # pin attempt 2 over the later attempt 3 (M2)
+    visual: { heading: A plan that lives in Git, subheading: "Tableaux, part 1" }
+    narration: |
+      Most project plans live somewhere other than the work they plan: a spreadsheet, a ticket tracker, a slide.
+      Tableaux keeps the plan in the project's own Git repository, beside the work.
+
+  - id: one-history
+    form: text
+    visual:
+      heading: One repository
+      points: [One history, One set of branches, One set of identities]
+    narration: |
+      The plan and the work then share one history, one set of branches and one set of identities.
+      Git already records who did what, and when. Tableaux reads the plan from that record instead of keeping a second one.
+
+  - id: layout
+    form: terminal-static
+    visual:
+      lines:
+        - "$ tree .tableaux"
+        - ".tableaux"
+        - "├── version.yaml"
+        - "├── gates.yaml"
+        - "├── tasks/9f31.yaml"
+        - "└── status/9f31.yaml"
+    narration: |
+      A project lives in a dot-tableaux directory at the repository's root.
+      A version file names the language, a gates file names the ladder every task climbs,
+      and each task and each status is one small YAML file.
+
+  - id: task
+    form: terminal-static
+    visual:
+      lines:
+        - "$ cat .tableaux/tasks/9f31.yaml"
+        - "title: Sensor board"
+        - "description: >"
+        - "  The PCB that carries the barometer, hygrometer and thermometer"
+        - "assignee: ada@example.org"
+        - "parent: { id: \"4e2b\", order: 1 }"
+    narration: |
+      A task file states a title, a description and an assignee, identified by the email they commit with.
+      Its id is four random hexadecimal digits, so contributors on separate branches never collide.
+
+  - id: ladder
+    form: vector
+    visual: { describe: "The gate ladder: defined, mockup, function, design, implementation, unit, integrate, validate, release; each rung labelled with the risk it retires" }
+    narration: |
+      Every task climbs the same ladder of gates: defined, mockup, functional prototype, design, implementation,
+      unit, integrate, validate and release. Each gate retires one dominant risk,
+      from building the wrong thing to shipping something nobody can reproduce.
+
+  - id: authority
+    form: vector
+    visual: { describe: "A task tree: the owner at the root, assignees beneath, each authority's subtree shaded; a commit on the trunk marked as the authorisation" }
+    narration: |
+      Tasks form a tree. Assigning a task delegates authority over its subtree,
+      and a commit by an authority on the trunk authorises a task.
+      No server enforces this. Git's history is the record, and an audit reports where the files and the history disagree.
+
+  - id: queue
+    form: terminal-interactive
+    captions: on                    # keep the caption under the take: the command names read better than they sound
+    visual:
+      steps:
+        - type: tabloio queue
+        - wait: 3s
+    narration: |
+      Ask what to do next, and [[queue]] tabloio answers from the files and the history:
+      the work ready at your junctions, the reviews you owe, and the statuses due for reaffirmation.
+
+  - id: agents
+    form: text
+    visual:
+      heading: People and agents
+      points: [Each commits under its own identity, "A Model: trailer names the model", A person reviews where the plan says so]
+    narration: |
+      Agents take part as people do, under their own identity, and each commit records the model that made it.
+      A person reviews the agent's work wherever the plan says so.
+
+  - id: front-ends
+    form: screen-capture
+    visual: { describe: "tableaud serve in a browser: the global tableau, then one task's view" }
+    narration: |
+      The same views appear on the command line with tabloio, in a terminal with tablotui, and in a browser with tableaud.
+
+  - id: close
+    form: text
+    voice: en_US-ljspeech-medium
+    pad: 2s
+    visual: { heading: The plan lives in Git, subheading: github.com/nbyoung/tableaux }
+    narration: |
+      The plan lives in Git, and the history is its record. Next, one task climbs the ladder.

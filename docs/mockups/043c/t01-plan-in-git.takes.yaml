@@ -1,0 +1,58 @@
+# pieces/t01-plan-in-git.takes.yaml, as `tudeo voice` writes it after § 8 of voice.md (M3).
+# tudeo writes this file; the author commits it with the piece. The takes themselves stay outside Git (TQ7).
+# The digests are placeholders.
+piece: t01-plan-in-git
+takes: tableaux/t01-plan-in-git
+scenes:
+  title:
+    take: title.2.wav
+    sha256: 81312ae4f8872ba1        # the take file's content, the take source's key (fcb6 A5)
+    speech: 1824a1b5                # the spoken words it stands for; case, punctuation and cues ignored (M4)
+    words: [0.71s, 14.91s]          # the trim: the span between leading and trailing silence (M6)
+    loudness: -24.8 LUFS            # measured; the cut levels it to -16 LUFS (M6)
+    narration: final                # rendered on placement, final on --accept (M5)
+  one-history:
+    take: one-history.1.wav
+    sha256: 690f41600d0225f5
+    speech: 3cc5a458
+    words: [0.52s, 18.92s]
+    loudness: -22.1 LUFS
+    narration: final
+  layout:
+    take: layout.1.flac
+    sha256: ad90f173adceeff9
+    speech: 2accd6ea
+    words: [0.64s, 18.04s]
+    loudness: -23.5 LUFS
+    narration: final
+  task:
+    take: task.2.wav                # task.1.wav went stale when the narration changed
+    sha256: 891253704ea9ccb0
+    speech: d0e1b29a
+    words: [0.55s, 15.71s]
+    loudness: -23.2 LUFS
+    narration: final
+  ladder:
+    take: ladder.1.wav
+    sha256: 567658ebb4dff279
+    speech: ec8e6117
+    words: [0.83s, 22.23s]
+    loudness: -25.6 LUFS
+    narration: final
+  authority:
+    take: authority.1.wav
+    sha256: 05ecfa92fdff0d94
+    speech: fe9bf9ad
+    words: [0.40s, 21.80s]
+    loudness: -22.7 LUFS
+    narration: final
+  queue:
+    take: queue.2.wav
+    sha256: df8ada1f1ff914ca
+    speech: da50e54c
+    words: [0.66s, 14.06s]
+    loudness: -24.1 LUFS
+    narration: final
+  close:
+    speech: 5be0d372                # an edit to the words withdraws the acceptance
+    narration: final                # the synthetic voice, accepted for release (TQ4)

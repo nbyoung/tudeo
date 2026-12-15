@@ -1,0 +1,163 @@
+1
+00:00:00,000 --> 00:00:05,945
+Most project plans live somewhere other
+than the work they plan: a spreadsheet,
+
+2
+00:00:05,945 --> 00:00:08,231
+a ticket tracker, a slide.
+
+3
+00:00:08,231 --> 00:00:14,176
+Tableaux keeps the plan in the project's
+own Git repository, beside the work.
+
+4
+00:00:14,800 --> 00:00:19,053
+The plan and the work
+then share one history,
+
+5
+00:00:19,053 --> 00:00:23,305
+one set of branches and
+one set of identities.
+
+6
+00:00:23,305 --> 00:00:27,086
+Git already records
+who did what, and when.
+
+7
+00:00:27,086 --> 00:00:33,229
+Tableaux reads the plan from that
+record instead of keeping a second one.
+
+8
+00:00:33,833 --> 00:00:39,008
+A project lives in a dot-tableaux
+directory at the repository's root.
+
+9
+00:00:39,008 --> 00:00:46,065
+A version file names the language, a gates
+file names the ladder every task climbs,
+
+10
+00:00:46,065 --> 00:00:51,240
+and each task and each status
+is one small YAML file.
+
+11
+00:00:51,867 --> 00:00:57,337
+A task file states a title, a
+description and an assignee,
+
+12
+00:00:57,337 --> 00:01:00,818
+identified by the email they commit with.
+
+13
+00:01:00,818 --> 00:01:04,298
+Its id is four random hexadecimal digits,
+
+14
+00:01:04,298 --> 00:01:07,779
+so contributors on separate
+branches never collide.
+
+15
+00:01:08,400 --> 00:01:14,342
+Every task climbs the same
+ladder of gates: defined, mockup,
+
+16
+00:01:14,342 --> 00:01:17,907
+functional prototype, design,
+implementation, unit, integrate,
+
+17
+00:01:17,907 --> 00:01:19,690
+validate and release.
+
+18
+00:01:19,690 --> 00:01:27,415
+Each gate retires one dominant risk,
+from building the wrong thing to shipping
+
+19
+00:01:27,415 --> 00:01:29,791
+something nobody can reproduce.
+
+20
+00:01:30,400 --> 00:01:32,342
+Tasks form a tree.
+
+21
+00:01:32,342 --> 00:01:36,227
+Assigning a task delegates
+authority over its subtree,
+
+22
+00:01:36,227 --> 00:01:42,054
+and a commit by an authority
+on the trunk authorises a task.
+
+23
+00:01:42,054 --> 00:01:43,996
+No server enforces this.
+
+24
+00:01:43,996 --> 00:01:51,280
+Git's history is the record, and an audit
+reports where the files and the history
+
+25
+00:01:51,280 --> 00:01:51,766
+disagree.
+
+26
+00:01:52,367 --> 00:01:58,607
+Ask what to do next, and tabloio
+answers from the files and the history:
+
+27
+00:01:58,607 --> 00:02:03,064
+the work ready at your
+junctions, the reviews you owe,
+
+28
+00:02:03,064 --> 00:02:05,738
+and the statuses due for reaffirmation.
+
+29
+00:02:06,367 --> 00:02:10,651
+Agents take part as people
+do, under their own identity,
+
+30
+00:02:10,651 --> 00:02:14,506
+and each commit records
+the model that made it.
+
+31
+00:02:14,506 --> 00:02:19,219
+A person reviews the agent's
+work wherever the plan says so.
+
+32
+00:02:19,833 --> 00:02:25,763
+The same views appear on the command line
+with tabloio, in a terminal with tablotui,
+
+33
+00:02:25,763 --> 00:02:28,134
+and in a browser with tableaud.
+
+34
+00:02:28,767 --> 00:02:32,222
+The plan lives in Git, and
+the history is its record.
+
+35
+00:02:32,222 --> 00:02:34,107
+Next, one task climbs the ladder.

@@ -1,0 +1,41 @@
+// Mockup of 043c: where takes live and how they reach a cut. Render with: dot -Tsvg flow.dot -o flow.svg
+digraph flow {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=11, nodesep=0.3, ranksep=0.45];
+  node  [shape=box, style="rounded,filled", fillcolor="#f2f2f2", color="#8a93a6", fontname="DejaVu Sans", fontsize=10];
+  edge  [color="#5a6275", fontname="DejaVu Sans", fontsize=9];
+
+  subgraph cluster_git {
+    label="production repository (Git)"; style="rounded"; color="#1b3f63";
+    piece  [label="pieces/t01-plan-in-git.yaml\ntakes: tableaux/t01-plan-in-git\ncaptions, take pins"];
+    record [label="pieces/t01-plan-in-git.takes.yaml\nfile, sha256, speech digest,\nwords span, loudness, fidelity"];
+  }
+  subgraph cluster_takes {
+    label="takes_root, outside Git, backed up (TQ7)"; labelloc="b"; style="rounded,dashed"; color="#008f81";
+    takes [label="~/Takes/tableaux/t01-plan-in-git/\ntitle.2.wav  queue.2.wav  layout.1.flac …"];
+  }
+  author [label="the author\nany recorder", shape=ellipse, fillcolor="#ffffff"];
+  voice  [label="tudeo voice\nlist · --script · place\n--accept · --rebind", fillcolor="#dde6f0"];
+  script [label="cuts/<piece>.script.md\nrecording script", fillcolor="#ffffff"];
+
+  subgraph cluster_cut {
+    label="tudeo cut (fcb6)"; style="rounded"; color="#1e2430";
+    select [label="source selector (D9)\nspeech digest matches?"];
+    take   [label="Take source (A5)\nKey: sha256, span, level\nSynthetic: false"];
+    synth  [label="Synth source (D7)\nSynthetic: true"];
+    wav    [label="narration WAV\ntrimmed, levelled to -16 LUFS"];
+    seg    [label="segment (D8)\ncaption per D14"];
+    mp4    [label="cuts/<piece>.mp4"];
+    files  [label="cuts/<piece>.srt  .vtt\ncuts/<piece>.transcript.md\nfrom the narration text (A5)"];
+  }
+
+  piece -> voice; voice -> script; script -> author [style=dashed];
+  author -> takes [label="records"];
+  takes -> voice [label="matches by name"];
+  voice -> record [label="writes"];
+  piece -> select; record -> select;
+  select -> take [label="bound, not stale"];
+  select -> synth [label="none, or stale"];
+  takes -> take [style=dashed];
+  take -> wav; synth -> wav; wav -> seg; seg -> mp4;
+  piece -> files; seg -> files [label="holds", style=dotted];
+}
