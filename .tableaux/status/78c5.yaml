@@ -1,0 +1,5 @@
+# status/78c5.yaml
+gate: undefined
+state: undefined
+reason: blocked
+note: The definition waits on the production repository its subproject field names (TQ7)
