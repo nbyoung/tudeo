@@ -1,0 +1,140 @@
+# tudeo init: a mocked transcript. No tudeo init exists yet; this text depicts the proposed outcome and claims
+# nothing about feasibility. Comments beginning "#" are the mockup's, not tudeo's output.
+
+# --- A new workspace for the Tableaux programme ---------------------------------------------------------------------
+# init asks nothing: every value comes from a flag or a default, so an agent runs it as readily as the author (M5).
+
+$ tudeo init tableaux-production --programme tableaux --title Tableaux \
+    --series tableaux-technical \
+    --source tableaux=https://github.com/nbyoung/tableaux \
+    --source tabloio=https://github.com/nbyoung/tabloio
+tudeo init: a production workspace for programme tableaux in tableaux-production
+  programme.yaml                         programme tableaux, language 1, 2 sources, 1 series
+  motifs/tableaux.brand.yaml             a placeholder brand: the proxy card's colours, the DejaVu faces
+  motifs/tableaux-technical.theme.yaml   a theme on that brand
+  series/tableaux-technical.yaml         no pieces yet
+  pieces/                                empty
+  .gitignore                             cuts/
+Next:
+  cd tableaux-production && git init
+  tudeo brief extract --series tableaux-technical ...    an agent writes pieces/<piece>.yaml (8f24)
+  tudeo check
+  tudeo cut pieces/<piece>.yaml
+$ echo $?
+0
+
+# Defaults: --programme is the directory's base name; --title is the programme name; --series is the programme name;
+# with no --source, programme.yaml lists none and tudeo check reports no drift. init runs neither git nor tabloio:
+# the workspace becomes a repository, and its pieces Tableaux tasks (TQ13), when the author says so.
+
+$ cd tableaux-production && find . -type f | sort
+./.gitignore
+./motifs/tableaux-technical.theme.yaml
+./motifs/tableaux.brand.yaml
+./programme.yaml
+./series/tableaux-technical.yaml
+
+$ cat programme.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/programme.schema.json
+programme: tableaux
+language: 1
+title: Tableaux
+brand: tableaux
+sources:
+  - id: tableaux
+    url: https://github.com/nbyoung/tableaux
+  - id: tabloio
+    url: https://github.com/nbyoung/tabloio
+series:
+  - tableaux-technical
+
+$ cat motifs/tableaux.brand.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/brand.schema.json
+# The placeholder brand that tudeo init writes: the proxy card's colours (fcb6 D4) and the embedded DejaVu faces.
+# The Tableaux brand that a214 delivers replaces it.
+brand: tableaux
+title: Tableaux (placeholder)
+colours:
+  slate: '#1E2430'
+  paper: '#F2F2F2'
+  steel: '#8A93A6'
+  mist:  '#C9D1E0'
+  night: '#11151D'
+typefaces:
+  sans: DejaVu Sans
+  mono: DejaVu Sans Mono
+
+$ cat motifs/tableaux-technical.theme.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/theme.schema.json
+theme: tableaux-technical
+brand: tableaux
+background: slate
+text: paper
+emphasis: mist
+muted: steel
+faces: { heading: sans, body: sans }
+terminal: { palette: dark, font: mono }
+
+$ cat series/tableaux-technical.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/series.schema.json
+series: tableaux-technical
+title: tableaux-technical
+theme: tableaux-technical
+pieces: []
+
+$ cat .gitignore
+cuts/
+
+# Every reference resolves, so the new workspace checks clean.
+
+$ tudeo check
+tudeo check: workspace . (programme tableaux, language 1), 4 files
+sources: fetched tableaux, tabloio into ~/.cache/tudeo/sources; no piece cites them yet
+tudeo check: 0 errors, 0 warnings, 0 drift in 4 files
+$ echo $?
+0
+
+# --- init where a workspace exists ----------------------------------------------------------------------------------
+
+$ tudeo init
+tudeo: programme.yaml exists in . already; init changes nothing
+$ echo $?
+1
+
+$ cd series && tudeo init --programme okos
+tudeo: . lies inside the workspace of programme tableaux (..); init creates no nested workspace
+$ echo $?
+1
+
+# --- init in a directory that holds other files --------------------------------------------------------------------
+# init writes only the files that do not exist, and names each it leaves alone.
+
+$ ls okos-production
+README.md  motifs
+$ ls okos-production/motifs
+okos.brand.yaml
+$ tudeo init okos-production --title OKOS --series okos-technical
+tudeo init: a production workspace for programme okos in okos-production
+  programme.yaml                         programme okos, language 1, no sources, 1 series
+  motifs/okos.brand.yaml                 exists; kept
+  motifs/okos-technical.theme.yaml       a theme on brand okos, its slots left empty: fill them from the brand's colours
+  series/okos-technical.yaml             no pieces yet
+  pieces/                                empty
+  .gitignore                             cuts/
+Next:
+  ...
+
+# --- The schemas, offline ------------------------------------------------------------------------------------------
+# tudeo embeds the schemas of every language it reads, so an agent's brief (8f24) or an editor needs no network (M2).
+
+$ tudeo schema
+programme  brand  theme  series  piece
+visual/text  visual/terminal-static  visual/terminal-interactive  visual/vector
+visual/screen-capture  visual/photograph  visual/video
+language 1; tudeo schema <name> prints one as JSON, --yaml as YAML
+
+$ tudeo schema piece --yaml | head -4
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/piece.schema.json
+title: Tudeo piece
+description: One video, an ordered list of scenes, each in one visual form under its narration.

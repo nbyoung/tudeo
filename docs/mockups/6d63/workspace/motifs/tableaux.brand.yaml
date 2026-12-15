@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/brand.schema.json
+# The placeholder brand that tudeo init writes: the proxy card's colours (fcb6 D4) and the embedded DejaVu faces.
+# The Tableaux brand that a214 delivers replaces it.
+brand: tableaux
+title: Tableaux (placeholder)
+colours:
+  slate: '#1E2430'
+  paper: '#F2F2F2'
+  steel: '#8A93A6'
+  mist:  '#C9D1E0'
+  night: '#11151D'
+typefaces:
+  sans: DejaVu Sans
+  mono: DejaVu Sans Mono

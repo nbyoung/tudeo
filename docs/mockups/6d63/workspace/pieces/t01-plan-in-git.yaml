@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/piece.schema.json
+# The walking skeleton's piece (docs/mockups/fcb6/piece.yaml), shortened, with its sources pinned and cited by scene.
+piece: t01-plan-in-git
+title: A plan that lives in Git
+estimate: 3m
+sources:
+  - { id: tableaux, commit: 4c1e2a9, paths: [README.md, SYNTAX.md] }
+  - { id: tabloio, commit: 8d03b7e, paths: [README.md] }
+scenes:
+  - id: title
+    form: text
+    visual: { heading: A plan that lives in Git, subheading: "Tableaux, part 1" }
+    narration: |
+      Tableaux keeps a project's plan in its own Git repository, beside the work it plans.
+
+  - id: layout
+    form: terminal-static
+    cites: [tableaux:SYNTAX.md]
+    visual:
+      lines:
+        - "$ tree .tableaux"
+        - "├── version.yaml"
+        - "├── gates.yaml"
+        - "├── tasks/9f31.yaml"
+        - "└── status/9f31.yaml"
+    narration: |
+      A project lives in a dot-tableaux directory: a version file, a gates file, and one small file per task and status.
+
+  - id: ladder
+    form: vector
+    cites: [tableaux:README.md]
+    visual: { describe: "The gate ladder, from defined to release, each rung labelled with the risk it retires" }
+    narration: |
+      Every task climbs the same ladder of gates, and each gate retires one dominant risk.
+
+  - id: queue
+    form: terminal-interactive
+    cites: [tabloio:README.md]
+    visual:
+      steps:
+        - type: tabloio queue
+        - wait: 3s
+    narration: |
+      Ask what to do next, and [[queue]] tabloio answers from the files and the history.
+
+  - id: front-ends
+    form: screen-capture
+    visual: { describe: "tableaud serve in a browser: the global tableau", url: "http://localhost:8080" }
+    narration: |
+      The same views appear in a terminal with tablotui and in a browser with tableaud.
+
+  - id: close
+    form: text
+    pad: 2s
+    visual: { heading: The plan lives in Git }
+    narration: |
+      Next, one task climbs the ladder.

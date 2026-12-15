@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/series.schema.json
+series: tableaux-technical
+title: Tableaux for practitioners
+theme: tableaux-technical
+voice: en_US-bryce-medium
+captions: auto
+pieces: [t01-plan-in-git, t02-gates, t03-roles]

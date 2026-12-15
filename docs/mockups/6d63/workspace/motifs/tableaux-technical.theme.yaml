@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/theme.schema.json
+theme: tableaux-technical
+brand: tableaux
+background: slate
+text: paper
+emphasis: teal
+muted: steel
+saturation: 0.8
+contrast: high
+faces: { heading: sans, body: sans }
+framing: { margin: 6%, border: none, logo: corner }
+terminal: { palette: dark, font: mono }

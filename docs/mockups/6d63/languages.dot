@@ -1,0 +1,45 @@
+// The five languages, the references between their files, and the tasks that read them. Mockup.
+// Regenerate: dot -Tsvg languages.dot -o languages.svg
+digraph languages {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=11, nodesep=0.35, ranksep=0.7, bgcolor="white",
+         label="Tudeo languages (6d63): files, references and readers. Solid: a reference tudeo check resolves. Dashed: a task that reads the file.",
+         labelloc=b];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#EEF1F6", color="#5A6478"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#5A6478", fontcolor="#3A4458"];
+
+  subgraph cluster_ws {
+    label="production workspace (one per programme, TQ7)"; fontsize=11; color="#9AA3B5"; style="rounded,dashed";
+    programme [label="programme.yaml\nprogramme, language,\nbrand, sources, series"];
+    brand     [label="motifs/<b>.brand.yaml\ncolours and typefaces,\nnamed freely"];
+    theme     [label="motifs/<t>.theme.yaml\nfixed slots naming\nbrand colours and faces"];
+    series    [label="series/<s>.yaml\ntheme, voice, captions,\npieces in order"];
+    piece     [label="pieces/<p>.yaml\nscenes, narration,\nsources, cites"];
+    cuts      [label="cuts/\n(ignored by Git)", fillcolor="#FFFFFF", style="rounded,dashed"];
+  }
+  repo [label="source repositories\nURL, trunk, commits", shape=cylinder, fillcolor="#FFF6E0"];
+  mirror [label="~/.cache/tudeo/sources\nbare mirrors (M9)", shape=cylinder, fillcolor="#FFFFFF"];
+
+  programme -> brand   [label="brand"];
+  programme -> series  [label="series[]"];
+  programme -> repo    [label="sources[].url"];
+  series -> theme      [label="theme"];
+  theme -> brand       [label="brand; slots → names"];
+  series -> piece      [label="pieces[]"];
+  piece -> series      [label="series (D3)", style=dotted];
+  piece -> programme   [label="sources[].id"];
+  repo -> mirror       [label="git fetch", style=dotted];
+
+  node [shape=note, fillcolor="#E8F4EC", color="#4E7A5E"];
+  init   [label="tudeo init (6d63)\nwrites all but pieces"];
+  check  [label="tudeo check (6d63)\nevery file; drift"];
+  cut    [label="tudeo cut (fcb6)\npiece, series"];
+  motifs [label="a214 renderers\ntheme, brand"];
+  extract[label="8f24 brief\npiece schema; writes pieces"];
+  audit  [label="3fac audit\nsources, cites"];
+
+  edge [style=dashed, color="#4E7A5E", fontcolor="#4E7A5E", arrowhead=none];
+  init -> programme; check -> programme; check -> mirror;
+  cut -> piece; cut -> series; cut -> cuts;
+  motifs -> theme; motifs -> brand;
+  extract -> piece; audit -> piece; audit -> mirror;
+}

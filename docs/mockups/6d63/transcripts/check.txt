@@ -1,0 +1,112 @@
+# tudeo check: a mocked transcript over the sample workspace in ../workspace. No tudeo check exists yet; this text
+# depicts the proposed outcome and claims nothing about feasibility. The positions match the sample files; the
+# mockup invents the sources' commits and dates. Comments beginning "#" are the mockup's, not tudeo's output.
+#
+# Three kinds of line (M3):
+#   error    the cut refuses the piece (fcb6 D12's errors, no others)
+#   warning  the cut proceeds, with a proxy card, a default or the field ignored
+#   drift    a cited source moved; a finding for a later audit (3fac), never a warning
+
+# --- The whole workspace --------------------------------------------------------------------------------------------
+
+$ tudeo check
+tudeo check: workspace . (programme tableaux, language 1), 6 files
+motifs/tableaux-technical.theme.yaml:6:11: warning: emphasis: brand tableaux has no colour "teal" (slate, paper, steel, mist, night); renderers use their default
+pieces/t02-gates.yaml:8:28: warning: sources[1]: commit "main" is a branch, not a commit; check measures no drift for tabloio
+pieces/t02-gates.yaml:17:11: warning: scene ladder: form "diagram" is not a form; did you mean "vector"? The scene renders as a generic proxy card
+pieces/t02-gates.yaml:23:5: warning: scene record has no narration; it holds silent for its pad
+pieces/t02-gates.yaml:25:15: warning: scene record: fidelity "rough" is not a rung (proxy, sketch, rendered, final); proxy applies
+pieces/t02-gates.yaml:26:13: warning: scene record: cites tableaux:docs/gates.md, which the piece's sources do not list
+pieces/t02-gates.yaml:29:5: warning: scene record: unknown field "narator"; did you mean "narration"?
+pieces/t02-gates.yaml:32:9: error: scene id "record" repeats the scene at 23:9
+pieces/t02-gates.yaml:37:11: warning: scene record: steps[1]: unknown field "pause"; did you mean "wait"?
+series/tableaux-technical.yaml:7:38: warning: pieces: no file in pieces/ holds piece t03-roles
+sources: fetched tableaux (17 commits on main since the last fetch), tabloio (5 on main)
+pieces/t01-plan-in-git.yaml:7:5: drift: tableaux README.md changed in 2 commits on main since 4c1e2a9, the last a91f03c (2026-12-11); scene ladder cites it
+pieces/t01-plan-in-git.yaml:7:5: drift: tableaux SYNTAX.md changed in 1 commit on main since 4c1e2a9, 5be7d20 (2026-12-09); scene layout cites it
+pieces/t02-gates.yaml:7:5: drift: tableaux SYNTAX.md changed in 1 commit on main since 4c1e2a9, 5be7d20 (2026-12-09); scene ladder cites it
+tudeo check: 1 error, 9 warnings, 3 drift in 6 files; tudeo cut refuses pieces/t02-gates.yaml until its error goes
+$ echo $?
+1
+
+# tabloio README.md, which t01 cites at 8d03b7e, has not changed although tabloio's trunk moved 5 commits, so no line
+# names it (M9). --verbose lists every citation, the unchanged ones included.
+
+# --- The cut sees the same verdicts ---------------------------------------------------------------------------------
+# tudeo cut validates the piece with the same schemas and prints the piece's own lines; it never fetches a source,
+# and it reports neither the motifs, the series' other pieces, nor drift.
+
+$ tudeo cut pieces/t02-gates.yaml
+pieces/t02-gates.yaml:8:28: warning: sources[1]: commit "main" is a branch, not a commit; check measures no drift for tabloio
+pieces/t02-gates.yaml:17:11: warning: scene ladder: form "diagram" is not a form; did you mean "vector"? The scene renders as a generic proxy card
+pieces/t02-gates.yaml:23:5: warning: scene record has no narration; it holds silent for its pad
+pieces/t02-gates.yaml:25:15: warning: scene record: fidelity "rough" is not a rung (proxy, sketch, rendered, final); proxy applies
+pieces/t02-gates.yaml:26:13: warning: scene record: cites tableaux:docs/gates.md, which the piece's sources do not list
+pieces/t02-gates.yaml:29:5: warning: scene record: unknown field "narator"; did you mean "narration"?
+pieces/t02-gates.yaml:37:11: warning: scene record: steps[1]: unknown field "pause"; did you mean "wait"?
+tudeo: pieces/t02-gates.yaml:32:9: scene id "record" repeats the scene at 23:9
+$ echo $?
+1
+
+# --- After the agent fixes t02-gates, without network ----------------------------------------------------------------
+# A failed fetch, like --offline, measures drift against the mirrors as they stand and says how old they are.
+
+$ tudeo check
+tudeo check: workspace . (programme tableaux, language 1), 6 files
+motifs/tableaux-technical.theme.yaml:6:11: warning: emphasis: brand tableaux has no colour "teal" (slate, paper, steel, mist, night); renderers use their default
+series/tableaux-technical.yaml:7:38: warning: pieces: no file in pieces/ holds piece t03-roles
+sources: no fetch (github.com unreachable); drift measured against the mirrors as fetched 3 hours ago
+pieces/t01-plan-in-git.yaml:7:5: drift: tableaux README.md changed in 2 commits on main since 4c1e2a9, the last a91f03c (2026-12-11); scene ladder cites it
+pieces/t01-plan-in-git.yaml:7:5: drift: tableaux SYNTAX.md changed in 1 commit on main since 4c1e2a9, 5be7d20 (2026-12-09); scene layout cites it
+pieces/t02-gates.yaml:7:5: drift: tableaux SYNTAX.md changed in 1 commit on main since 4c1e2a9, 5be7d20 (2026-12-09); scene ladder cites it
+tudeo check: 0 errors, 2 warnings, 3 drift in 6 files
+$ echo $?
+0
+
+# The agent pinned tabloio at the trunk's tip, so that citation now has a fixed point; tabloio README.md has not changed
+# since, so no line names it.
+
+# --- Strict, for a production repository's CI where the author wants it --------------------------------------------
+
+$ tudeo check --offline --strict
+tudeo check: workspace . (programme tableaux, language 1), 6 files
+motifs/tableaux-technical.theme.yaml:6:11: warning: emphasis: brand tableaux has no colour "teal" (slate, paper, steel, mist, night); renderers use their default
+series/tableaux-technical.yaml:7:38: warning: pieces: no file in pieces/ holds piece t03-roles
+sources: --offline; drift measured against the mirrors as fetched 3 hours ago
+pieces/t01-plan-in-git.yaml:7:5: drift: tableaux README.md changed in 2 commits on main since 4c1e2a9, the last a91f03c (2026-12-11); scene ladder cites it
+pieces/t01-plan-in-git.yaml:7:5: drift: tableaux SYNTAX.md changed in 1 commit on main since 4c1e2a9, 5be7d20 (2026-12-09); scene layout cites it
+pieces/t02-gates.yaml:7:5: drift: tableaux SYNTAX.md changed in 1 commit on main since 4c1e2a9, 5be7d20 (2026-12-09); scene ladder cites it
+tudeo check: 0 errors, 2 warnings, 3 drift in 6 files; --strict fails on the 2 warnings (drift never fails)
+$ echo $?
+1
+
+# --- One file -------------------------------------------------------------------------------------------------------
+# A named file reports its own lines; the files it refers to resolve, but their own problems stay with tudeo check.
+
+$ tudeo check --offline pieces/t01-plan-in-git.yaml
+tudeo check: pieces/t01-plan-in-git.yaml in workspace . (programme tableaux, language 1)
+sources: --offline; drift measured against the mirrors as fetched 3 hours ago
+pieces/t01-plan-in-git.yaml:7:5: drift: tableaux README.md changed in 2 commits on main since 4c1e2a9, the last a91f03c (2026-12-11); scene ladder cites it
+pieces/t01-plan-in-git.yaml:7:5: drift: tableaux SYNTAX.md changed in 1 commit on main since 4c1e2a9, 5be7d20 (2026-12-09); scene layout cites it
+tudeo check: 0 errors, 0 warnings, 2 drift in 1 file
+$ echo $?
+0
+
+# --- A piece outside any workspace -----------------------------------------------------------------------------------
+# The walking skeleton's mockup piece, read where no programme.yaml lies above it (fcb6 D2).
+
+$ tudeo check docs/mockups/fcb6/piece.yaml
+tudeo check: docs/mockups/fcb6/piece.yaml, no workspace (no programme.yaml above it); language 1 assumed
+docs/mockups/fcb6/piece.yaml:2:8: warning: piece "t01-plan-in-git" differs from the file's name "piece"; the cut takes the piece's name
+docs/mockups/fcb6/piece.yaml:4:9: warning: series: no workspace holds series tableaux-technical
+docs/mockups/fcb6/piece.yaml:8:71: warning: sources[0]: commit "main" is a branch, not a commit; check measures no drift for tableaux
+docs/mockups/fcb6/piece.yaml:12:72: warning: scene title: visual: unknown field "part 1"; a comma in a flow mapping ends the value "Tableaux", so quote it
+sources: none fetched; no citation names a commit
+tudeo check: 0 errors, 4 warnings, 0 drift in 1 file
+$ echo $?
+0
+
+# The fourth warning is the slip that fcb6's assumption A8 names: the subheading reads "Tableaux", and "part 1"
+# becomes a field. Under the per-form visual schemas (M6), the front-ends scene's `url` no longer warns: the
+# screen-capture schema knows it, though the proxy card does not use it. Under the walking skeleton's known-field sets
+# it warns today.

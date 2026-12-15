@@ -1,0 +1,40 @@
+# Tudeo language 1: a programme, in programme.yaml at the workspace's root. Mockup.
+#
+# Its presence marks the workspace root (fcb6 D2), and its `language` governs every file of the workspace (M2).
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/programme.schema.json
+title: Tudeo programme
+type: object
+required: [programme, language]
+additionalProperties: false
+properties:
+  programme: { $ref: "#/$defs/name" }
+  language:
+    const: 1
+    description: >
+      The language version of every file in the workspace. Language 1 grows only by optional fields; a field that
+      changes meaning or becomes required raises it, and tudeo migrate rewrites the workspace.
+  title: { type: string }
+  brand:
+    $ref: "#/$defs/name"
+    description: The programme's one brand, in motifs/<brand>.brand.yaml.
+    x-tudeo-refers: brand
+  sources:
+    type: array
+    items:
+      type: object
+      required: [id, url]
+      additionalProperties: false
+      properties:
+        id: { $ref: "#/$defs/name" }
+        url: { type: string, description: A Git remote that `git fetch` reads without credentials. }
+        trunk:
+          type: string
+          description: The branch that drift measures against; absent, the remote's default branch.
+  series:
+    type: array
+    description: The programme's series in order; each is series/<name>.yaml.
+    items: { $ref: "#/$defs/name" }
+    x-tudeo-refers: series
+$defs:
+  name: { type: string, pattern: "^[a-z0-9][a-z0-9-]*$" }

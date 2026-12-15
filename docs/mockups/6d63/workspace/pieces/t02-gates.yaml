@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/piece.schema.json
+# An extraction agent's first draft (8f24), with the slips that tudeo check reports in transcripts/check.txt.
+piece: t02-gates
+title: Gates and the risks they retire
+estimate: 4m
+sources:
+  - { id: tableaux, commit: 4c1e2a9, paths: [SYNTAX.md] }
+  - { id: tabloio, commit: main, paths: [README.md] }
+scenes:
+  - id: title
+    form: text
+    visual: { heading: Gates, subheading: "Tableaux, part 2" }
+    narration: |
+      A gate states what a task must show before it moves on, and the risk that showing retires.
+
+  - id: ladder
+    form: diagram
+    cites: [tableaux:SYNTAX.md]
+    visual: { describe: "The nine gates as a ladder, the mockup rung highlighted" }
+    narration: |
+      The mockup gate comes second. It asks whether the task delivers the outcome its users want.
+
+  - id: record
+    form: terminal-static
+    fidelity: rough
+    cites: [tableaux:docs/gates.md]
+    visual:
+      lines: ["$ tabloio record 6d63 --state nominal --reason review"]
+    narator: |
+      A contributor records the gate with one command.
+
+  - id: record
+    form: terminal-interactive
+    visual:
+      steps:
+        - type: tabloio task 6d63
+        - pause: 2s
+    narration: |
+      The task's view then shows the status and who recorded it.

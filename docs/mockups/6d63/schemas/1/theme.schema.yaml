@@ -1,0 +1,42 @@
+# Tudeo language 1: a theme, in motifs/<theme>.theme.yaml. Mockup.
+#
+# The slots are fixed, since renderers (a214 and the form tasks) ask for them by name; each slot's value names a colour
+# or a typeface of the theme's brand (M7). A name the brand lacks warns, and the renderer falls back to its default.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/theme.schema.json
+title: Tudeo theme
+type: object
+required: [theme, brand]
+additionalProperties: false
+properties:
+  theme: { $ref: "#/$defs/name" }
+  brand: { $ref: "#/$defs/name", x-tudeo-refers: brand }
+  background: { $ref: "#/$defs/colour" }
+  text: { $ref: "#/$defs/colour" }
+  emphasis: { $ref: "#/$defs/colour" }
+  muted: { $ref: "#/$defs/colour" }
+  saturation: { type: number, minimum: 0, maximum: 1 }
+  contrast: { enum: [low, normal, high] }
+  faces:
+    type: object
+    additionalProperties: false
+    properties:
+      heading: { $ref: "#/$defs/face" }
+      body: { $ref: "#/$defs/face" }
+  framing:
+    type: object
+    additionalProperties: false
+    properties:
+      margin: { type: string, pattern: "^[0-9]+(\\.[0-9]+)?%$" }
+      border: { enum: [none, thin, heavy] }
+      logo: { enum: [none, corner, lockup] }
+  terminal:
+    type: object
+    additionalProperties: false
+    properties:
+      palette: { enum: [dark, light] }
+      font: { $ref: "#/$defs/face" }
+$defs:
+  name: { type: string, pattern: "^[a-z0-9][a-z0-9-]*$" }
+  colour: { $ref: "#/$defs/name", x-tudeo-refers: brand.colours }
+  face: { $ref: "#/$defs/name", x-tudeo-refers: brand.typefaces }
