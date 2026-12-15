@@ -1,0 +1,1 @@
+error: error-piece-slash.yaml:1:8: the piece name "a/b" holds a path separator or starts with a dot

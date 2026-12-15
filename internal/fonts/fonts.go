@@ -201,7 +201,7 @@ func wrapPara(f Face, p string, size, width int) []string {
 	}
 	var lines []string
 	cur := ""
-	for _, w := range strings.Fields(p) {
+	for _, w := range strings.FieldsFunc(p, func(r rune) bool { return r == ' ' || r == '\t' || r == '\n' }) { // a no-break space stays inside its word
 		for adv(w) > max { // a word wider than the box breaks at characters
 			if cur != "" {
 				lines = append(lines, cur)

@@ -1,0 +1,9 @@
+piece: pads
+pad: -2s
+captions: maybe
+scenes:
+  - id: a
+    form: text
+    pad: soon
+    captions: loud
+    narration: Hello.

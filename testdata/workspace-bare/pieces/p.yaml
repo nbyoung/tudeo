@@ -1,0 +1,3 @@
+piece: p
+scenes:
+  - { id: a, form: text, narration: Hello. }

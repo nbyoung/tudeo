@@ -1,0 +1,11 @@
+piece: order
+zeta: 1
+scenes:
+  - id: a
+    form: nope
+    alpha: 1
+    narration: ""
+  - id: b
+    form: text
+    narration: Fine.
+alpha: 2

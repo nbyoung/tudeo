@@ -114,3 +114,13 @@ func TestInstall(t *testing.T) {
 		t.Error("digest")
 	}
 }
+
+func TestNoBreakSpaceKeepsWordsTogether(t *testing.T) {
+	text := "aaaa bbbb cccc dddd eeee ffff"
+	lines, _, _ := Fit(Sans, []string{text}, 34, 34, Width(Sans, 34, "aaaa bbbb cccc")+5, 10000, 12)
+	for _, l := range lines {
+		if strings.Contains(l, "cccc") && !strings.Contains(l, "cccc dddd eeee") {
+			t.Errorf("the protected words split: %q", lines)
+		}
+	}
+}

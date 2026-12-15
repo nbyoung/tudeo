@@ -1,0 +1,2 @@
+wrong-shape.yaml:2:8: warning: `voice` is not text; it is ignored
+wrong-shape.yaml:6:13: warning: `visual` is not a mapping; it is ignored

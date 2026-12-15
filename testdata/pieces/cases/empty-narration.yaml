@@ -1,0 +1,7 @@
+piece: quiet
+scenes:
+  - id: a
+    form: text
+    narration: "[[one]]  [[two]]"
+  - id: b
+    form: text

@@ -2,73 +2,145 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
+	"os/signal"
+	"runtime/debug"
+	"syscall"
+	"time"
 
 	"github.com/nbyoung/tudeo/internal/config"
 	"github.com/nbyoung/tudeo/internal/cut"
 	"github.com/nbyoung/tudeo/internal/piece"
+	_ "github.com/nbyoung/tudeo/internal/proxy" // registers the proxy renderer of every form
+	"github.com/nbyoung/tudeo/internal/workspace"
 )
 
-const usage = `usage: tudeo cut <piece.yaml> [--fresh] [--out DIR]
-       tudeo version`
+const usage = `usage: tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [--captions auto|on|off] [--verbose]
+       tudeo version
+       tudeo help`
 
-func main() {
-	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, usage)
-		os.Exit(2)
+// Exit codes (D12).
+const (
+	exitError     = 1
+	exitUsage     = 2
+	exitInterrupt = 130
+)
+
+type usageError struct{ msg string }
+
+func (e usageError) Error() string { return e.msg }
+
+func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
+
+func run(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		fmt.Fprintln(stderr, usage)
+		return exitUsage
 	}
-	switch os.Args[1] {
+	switch args[0] {
+	case "help", "--help", "-h":
+		fmt.Fprintln(stdout, usage)
+		return 0
 	case "version":
-		fmt.Println("tudeo 0.0.0 (function prototype)")
+		fmt.Fprintln(stdout, "tudeo "+version())
+		return 0
 	case "cut":
-		if err := runCut(os.Args[2:]); err != nil {
-			fmt.Fprintln(os.Stderr, "tudeo: "+err.Error())
-			os.Exit(1)
+		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+		defer stop()
+		err := runCut(ctx, args[1:], stdout, stderr)
+		var ue usageError
+		switch {
+		case err == nil:
+			return 0
+		case errors.As(err, &ue):
+			fmt.Fprintln(stderr, "tudeo: "+err.Error())
+			fmt.Fprintln(stderr, usage)
+			return exitUsage
+		case errors.Is(err, context.Canceled):
+			fmt.Fprintln(stderr, "tudeo: interrupted")
+			return exitInterrupt
 		}
-	default:
-		fmt.Fprintln(os.Stderr, usage)
-		os.Exit(2)
+		fmt.Fprintln(stderr, "tudeo: "+err.Error())
+		return exitError
 	}
+	fmt.Fprintf(stderr, "tudeo: unknown command %q\n%s\n", args[0], usage)
+	return exitUsage
 }
 
-func runCut(args []string) error {
-	// Accept flags before or after the piece path.
+// version returns the module version from the build information.
+func version() string {
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" {
+		return info.Main.Version
+	}
+	return "(devel)"
+}
+
+func runCut(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	fs := flag.NewFlagSet("cut", flag.ContinueOnError)
-	fresh := fs.Bool("fresh", false, "ignore the scene cache")
-	out := fs.String("out", "cuts", "output directory")
+	fs.SetOutput(io.Discard)
+	fresh := fs.Bool("fresh", false, "render every scene and narration again")
+	out := fs.String("out", "", "output directory")
+	jobs := fs.Int("jobs", 0, "scenes rendered at once")
+	captions := fs.String("captions", "", "auto, on or off")
+	verbose := fs.Bool("verbose", false, "print the elapsed time")
 	var path string
-	for len(args) > 0 {
+	for len(args) > 0 { // flags before or after the piece
 		if err := fs.Parse(args); err != nil {
-			return err
+			return usageError{err.Error()}
 		}
 		args = fs.Args()
 		if len(args) > 0 {
 			if path != "" {
-				return fmt.Errorf("more than one piece given")
+				return usageError{"more than one piece given"}
 			}
 			path, args = args[0], args[1:]
 		}
 	}
 	if path == "" {
-		return fmt.Errorf("%s", usage)
+		return usageError{"no piece given"}
 	}
-	cfg, err := config.Load()
+	if *jobs < 0 {
+		return usageError{"--jobs is negative"}
+	}
+	capMode, err := piece.ParseCaptions(*captions)
+	if err != nil {
+		return usageError{"--captions: " + err.Error()}
+	}
+	start := time.Now()
+	cfg, warns, err := config.Load()
 	if err != nil {
 		return fmt.Errorf("configuration %s: %w", config.Path(), err)
 	}
+	printWarnings(stderr, warns)
 	p, warns, err := piece.Load(path)
 	if err != nil {
 		return err
 	}
-	for _, w := range warns {
-		fmt.Fprintln(os.Stderr, "warning: "+w)
-	}
-	res, err := cut.Run(p, cut.Options{OutDir: *out, Fresh: *fresh, Config: cfg, Stderr: os.Stderr})
+	printWarnings(stderr, warns)
+	cwd, err := os.Getwd()
 	if err != nil {
 		return err
 	}
-	fmt.Println(res)
-	return nil
+	ws, err := workspace.Find(p.File, cwd)
+	if err != nil {
+		return err
+	}
+	res, err := cut.Run(ctx, p, ws, cut.Options{Out: *out, Fresh: *fresh, Jobs: *jobs, Captions: capMode, Config: cfg, Log: stdout})
+	printWarnings(stderr, res.Warnings)
+	if *verbose {
+		fmt.Fprintf(stdout, "%d rendered, %d cached, %d narrations synthesised, %.1fs elapsed\n",
+			res.Rendered, res.Cached, res.Synthesised, time.Since(start).Seconds())
+	}
+	return err
+}
+
+func printWarnings(w io.Writer, ws []piece.Warning) {
+	for _, x := range ws {
+		fmt.Fprintln(w, x)
+	}
 }

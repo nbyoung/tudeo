@@ -1,0 +1,4 @@
+piece: .hidden
+scenes:
+  - id: a
+    narration: Hi.

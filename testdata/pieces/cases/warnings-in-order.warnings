@@ -1,0 +1,5 @@
+warnings-in-order.yaml:2:1: warning: unknown field "zeta" ignored
+warnings-in-order.yaml:5:11: warning: scene "a": "nope" is not a known form; the generic proxy card shows it
+warnings-in-order.yaml:6:5: warning: unknown field "alpha" ignored
+warnings-in-order.yaml:7:16: warning: scene "a" has no narration to speak; it is silent and holds for its pad
+warnings-in-order.yaml:11:1: warning: unknown field "alpha" ignored

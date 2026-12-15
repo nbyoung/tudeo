@@ -1,200 +1,403 @@
-// Package cut renders a piece's scenes and assembles them into a scratch cut.
+// Package cut renders a piece's scenes and assembles a scratch cut.
 package cut
 
 import (
-	"bytes"
-	"crypto/sha256"
-	"encoding/json"
+	"context"
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"strconv"
+	"runtime"
+	"sort"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/nbyoung/tudeo/internal/config"
+	"github.com/nbyoung/tudeo/internal/fonts"
+	"github.com/nbyoung/tudeo/internal/media"
+	"github.com/nbyoung/tudeo/internal/narrate"
 	"github.com/nbyoung/tudeo/internal/piece"
+	"github.com/nbyoung/tudeo/internal/scene"
+	"github.com/nbyoung/tudeo/internal/workspace"
 )
 
-// CacheVersion changes when the segment's rendering changes, so old cache entries miss.
-const CacheVersion = 1
-
-// Output format (M5).
-const (
-	width  = 1920
-	height = 1080
-	fps    = 30
-	// Format is part of the cache key.
-	Format = "1920x1080@30 h264/yuv420p aac/48000/2 mp4"
-	strip  = 260 // caption strip height in pixels
-)
+// SourceFunc chooses the narration source of a scene (D9). 043c replaces the default to choose a recorded take
+// where one exists.
+type SourceFunc func(n narrate.Narration) narrate.Source
 
 // Options control one cut.
 type Options struct {
-	OutDir string
-	Fresh  bool
-	Config config.Config
-	Stderr io.Writer
+	Out      string // "" means <workspace root>/cuts
+	Fresh    bool
+	Jobs     int            // 0 means min(4, runtime.NumCPU())
+	Captions piece.Captions // CaptionsUnset means no override (D14)
+	Config   config.Config
+	Log      io.Writer // progress
+	// Source chooses each scene's narration source; nil means Synth over Config.
+	Source SourceFunc
 }
 
-// Key returns the cache key of a scene's segment: everything that changes its output (M4).
-func Key(s piece.Scene, n, total int, voice string, pad time.Duration, cfg config.Config) string {
-	b, _ := json.Marshal(map[string]any{
-		"version":   CacheVersion,
-		"scene":     s.Raw, // json sorts map keys, so the key is stable
-		"position":  []int{n, total},
-		"voice":     voice,
-		"pad":       pad.String(),
-		"format":    Format,
-		"synth":     cfg.Synth,
-		"voicesDir": cfg.VoicesDir,
+// Result describes a finished cut.
+type Result struct {
+	Path             string
+	Duration         time.Duration
+	Rendered, Cached int             // segments
+	Synthesised      int             // narrations
+	Warnings         []piece.Warning // rendering's warnings, such as a fallback or a truncated body
+}
+
+// plan is everything a worker needs to render one scene.
+type plan struct {
+	idx      int
+	sc       piece.Scene
+	scene    scene.Scene
+	rend     scene.Renderer
+	delivers scene.Fidelity
+	rendKey  string
+	pad      time.Duration
+	nar      narrate.Narration
+	src      narrate.Source
+	nkey     string // "" for a silent scene
+	caption  string // "" when no caption shows
+	key      string
+}
+
+type run struct {
+	p      *piece.Piece
+	o      Options
+	ff     *media.FFmpeg
+	fonts  *fonts.Set
+	cache  string
+	plans  []plan
+	nars   sync.Map // narration key -> *narOnce
+	synth  atomic.Int64
+	mu     sync.Mutex
+	warns  []piece.Warning
+	logMu  sync.Mutex
+	logged int
+	lines  []string
+	done   []bool
+}
+
+type narOnce struct {
+	once sync.Once
+	dur  time.Duration
+	err  error
+}
+
+// Run cuts the piece, or stops at the first error after the scenes in progress finish or are cancelled. The
+// Result carries the warnings found so far, whatever the outcome.
+func Run(ctx context.Context, p *piece.Piece, ws workspace.Workspace, o Options) (res Result, err error) {
+	if o.Log == nil {
+		o.Log = io.Discard
+	}
+	out := o.Out
+	if out == "" {
+		out = filepath.Join(ws.Root, "cuts")
+	}
+	out, err = filepath.Abs(out)
+	if err != nil {
+		return res, err
+	}
+	r := &run{p: p, o: o, cache: filepath.Join(out, ".cache")}
+	defer func() { res.Warnings = r.sortedWarnings() }()
+	for _, d := range []string{"fonts", "narration", "segments", "pieces"} {
+		if err := os.MkdirAll(filepath.Join(r.cache, d), 0o755); err != nil {
+			return res, err
+		}
+	}
+	unlock, err := lock(filepath.Join(r.cache, "lock"), out)
+	if err != nil {
+		return res, err
+	}
+	defer unlock()
+	work := filepath.Join(r.cache, "work")
+	os.RemoveAll(work) // a cut that died leaves scratch directories; the lock makes them nobody's
+	defer os.RemoveAll(work)
+	if err := os.MkdirAll(work, 0o755); err != nil {
+		return res, err
+	}
+	if r.ff, err = media.Probe(ctx); err != nil {
+		return res, err
+	}
+	if r.fonts, err = fonts.Install(filepath.Join(r.cache, "fonts")); err != nil {
+		return res, err
+	}
+	series, ws2 := ws.Series(p)
+	r.warns = append(r.warns, ws2...)
+	if err := r.plan(ctx, ws, series); err != nil {
+		return res, err
+	}
+	jobs := o.Jobs
+	if jobs <= 0 {
+		jobs = min(4, runtime.NumCPU())
+	}
+	rendered, cached, err := r.renderAll(ctx, jobs)
+	res.Rendered, res.Cached, res.Synthesised = rendered, cached, int(r.synth.Load())
+	if err != nil {
+		return res, err
+	}
+	final, err := r.assemble(ctx, out)
+	if err != nil {
+		return res, err
+	}
+	res.Path = final
+	if res.Duration, err = r.ff.Duration(ctx, final); err != nil {
+		return res, err
+	}
+	fmt.Fprintf(o.Log, "%s  %.1fs\n", final, res.Duration.Seconds())
+	return res, nil
+}
+
+func (r *run) warn(pos piece.Pos, format string, args ...any) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.warns = append(r.warns, piece.Warning{File: r.p.File, Pos: pos, Msg: fmt.Sprintf(format, args...)})
+}
+
+func (r *run) sortedWarnings() []piece.Warning {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	w := append([]piece.Warning(nil), r.warns...)
+	sort.SliceStable(w, func(i, j int) bool {
+		if w[i].File != w[j].File {
+			return w[i].File < w[j].File
+		}
+		return w[i].Line < w[j].Line || w[i].Line == w[j].Line && w[i].Col < w[j].Col
 	})
-	return fmt.Sprintf("%x", sha256.Sum256(b))[:16]
+	return w
 }
 
-// Run cuts a piece and returns the path of the MP4.
-func Run(p *piece.Piece, o Options) (string, error) {
-	cacheDir := filepath.Join(o.OutDir, ".cache")
-	if err := os.MkdirAll(cacheDir, 0o755); err != nil {
-		return "", err
+// plan resolves every scene's voice, pad, renderer, source, captions and keys.
+func (r *run) plan(ctx context.Context, ws workspace.Workspace, series workspace.Series) error {
+	pieceDir, _ := filepath.Abs(filepath.Dir(r.p.File))
+	source := r.o.Source
+	if source == nil {
+		synth := narrate.Synth{Template: r.o.Config.Synth, VoicesDir: r.o.Config.VoicesDir, FFmpeg: r.ff}
+		source = func(narrate.Narration) narrate.Source { return synth }
 	}
-	start := time.Now()
-	var segs []string
-	for i, s := range p.Scenes {
-		n, total := i+1, len(p.Scenes)
-		voice := p.ResolveVoice(s, o.Config.DefaultVoice)
-		pad, err := p.ResolvePad(s)
-		if err != nil {
-			return "", err
+	for i, sc := range r.p.Scenes {
+		voice := r.p.ResolveVoice(sc, series.Voice, r.o.Config.DefaultVoice)
+		if voice == "" {
+			return fmt.Errorf("%s:%d:%d: scene %q has no voice; state one in the scene, the piece or the series, or set default_voice in %s",
+				r.p.File, sc.Pos.Line, sc.Pos.Col, sc.ID, config.Path())
 		}
-		seg := filepath.Join(cacheDir, Key(s, n, total, voice, pad, o.Config)+".mp4")
-		state := "cached"
-		if _, err := os.Stat(seg); err != nil || o.Fresh {
-			state = "rendered"
-			if err := renderScene(s, n, total, voice, pad, seg, o.Config); err != nil {
-				return "", fmt.Errorf("scene %s: %w", s.ID, err)
+		fid, _ := scene.ParseFidelity(sc.Fidelity)
+		pl := plan{idx: i, sc: sc, pad: r.p.ResolvePad(sc)}
+		pl.scene = scene.Scene{ID: sc.ID, Form: sc.Form, Fidelity: fid, Visual: sc.Visual, Dir: pieceDir}
+		pl.rend, pl.delivers = scene.Lookup(sc.Form, fid)
+		for _, path := range pl.rend.Check(pl.scene) {
+			r.warn(sc.VisualPos(path), "scene %q: unknown field %q in its visual ignored", sc.ID, path)
+		}
+		env := r.env("")
+		var err error
+		if pl.rendKey, err = pl.rend.Key(ctx, pl.scene, env); err != nil {
+			return fmt.Errorf("scene %s: %w", sc.ID, err)
+		}
+		pl.nar = narrate.Narration{Piece: r.p.Name, Scene: sc.ID, Text: piece.Speech(sc.Narration), Voice: voice}
+		pl.src = source(pl.nar)
+		if pl.nar.Text != "" {
+			pl.nkey = pl.src.Key(pl.nar)
+		}
+		mode := r.p.ResolveCaptions(sc, series.Captions, r.o.Captions)
+		if mode == piece.CaptionsOn || mode == piece.CaptionsAuto && pl.src.Synthetic() {
+			pl.caption = piece.Caption(sc.Narration)
+		}
+		pl.key = segmentKey(keyInput{
+			ID: sc.ID, Form: sc.Form, Fidelity: sc.Fidelity, Visual: sc.Visual,
+			Renderer: pl.rend.Name(), Delivers: pl.delivers.String(), RendKey: pl.rendKey,
+			Narration: pl.nkey, Caption: pl.caption, Pad: pl.pad, FFmpeg: r.ff.Version, Fonts: fonts.Digest(),
+		})
+		r.plans = append(r.plans, pl)
+	}
+	r.lines = make([]string, len(r.plans))
+	r.done = make([]bool, len(r.plans))
+	return nil
+}
+
+func (r *run) env(work string) scene.Env {
+	return scene.Env{Fonts: r.fonts, FFmpeg: r.ff, Work: work}
+}
+
+func (r *run) segPath(key string) string { return filepath.Join(r.cache, "segments", key+".mp4") }
+func (r *run) narPath(key string) string { return filepath.Join(r.cache, "narration", key+".wav") }
+
+// renderAll renders the missing segments on jobs workers and logs one line per scene in scene order.
+func (r *run) renderAll(ctx context.Context, jobs int) (rendered, cached int, err error) {
+	parent := ctx
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	var (
+		wg       sync.WaitGroup
+		errOnce  sync.Once
+		firstErr error
+		nr, nc   atomic.Int64
+		queue    = make(chan int)
+	)
+	fail := func(e error) {
+		errOnce.Do(func() { firstErr = e; cancel() })
+	}
+	for w := 0; w < min(jobs, len(r.plans)); w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := range queue {
+				if ctx.Err() != nil {
+					continue
+				}
+				state, dur, err := r.doScene(ctx, &r.plans[i])
+				if err != nil {
+					fail(err)
+					continue
+				}
+				if state == "rendered" {
+					nr.Add(1)
+				} else {
+					nc.Add(1)
+				}
+				r.finish(i, dur, state)
 			}
-		}
-		d, _ := duration(seg)
-		fmt.Fprintf(o.Stderr, "%2d/%d %-14s %6.1fs %s\n", n, total, s.ID, d, state)
-		segs = append(segs, seg)
+		}()
 	}
-	var list strings.Builder
-	for _, s := range segs {
-		abs, _ := filepath.Abs(s)
-		fmt.Fprintf(&list, "file '%s'\n", strings.ReplaceAll(abs, "'", `'\''`))
+	for i := range r.plans {
+		queue <- i
 	}
-	listPath := filepath.Join(cacheDir, "concat-"+p.Name+".txt")
-	if err := os.WriteFile(listPath, []byte(list.String()), 0o644); err != nil {
-		return "", err
+	close(queue)
+	wg.Wait()
+	rendered, cached = int(nr.Load()), int(nc.Load())
+	if e := parent.Err(); e != nil {
+		return rendered, cached, e
 	}
-	out := filepath.Join(o.OutDir, p.Name+".mp4")
-	tmp := out + ".part.mp4"
-	if err := ffmpeg("-y", "-f", "concat", "-safe", "0", "-i", listPath, "-c", "copy", tmp); err != nil {
-		return "", err
-	}
-	if err := os.Rename(tmp, out); err != nil {
-		return "", err
-	}
-	d, _ := duration(out)
-	fmt.Fprintf(o.Stderr, "%s: %.1fs in %.1fs\n", out, d, time.Since(start).Seconds())
-	return out, nil
+	return rendered, cached, firstErr
 }
 
-func renderScene(s piece.Scene, n, total int, voice string, pad time.Duration, seg string, cfg config.Config) error {
-	tmp, err := os.MkdirTemp("", "tudeo-scene-")
-	if err != nil {
-		return err
+// finish logs the scene's line, and every earlier scene's that waited for it.
+func (r *run) finish(i int, dur time.Duration, state string) {
+	r.logMu.Lock()
+	defer r.logMu.Unlock()
+	r.lines[i] = fmt.Sprintf("%2d/%d %-14s %5.1fs  %s\n", i+1, len(r.plans), r.plans[i].sc.ID, dur.Seconds(), state)
+	r.done[i] = true
+	for r.logged < len(r.plans) && r.done[r.logged] {
+		io.WriteString(r.o.Log, r.lines[r.logged])
+		r.logged++
 	}
-	defer os.RemoveAll(tmp)
+}
 
-	wav := filepath.Join(tmp, "n.wav")
-	if err := synthesise(cfg, voice, piece.Speech(s.Narration), wav); err != nil {
-		return err
+// doScene makes the scene's segment, unless it is cached.
+func (r *run) doScene(ctx context.Context, pl *plan) (state string, dur time.Duration, err error) {
+	seg := r.segPath(pl.key)
+	if _, statErr := os.Stat(seg); statErr == nil && !r.o.Fresh {
+		dur, err = r.ff.Duration(ctx, seg)
+		return "cached", dur, err
 	}
-	nd, err := duration(wav)
-	if err != nil {
-		return err
+	if err = r.render(ctx, pl, seg); err != nil {
+		return "", 0, err
 	}
-	hold := nd + pad.Seconds() // M2
+	dur, err = r.ff.Duration(ctx, seg)
+	return "rendered", dur, err
+}
 
-	body, font, size := card(s)
-	bodyF, headF, capF := filepath.Join(tmp, "body.txt"), filepath.Join(tmp, "head.txt"), filepath.Join(tmp, "cap.txt")
-	head := fmt.Sprintf("%d/%d  ·  %s  ·  %s  ·  proxy", n, total, s.ID, s.Form)
-	caption := strings.Join(wrap(piece.Caption(s.Narration), 88), "\n")
-	for f, t := range map[string]string{bodyF: body, headF: head, capF: caption} {
-		if err := os.WriteFile(f, []byte(t), 0o644); err != nil {
+// narration yields the scene's narration WAV and its length, synthesising it once per run.
+func (r *run) narration(ctx context.Context, pl *plan) (string, time.Duration, error) {
+	v, _ := r.nars.LoadOrStore(pl.nkey, &narOnce{})
+	n := v.(*narOnce)
+	path := r.narPath(pl.nkey)
+	n.once.Do(func() {
+		if _, err := os.Stat(path); err != nil || r.o.Fresh {
+			part := strings.TrimSuffix(path, ".wav") + ".part.wav"
+			defer os.Remove(part)
+			if n.err = pl.src.Audio(ctx, pl.nar, part); n.err != nil {
+				return
+			}
+			if n.err = os.Rename(part, path); n.err != nil {
+				return
+			}
+			r.synth.Add(1)
+		}
+		n.dur, n.err = r.ff.AudioDuration(ctx, path)
+	})
+	if n.err != nil && ctx.Err() != nil {
+		return "", 0, ctx.Err()
+	}
+	return path, n.dur, n.err
+}
+
+// assemble joins the segments, writes the piece's keys, and prunes the cache (D8).
+func (r *run) assemble(ctx context.Context, out string) (string, error) {
+	var segs []string
+	for _, pl := range r.plans {
+		segs = append(segs, r.segPath(pl.key))
+	}
+	list := filepath.Join(r.cache, "pieces", r.p.Name+".concat")
+	if err := writeFile(list, []byte(media.ConcatList(segs))); err != nil {
+		return "", err
+	}
+	final := filepath.Join(out, r.p.Name+".mp4")
+	part := final + ".part"
+	defer os.Remove(part)
+	if err := r.ff.Concat(ctx, list, part); err != nil {
+		return "", err
+	}
+	if err := os.Rename(part, final); err != nil {
+		return "", err
+	}
+	var keys []string
+	for _, pl := range r.plans {
+		if pl.nkey != "" {
+			keys = append(keys, "narration "+pl.nkey)
+		}
+		keys = append(keys, "segment "+pl.key)
+	}
+	sort.Strings(keys)
+	if err := writeFile(filepath.Join(r.cache, "pieces", r.p.Name+".keys"), []byte(strings.Join(keys, "\n")+"\n")); err != nil {
+		return "", err
+	}
+	return final, r.prune()
+}
+
+// writeFile writes through a .part name and a rename, so an interrupted cut leaves no partial entry.
+func writeFile(path string, data []byte) error {
+	part := path + ".part"
+	if err := os.WriteFile(part, data, 0o644); err != nil {
+		return err
+	}
+	if err := os.Rename(part, path); err != nil {
+		os.Remove(part)
+		return err
+	}
+	return nil
+}
+
+// prune removes every narration and segment file that no piece's last cut names.
+func (r *run) prune() error {
+	keep := map[string]bool{}
+	files, _ := filepath.Glob(filepath.Join(r.cache, "pieces", "*.keys"))
+	for _, f := range files {
+		data, err := os.ReadFile(f)
+		if err != nil {
 			return err
 		}
+		for _, line := range strings.Split(string(data), "\n") {
+			if kind, key, ok := strings.Cut(line, " "); ok {
+				keep[kind+" "+key] = true
+			}
+		}
 	}
-	text := func(file, font string, colour string, size int, x, y string) string {
-		return fmt.Sprintf("drawtext=fontfile=%s:textfile=%s:expansion=none:fontcolor=%s:fontsize=%d:line_spacing=12:x=%s:y=%s",
-			font, file, colour, size, x, y)
-	}
-	vf := strings.Join([]string{
-		fmt.Sprintf("drawbox=x=0:y=%d:w=iw:h=%d:color=0x11151d:t=fill", height-strip, strip),
-		text(headF, fontSans, "0x8a93a6", 30, "60", "50"),
-		text(bodyF, font, "0xf2f2f2", size, "(w-text_w)/2", fmt.Sprintf("(%d-text_h)/2", height-strip)),
-		text(capF, fontSans, "0xc9d1e0", 34, "60", fmt.Sprintf("%d", height-strip+30)),
-	}, ",")
-	part := seg + ".part.mp4"
-	err = ffmpeg("-y", "-f", "lavfi", "-i", fmt.Sprintf("color=c=0x1e2430:s=%dx%d:r=%d", width, height, fps),
-		"-i", wav, "-af", fmt.Sprintf("apad=pad_dur=%.3f", pad.Seconds()), "-vf", vf,
-		"-t", fmt.Sprintf("%.3f", hold),
-		"-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
-		"-c:a", "aac", "-ar", "48000", "-ac", "2", part)
-	if err != nil {
-		return err
-	}
-	return os.Rename(part, seg)
-}
-
-// synthesise runs the configured command template: text on stdin, WAV at {out}.
-func synthesise(cfg config.Config, voice, text, out string) error {
-	cmdline := strings.NewReplacer(
-		"{voice}", shQuote(voice),
-		"{voices_dir}", shQuote(cfg.VoicesDir),
-		"{out}", shQuote(out),
-	).Replace(cfg.Synth)
-	cmd := exec.Command("sh", "-c", cmdline)
-	cmd.Stdin = strings.NewReader(text)
-	var errb bytes.Buffer
-	cmd.Stderr = &errb
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("synthesiser failed (%s): %v: %s", cfg.Synth, err, tail(errb.String()))
-	}
-	if _, err := os.Stat(out); err != nil {
-		return fmt.Errorf("synthesiser wrote no WAV at the given path")
+	for kind, ext := range map[string]string{"narration": ".wav", "segment": ".mp4"} {
+		dir := "narration"
+		if kind == "segment" {
+			dir = "segments"
+		}
+		entries, _ := os.ReadDir(filepath.Join(r.cache, dir))
+		for _, e := range entries {
+			name := e.Name()
+			if strings.HasSuffix(name, ext) && !strings.Contains(name, ".part") && keep[kind+" "+strings.TrimSuffix(name, ext)] {
+				continue
+			}
+			os.Remove(filepath.Join(r.cache, dir, name))
+		}
 	}
 	return nil
-}
-
-func shQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
-
-func tail(s string) string {
-	s = strings.TrimSpace(s)
-	if len(s) > 400 {
-		s = s[len(s)-400:]
-	}
-	return s
-}
-
-func ffmpeg(args ...string) error {
-	var errb bytes.Buffer
-	cmd := exec.Command("ffmpeg", append([]string{"-hide_banner", "-loglevel", "error"}, args...)...)
-	cmd.Stderr = &errb
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("ffmpeg: %v: %s", err, tail(errb.String()))
-	}
-	return nil
-}
-
-func duration(path string) (float64, error) {
-	out, err := exec.Command("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path).Output()
-	if err != nil {
-		return 0, err
-	}
-	return strconv.ParseFloat(strings.TrimSpace(string(out)), 64)
 }

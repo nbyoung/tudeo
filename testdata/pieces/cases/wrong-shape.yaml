@@ -1,0 +1,7 @@
+piece: shape
+voice: { name: x }
+scenes:
+  - id: a
+    form: text
+    visual: [ a, b ]
+    narration: Hello.

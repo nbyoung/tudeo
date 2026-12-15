@@ -1,0 +1,10 @@
+piece: fid
+scenes:
+  - id: a
+    form: text
+    fidelity: glossy
+    narration: Hello.
+  - id: b
+    form: text
+    fidelity: sketch
+    narration: Hello.

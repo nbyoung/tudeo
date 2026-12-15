@@ -1,0 +1,7 @@
+piece: forms
+scenes:
+  - id: a
+    narration: No form here.
+  - id: b
+    form: hologram
+    narration: An unknown form.

@@ -1,0 +1,8 @@
+piece: unknown
+colour: red
+scenes:
+  - id: a
+    form: text
+    mood: calm
+    narration: Hello.
+    visual: { heading: H, nope: 1 }

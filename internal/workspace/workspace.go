@@ -1,0 +1,147 @@
+// Package workspace finds a piece's production workspace and its series.
+package workspace
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/nbyoung/tudeo/internal/piece"
+	"gopkg.in/yaml.v3"
+)
+
+// Workspace is a production workspace.
+type Workspace struct {
+	Root      string
+	Programme bool // Root holds programme.yaml
+}
+
+// Find returns the workspace of the piece at piecePath: the nearest directory, from the piece file's own directory
+// upward, that holds programme.yaml. Without one, cwd is the root (D2).
+func Find(piecePath, cwd string) (Workspace, error) {
+	if !filepath.IsAbs(piecePath) {
+		piecePath = filepath.Join(cwd, piecePath)
+	}
+	for dir := filepath.Dir(filepath.Clean(piecePath)); ; {
+		if st, err := os.Stat(filepath.Join(dir, "programme.yaml")); err == nil && !st.IsDir() {
+			return Workspace{Root: dir, Programme: true}, nil
+		}
+		up := filepath.Dir(dir)
+		if up == dir {
+			break
+		}
+		dir = up
+	}
+	return Workspace{Root: cwd}, nil
+}
+
+// Series holds what the cut reads of a piece's series (D3).
+type Series struct {
+	Name     string // "" when the piece has no series
+	Voice    string
+	Captions piece.Captions
+}
+
+type seriesFile struct {
+	Series   string   `yaml:"series"`
+	Pieces   []string `yaml:"pieces"`
+	Voice    string   `yaml:"voice"`
+	Captions string   `yaml:"captions"`
+}
+
+// Series returns the piece's series: `<root>/series/<name>.yaml` when the piece states `series`, else the series file
+// whose `pieces` list names the piece, the first by file name when two do (D3).
+func (w Workspace) Series(p *piece.Piece) (Series, []piece.Warning) {
+	var warns []piece.Warning
+	dir := filepath.Join(w.Root, "series")
+	here := func(pos piece.Pos, format string, args ...any) {
+		warns = append(warns, piece.Warning{File: p.File, Pos: pos, Msg: fmt.Sprintf(format, args...)})
+	}
+	if p.Series != "" {
+		if p.Series != filepath.Base(p.Series) || strings.HasPrefix(p.Series, ".") {
+			here(p.SeriesPos, "series %q is not a plain name; the piece has no series voice", p.Series)
+			return Series{Name: p.Series}, warns
+		}
+		path := filepath.Join(dir, p.Series+".yaml")
+		f, ws, ok := readSeries(path)
+		warns = append(warns, ws...)
+		if !ok && len(ws) == 0 {
+			here(p.SeriesPos, "series file %s does not exist; the piece has no series voice", path)
+		}
+		return f.resolve(p.Series, path, &warns), warns
+	}
+	entries, _ := os.ReadDir(dir)
+	var names []string
+	for _, e := range entries {
+		if !e.IsDir() && strings.HasSuffix(e.Name(), ".yaml") {
+			names = append(names, e.Name())
+		}
+	}
+	sort.Strings(names)
+	var hits []string
+	var first seriesFile
+	var firstPath string
+	for _, n := range names {
+		path := filepath.Join(dir, n)
+		f, ws, ok := readSeries(path)
+		warns = append(warns, ws...)
+		if !ok {
+			continue
+		}
+		for _, name := range f.Pieces {
+			if name == p.Name {
+				if len(hits) == 0 {
+					first, firstPath = f, path
+				}
+				hits = append(hits, n)
+				break
+			}
+		}
+	}
+	switch len(hits) {
+	case 0:
+		return Series{}, warns
+	case 1:
+	default:
+		here(p.Pos, "series files %s name the piece; %s applies", strings.Join(hits, " and "), hits[0])
+	}
+	name := first.Series
+	if name == "" {
+		name = strings.TrimSuffix(filepath.Base(firstPath), ".yaml")
+	}
+	return first.resolve(name, firstPath, &warns), warns
+}
+
+// readSeries reads a series file. A missing file returns ok false with no warning; an unreadable or malformed
+// one returns ok false with a warning.
+func readSeries(path string) (seriesFile, []piece.Warning, bool) {
+	data, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return seriesFile{}, nil, false
+	}
+	bad := func(msg string) (seriesFile, []piece.Warning, bool) {
+		return seriesFile{}, []piece.Warning{{File: path, Pos: piece.Pos{Line: 1, Col: 1}, Msg: msg + "; it supplies no voice"}}, false
+	}
+	if err != nil {
+		return bad("the series file is unreadable (" + err.Error() + ")")
+	}
+	var f seriesFile
+	if err := yaml.Unmarshal(data, &f); err != nil {
+		return bad("the series file is malformed (" + strings.TrimPrefix(err.Error(), "yaml: ") + ")")
+	}
+	return f, nil, true
+}
+
+func (f seriesFile) resolve(name, path string, warns *[]piece.Warning) Series {
+	s := Series{Name: name, Voice: f.Voice}
+	c, err := piece.ParseCaptions(f.Captions)
+	if err != nil {
+		*warns = append(*warns, piece.Warning{File: path, Pos: piece.Pos{Line: 1, Col: 1},
+			Msg: fmt.Sprintf("captions %q is not auto, on or off; the next level's setting applies", f.Captions)})
+	} else {
+		s.Captions = c
+	}
+	return s
+}

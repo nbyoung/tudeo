@@ -1,0 +1,4 @@
+bad-pad-and-captions.yaml:2:6: warning: pad "-2s" is not a non-negative duration such as 0.6s; the next level's pad applies
+bad-pad-and-captions.yaml:3:11: warning: captions "maybe" is not auto, on or off; the next level's setting applies
+bad-pad-and-captions.yaml:7:10: warning: pad "soon" is not a non-negative duration such as 0.6s; the next level's pad applies
+bad-pad-and-captions.yaml:8:15: warning: captions "loud" is not auto, on or off; the next level's setting applies

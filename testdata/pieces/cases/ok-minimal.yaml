@@ -1,0 +1,5 @@
+piece: ok
+scenes:
+  - id: a
+    form: text
+    narration: Hello there.

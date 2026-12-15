@@ -1,0 +1,2 @@
+unknown-fields.yaml:2:1: warning: unknown field "colour" ignored
+unknown-fields.yaml:6:5: warning: unknown field "mood" ignored

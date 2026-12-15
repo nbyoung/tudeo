@@ -20,7 +20,7 @@ project, and no release exists yet. The first milestone is a scratch cut of one 
 ## Building
 
 `go build -o tudeo ./cmd/tudeo` (or `go install ./cmd/tudeo`) builds the executable; `tudeo cut <piece.yaml>` needs
-`ffmpeg` and Piper. [`docs/function/fcb6.md`](docs/function/fcb6.md) records how to run and configure it.
+`ffmpeg` and Piper. [`docs/design/fcb6.md`](docs/design/fcb6.md) describes the command, its flags and its configuration.
 
 ## Contributing
 

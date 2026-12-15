@@ -5,10 +5,12 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 
+	"github.com/nbyoung/tudeo/internal/piece"
 	"gopkg.in/yaml.v3"
 )
 
@@ -44,20 +46,42 @@ func Path() string {
 	return filepath.Join(home, ".config", "tudeo", "config.yaml")
 }
 
-// Load reads the configuration over the defaults.
-func Load() (Config, error) {
+// Load reads the configuration over the defaults. An unknown key warns with its position; a malformed file is an error.
+func Load() (Config, []piece.Warning, error) {
 	c := Defaults()
-	data, err := os.ReadFile(Path())
-	if err == nil {
-		if err := yaml.Unmarshal(data, &c); err != nil {
-			return c, err
+	path := Path()
+	data, err := os.ReadFile(path)
+	var warns []piece.Warning
+	switch {
+	case err == nil:
+		var doc yaml.Node
+		if err := yaml.Unmarshal(data, &doc); err != nil {
+			return c, nil, err
 		}
-	} else if !os.IsNotExist(err) {
-		return c, err
+		if len(doc.Content) > 0 {
+			root := doc.Content[0]
+			if root.Kind != yaml.MappingNode {
+				return c, nil, fmt.Errorf("the file is not a mapping")
+			}
+			for i := 0; i+1 < len(root.Content); i += 2 {
+				k := root.Content[i]
+				if !known[k.Value] {
+					warns = append(warns, piece.Warning{File: path, Pos: piece.Pos{Line: k.Line, Col: k.Column},
+						Msg: fmt.Sprintf("unknown key %q ignored", k.Value)})
+				}
+			}
+			if err := root.Decode(&c); err != nil {
+				return c, nil, err
+			}
+		}
+	case !os.IsNotExist(err):
+		return c, nil, err
 	}
-	if strings.HasPrefix(c.VoicesDir, "~") {
+	if c.VoicesDir == "~" || strings.HasPrefix(c.VoicesDir, "~/") {
 		home, _ := os.UserHomeDir()
 		c.VoicesDir = filepath.Join(home, c.VoicesDir[1:])
 	}
-	return c, nil
+	return c, warns, nil
 }
+
+var known = map[string]bool{"synth": true, "voices_dir": true, "default_voice": true}

@@ -1,0 +1,11 @@
+piece: x
+scenes:
+  - id: a
+    form: text
+    narration: Hi.
+  - id: b
+    form: text
+    narration: Hi.
+  - id: a
+    form: text
+    narration: Hi.

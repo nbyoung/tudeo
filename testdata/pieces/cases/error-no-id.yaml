@@ -1,0 +1,4 @@
+piece: x
+scenes:
+  - form: text
+    narration: Hi.

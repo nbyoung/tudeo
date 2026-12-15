@@ -1,0 +1,4 @@
+piece: a/b
+scenes:
+  - id: a
+    narration: Hi.

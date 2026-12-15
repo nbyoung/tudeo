@@ -1,0 +1,4 @@
+piece: p-stated
+series: gamma
+scenes:
+  - { id: a, form: text, narration: Hello. }
