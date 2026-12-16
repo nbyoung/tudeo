@@ -426,6 +426,7 @@ The walking skeleton comes first, and each form's renderer then climbs the fidel
 | 12 | [`6e8c`](../.tableaux/tasks/6e8c.yaml) **Platform support** | Debian native and WSL2 with WSLg; Windows-side OBS controlled from WSL2 |
 | 13 | [`cd86`](../.tableaux/tasks/cd86.yaml) **Tableaux series** | The first series, produced with Tudeo in its own production repository (TQ7) |
 | 14 | [`78c5`](../.tableaux/tasks/78c5.yaml) **OKOS series** | The second series |
+| 15 | [`1caa`](../.tableaux/tasks/1caa.yaml) **Refinement brief** | `tudeo brief refine` and its prompt, raising chosen scenes' fidelity while keeping the producer's words |
 
 ### 15.2 Contributions
 

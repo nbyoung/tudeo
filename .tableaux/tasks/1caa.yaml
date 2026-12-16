@@ -1,0 +1,22 @@
+# tasks/1caa.yaml
+title: Refinement brief
+description: >
+  tudeo brief refine and the prompt it composes, which lead an agent from a
+  piece as it stands, with the producer's words, to a revision that raises
+  chosen scenes' fidelity: each form's fields, the cue markers that time its
+  events, and the visual details the form needs. The revision keeps the
+  producer's narration and visual text, and adds cue markers only. Out of
+  scope: extraction and audit briefs, and recorded takes.
+assignee: nbyoung@nbyoung.com
+references:
+  - { url: "docs/DESCRIPTION.md#7-workflow", text: Workflow }
+  - { url: "docs/design/fcb6.md", text: Walking skeleton design }
+requires:
+  - { id: "8f24", from: design, to: design, text: The brief machinery and its prompt }
+  - { id: "6d63", from: design, to: design, text: The piece schema }
+  - { id: "38b5", from: design, to: design, text: The text form's fields }
+  - { id: "082b", from: design, to: design, text: The terminal forms' fields }
+  - { id: "0ed2", from: design, to: design, text: The vector form's fields }
+  - { id: "6ad6", from: design, to: design, text: The screen-capture form's fields }
+  - { id: "d28b", from: design, to: design, text: The photograph and video forms' fields }
+parent: { id: "2576", order: 15 }
