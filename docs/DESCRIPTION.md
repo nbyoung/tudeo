@@ -525,3 +525,22 @@ review found that no task owned the refinement brief; the author added `1caa` fo
 | M7 | Cues at extraction | None; the refinement brief adds them with the visuals they time, the one change it makes to the producer's narration |
 | M8 | Who owns the prompt | Embedded in `tudeo` and versioned; house style comes from a series or programme field, the forms and YAML rules from the schemas, and the piece records the prompt's version |
 | M9 | What the agent does before it hands back | It cuts the piece where the tools stand, fixes the warnings, and returns the cut's path, its duration and the open points; once `tudeo check` exists, it runs `tudeo check --offline`; a warning it cannot clear honestly goes into `open` rather than into a weaker script |
+
+### Rulings at the languages' mockup
+
+The author ruled these trade-offs, which the languages' mockup ([`docs/mockups/6d63/MOCKUP.md`](mockups/6d63/MOCKUP.md))
+raised, on 2026-12-16, after a second agent's review. The review first reconciled the mockup with the rulings at the
+content audit's and the extraction brief's mockups; the languages' design states that reconciliation in full.
+
+| # | Trade-off | Ruling |
+|---|---|---|
+| — | The mockup against the earlier rulings | A file's kind comes from its place and suffix, and an audit record is a sixth kind; a stub without scenes is valid and draws a note; `takes` goes, replaced by `media`; only a scratch cut never fetches; drift counts by content and names the last audit; the schemas add `goals`, `open`, the prompt's version, `audience`, `thread`, house style and `media`, and a ref to pin from; `tudeo schema` also publishes the findings and the audit record |
+| M1 | The schema language | JSON Schema 2020-12, written in YAML and published as JSON; references between files enforced in Go under a defined grammar; a test proves that the schemas and the Go decoder accept the same files; violations reported at their line and column; each schema's `$id` names the language version at a stable address |
+| M2 | Versioning the languages | Schemas embedded in `tudeo` and published under `schemas/1/`; one `language` in `programme.yaml`; the languages grow by optional fields and a break raises the version; `tudeo migrate`, on the author's command, is the one edit Tudeo makes to the YAML |
+| M3 | Severity and exit status | Four kinds of finding: error, warning, drift and note; exit 1 on an error; `--strict` fails on a warning, never on drift; an unknown language version is an error, and a malformed audit record a warning |
+| M4 | Workspace layout and file kinds | Fixed places: `programme.yaml`, `motifs/<name>.brand.yaml` and `.theme.yaml`, `series/<name>.yaml`, and `pieces/` with subdirectories; piece names unique across them; the lists in `programme.yaml` and the series give order, and a list that disagrees with its directory warns; the machine's configuration gains a schema too |
+| M5 | What `tudeo init` writes | A skeleton in which every reference resolves, from flags without questions: `programme.yaml`, a placeholder brand and theme, one series, an empty `pieces/` and `.gitignore`; it fetches nothing and runs neither `git` nor `tabloio`, and its closing hint names the piece stub |
+| M6 | Who owns each form's visual block | A schema per form under `schemas/1/visual/`, which each form task extends; one list of forms serves the schema and the cut's renderers, and a test keeps each renderer's fields equal to its form's schema |
+| M7 | What a theme can name | A brand names its colours and faces freely; a theme fills fixed slots with those names, and renderers read only the theme; every slot has a built-in default, so a renderer always has a theme |
+| M8 | How a piece cites its sources | Piece-level `sources` plus the scene-level `cites` of the extraction brief's M2; a source without `paths` measures no drift; `tudeo check` resolves each commit in the mirror and warns on an ambiguous prefix, a branch or tag of the same name, and a `url` that differs from the programme's |
+| M9 | How `tudeo check` detects drift | Per path, by content, against a bare mirror per cited source that each run fetches; `--offline` or a failed fetch measures against the mirror and states its age; the languages' design owns the mirror's rules, which the audit, the extraction brief and the publish render share |
