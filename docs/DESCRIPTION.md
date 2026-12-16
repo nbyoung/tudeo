@@ -364,11 +364,16 @@ offers it as a library. Tudeo starts on VHS 2 tapes and embeds CVT only if `tude
 ## 12. Content audit
 
 An agent performs the audit. `tudeo audit` composes a brief that gives the agent the piece's narration and visual text,
-its cited sources at the cited commits and at their trunks' tips, and asks for each claim that the sources do not
-support or that the sources have since changed. The agent reports findings; the author decides which to act on.
+and exports each cited path at the cited commit and at its trunk's tip as files beside the brief. It asks for each claim
+that the sources do not support or that the sources have since changed. The agent writes its findings in a fixed form
+and records them with `tudeo audit --record`; the author decides which to act on, and sets each finding's disposition.
 
-Tudeo records each audit's date, the source commits it read and its findings, so it can report whether a piece's
-sources have moved since its last audit, and suggest an audit at validation or release on that basis.
+Tudeo keeps the latest audit's record beside the piece: its date, the source commits it read, a digest of each scene's
+text, and its findings, whose ids and dispositions carry from one audit to the next. From the record it reports
+whether a piece's sources have changed since its last audit, and which scenes no audit has read, and it suggests an
+audit on that basis at the pivotal steps: before the author records narration, and at the publish render.
+`tudeo audit --status` reports the same at any time. The sources come from a mirror of each source in the user's cache,
+which `tudeo check` shares.
 
 The audit binds nothing. A piece with open findings still cuts and still releases if the author chooses.
 
@@ -482,3 +487,21 @@ The author ruled these trade-offs, which the walking skeleton's mockup
 | M7 | Which voice a scene uses | The scene's, then the piece's, then the series', then the configured default |
 | M8 | The piece YAML the skeleton reads | The minimum in § 9; known fields accepted without effect; a warning for any unknown field |
 | M9 | Where cuts and the cache live | `cuts/` in the production workspace, ignored by Git, with the cache in `cuts/.cache/`; `--out` overrides |
+
+### Rulings at the content audit's mockup
+
+The author ruled these trade-offs, which the content audit's mockup
+([`docs/mockups/3fac/MOCKUP.md`](mockups/3fac/MOCKUP.md)) raised, on 2026-12-16. A second agent reviewed M2 to M9
+before each ruling, and several rulings adopt its modifications; the audit's design states them in full.
+
+| # | Trade-off | Ruling |
+|---|---|---|
+| M1 | Who composes, who records | `tudeo audit <piece>` writes the brief and `--record <file>` records; `tudeo brief audit` writes the same brief |
+| M2 | How much source text the brief carries | Each cited path at the cited commit and at the tip, exported as files under `cuts/audit/<piece>/sources/` from the mirror; a small brief that lists them, gives small diffs and each scene's cited paths, and asks for a full read of each path. No size cap |
+| M3 | The form of the findings | YAML with the six fixed kinds and an order of precedence among them; one evidence form (`source`, `commit`, `path`, `lines` as a range); `where`, and several scenes where a claim spans them; a header that repeats the brief's sources and lists the paths read and the model; free `notes` for what fits no kind; a template beside the brief; `--record` rejects a malformed file or one for another brief, with errors at their lines |
+| M4 | Where the record lives | `pieces/<piece>.audit.yaml` beside the piece, committed by the author, holding the latest audit with a `next` id counter; Git keeps the earlier audits |
+| M5 | How findings carry across audits | Ids persist; the author sets dispositions; the agent audits afresh, then answers `stands` or `gone` for each previous finding, and Tudeo computes each `gone` finding's cause; a dismissal binds to the claim and its evidence and reopens when either changes; `--status` flags a fixed finding that still stands |
+| M6 | When and where the suggestion appears | Before narration is recorded, at the publish render, which fetches the sources, and in `tudeo audit --status`, which exits 0 whenever it reports; `tudeo check`'s drift note names the last audit and suggests nothing |
+| M7 | What counts as sources that have moved | A cited path whose content differs between the commit the audit read and the tip; separately, a scene whose text changed since the audit counts as unaudited, and a new scene or a changed scene with no fixed finding raises the suggestion |
+| M8 | A citation that names a branch, and who advances a citation | The audit reads the branch's tip, warns, and records the commit it read; Tudeo never edits the piece, and `--record` prints the citation line to paste |
+| M9 | Where the sources come from | A bare mirror per source in the user's cache, shared with `tudeo check`, fetched under the user's own Git credentials without prompting; audited commits stay pinned in the mirror |
