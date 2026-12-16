@@ -142,40 +142,45 @@ the scene's narration as a caption strip, with each cue shown in place as its `[
 
 Visual motifs form a two-level hierarchy.
 
-The **brand** defines the logo, colours and typeface families, typically from the programme's marketing material. A
-programme has one brand; the OKOS Foundation, for example, publishes its marks and palette on its website.
+The **brand** names the programme's colours, typefaces and marks, typically from its published material, under the
+programme's own names. A programme has one brand, and its production repository holds it with its marks; the Tableaux
+project, for example, publishes its marks and palette in its repository, and the OKOS Foundation on its website.
 
-The subtler, subordinate **theme** applies intensity, colour saturation, contrast, font and framing style to carry the
-thematic thread through a series of progressive related pieces within the brand. A technology programme often pursues
-both technical and commercial interests: the programme originates the brand, and the technical and commercial series
-each apply a distinct theme.
+The subtler, subordinate **theme** carries the thematic thread through a series of progressive related pieces within
+the brand, through the colours it chooses, the faces and the framing. A technology programme often pursues both
+technical and commercial interests: the programme originates the brand, and the technical and commercial series each
+apply a distinct theme. A commercial theme may choose the softer colours its brand names and a technical theme the
+fuller ones; a theme never alters a colour, and photographs and video stay as captured.
 
-A theme refers to brand elements by role, never by value, so a brand change propagates to every theme:
+A theme fills fixed slots with the brand's names, never with values, so a brand change propagates to every theme, and
+renderers read only the theme. Every slot has a default, so a theme may leave any slot out. `contrast` sets the
+legibility floor that `tudeo check` and the cut enforce on every pair of text and ground the slots can form:
 
 ```yaml
-# motifs/okos.brand.yaml
-brand: okos
-logo: { mark: brand/mark-colour.svg, lockup: brand/lockup.svg }
+# motifs/tableaux.brand.yaml
+brand: tableaux
+logo: { lockup: brand/logo-flat.svg }
 colours:
-  primary:   '#1B3F63'
-  secondary: '#008F81'
-  surface:   '#EBECEF'
-  accent:    '#2EB67D'
-typefaces:
-  display: Inter
-  body: Inter
-  mono: JetBrains Mono
+  rule-ink:             '#1C1D1F'
+  rule-ink-dark:        '#E6E6E3'
+  provenance-plum:      '#663D80'
+  provenance-plum-dark: '#C8A6DD'
+  sheet-paper:          '#F1F1EC'
+  sheet-paper-dark:     '#212326'
 
-# motifs/okos-technical.theme.yaml
-theme: okos-technical
-brand: okos
-background: surface
-emphasis: primary
-saturation: 0.8
+# motifs/tableaux-technical.theme.yaml
+theme: tableaux-technical
+brand: tableaux
+background: sheet-paper-dark
+text: rule-ink-dark
+emphasis: provenance-plum-dark
 contrast: high
-framing: { margin: 6%, border: none, logo: corner }
-terminal: { palette: dark, font: mono }
+framing: { margin: 6%, logo: lockup }
+terminal: { palette: dark, background: sheet-paper-dark, prompt: provenance-plum-dark }
 ```
+
+The brand names no typefaces here, so every face takes the embedded DejaVu default; a brand that wants another face
+commits its font files, with their licence, beside the brand.
 
 ## 7. Workflow
 
@@ -544,3 +549,25 @@ content audit's and the extraction brief's mockups; the languages' design states
 | M7 | What a theme can name | A brand names its colours and faces freely; a theme fills fixed slots with those names, and renderers read only the theme; every slot has a built-in default, so a renderer always has a theme |
 | M8 | How a piece cites its sources | Piece-level `sources` plus the scene-level `cites` of the extraction brief's M2; a source without `paths` measures no drift; `tudeo check` resolves each commit in the mirror and warns on an ambiguous prefix, a branch or tag of the same name, and a `url` that differs from the programme's |
 | M9 | How `tudeo check` detects drift | Per path, by content, against a bare mirror per cited source that each run fetches; `--offline` or a failed fetch measures against the mirror and states its age; the languages' design owns the mirror's rules, which the audit, the extraction brief and the publish render share |
+
+### Rulings at the visual motifs' mockup
+
+The author ruled these trade-offs, which the visual motifs' mockup ([`docs/mockups/a214/MOCKUP.md`](mockups/a214/MOCKUP.md))
+raised, on 2026-12-16, after a second agent's review. The review found that the plan bound each programme's brand to
+`tudeo`; the author created the production repositories instead and narrowed `a214` to the machinery (§ 15.1). The
+review also found that the theme's digest had dropped out of the visual cache's key, which the walking skeleton's
+design now restores (S13).
+
+| # | Trade-off | Ruling |
+|---|---|---|
+| — | The mockup against the earlier rulings | Brands name colours freely and themes fill fixed slots, as the languages' M7 rules, so the brand files lose their fixed roles, dark sets and shade forms; `a214` owns the slot list, including heading, rule, panel, caption and terminal slots, and a default for every slot; contrast `low` means 3:1; framing measures from the stage; this section's § 6 rewrite |
+| — | Work no task owned | `6d63`'s design takes the slot list from these rulings; `a214` draws the themed caption strip; `38b5` draws a brand's lockup on title cards |
+| M1 | Where the delivered motifs and marks live | In each programme's production repository; `tudeo` holds no programme's brand and tests on neutral fixtures |
+| M2 | How a brand keys its colours | Settled by the languages' M7: the brand's own names |
+| M3 | What a theme's saturation acts on | Nothing: a theme distinguishes itself by the colours it chooses, and the saturation parameter goes |
+| M4 | A text pair below the theme's contrast | `contrast` is a legibility floor; a pair below it warns in `tudeo check` and the cut and draws as chosen; the check covers every pair of text and ground the slots can form |
+| M5 | Typefaces | The embedded DejaVu faces, unless a brand names font files in its workspace with their licence; no lookup on the host; the fonts' digest covers a brand's font files, and `typefaces` is optional |
+| M6 | Which marks a scene carries | A theme offers `logo: none` or `lockup`, the lockup on title cards; `corner` joins when a series asks for it; which marks each programme shows belongs to its series |
+| M7 | The ground of each technical theme | Each series' choice, in its production repository |
+| M8 | How a theme reaches renderers and the cache | Settled by S5 and S13: `Env.Theme`, never nil, and the theme's digest in the visual key above proxy fidelity |
+| M9 | A terminal's colours | A stock ANSI palette on a ground the theme picks from the brand, with the prompt in a brand colour; the contrast check covers the theme's own terminal pairs and exempts the stock palette; the theme carries all sixteen colours |
