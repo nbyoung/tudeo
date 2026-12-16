@@ -24,8 +24,9 @@ import (
 )
 
 // SourceFunc chooses the narration source of a scene (D9). 043c replaces the default to choose a recorded take
-// where one exists.
-type SourceFunc func(n narrate.Narration) narrate.Source
+// where one exists. It reports a problem, such as a stale take, through warn, and the cut adds the scene's
+// position (S10).
+type SourceFunc func(n narrate.Narration, warn func(msg string)) narrate.Source
 
 // Options control one cut.
 type Options struct {
@@ -61,7 +62,11 @@ type plan struct {
 	src      narrate.Source
 	nkey     string // "" for a silent scene
 	caption  string // "" when no caption shows
-	key      string
+	timed    bool   // the renderer reads the scene's Timing (S12)
+	vin      visualInput
+	kin      keyInput
+	vkey     string // the visual's key; for a timed visual, set once the narration's length is known
+	key      string // the segment's key, likewise; a fallback replaces both with the proxy's (S8)
 }
 
 type run struct {
@@ -72,6 +77,9 @@ type run struct {
 	cache  string
 	plans  []plan
 	nars   sync.Map // narration key -> *narOnce
+	vlocks sync.Map // visual key -> *sync.Mutex, so that scenes of one visual render it once
+	vdone  sync.Map // visual key -> true, for the visuals this cut has made
+	probes map[string]error
 	synth  atomic.Int64
 	mu     sync.Mutex
 	warns  []piece.Warning
@@ -103,7 +111,7 @@ func Run(ctx context.Context, p *piece.Piece, ws workspace.Workspace, o Options)
 	}
 	r := &run{p: p, o: o, cache: filepath.Join(out, ".cache")}
 	defer func() { res.Warnings = r.sortedWarnings() }()
-	for _, d := range []string{"fonts", "narration", "segments", "pieces"} {
+	for _, d := range []string{"fonts", "narration", "visuals", "segments", "pieces"} {
 		if err := os.MkdirAll(filepath.Join(r.cache, d), 0o755); err != nil {
 			return res, err
 		}
@@ -170,14 +178,36 @@ func (r *run) sortedWarnings() []piece.Warning {
 	return w
 }
 
+// probe asks each renderer that implements Prober, once per cut, whether it runs on this host (S2).
+func (r *run) probe(ctx context.Context) {
+	r.probes = map[string]error{}
+	env := r.env("")
+	for _, sc := range r.p.Scenes {
+		for _, rd := range scene.Renderers(sc.Form) {
+			if _, done := r.probes[rd.Name()]; done {
+				continue
+			}
+			var err error
+			if pr, ok := rd.(scene.Prober); ok {
+				err = pr.Probe(ctx, env)
+			}
+			r.probes[rd.Name()] = err
+		}
+	}
+}
+
+func (r *run) usable(rd scene.Renderer) bool { return r.probes[rd.Name()] == nil }
+
 // plan resolves every scene's voice, pad, renderer, source, captions and keys.
 func (r *run) plan(ctx context.Context, ws workspace.Workspace, series workspace.Series) error {
 	pieceDir, _ := filepath.Abs(filepath.Dir(r.p.File))
 	source := r.o.Source
 	if source == nil {
 		synth := narrate.Synth{Template: r.o.Config.Synth, VoicesDir: r.o.Config.VoicesDir, FFmpeg: r.ff}
-		source = func(narrate.Narration) narrate.Source { return synth }
+		source = func(narrate.Narration, func(string)) narrate.Source { return synth }
 	}
+	r.probe(ctx)
+	unavailable := map[string]bool{}
 	for i, sc := range r.p.Scenes {
 		voice := r.p.ResolveVoice(sc, series.Voice, r.o.Config.DefaultVoice)
 		if voice == "" {
@@ -187,17 +217,24 @@ func (r *run) plan(ctx context.Context, ws workspace.Workspace, series workspace
 		fid, _ := scene.ParseFidelity(sc.Fidelity)
 		pl := plan{idx: i, sc: sc, pad: r.p.ResolvePad(sc)}
 		pl.scene = scene.Scene{ID: sc.ID, Form: sc.Form, Fidelity: fid, Visual: sc.Visual, Dir: pieceDir}
-		pl.rend, pl.delivers = scene.Lookup(sc.Form, fid, nil)
-		for _, path := range pl.rend.Check(pl.scene) {
+		pl.rend, pl.delivers = scene.Lookup(sc.Form, fid, r.usable)
+		r.warnUnavailable(sc, fid, pl.delivers, unavailable)
+		for _, path := range scene.Unknown(pl.scene) {
 			r.warn(sc.VisualPos(path), "scene %q: unknown field %q in its visual ignored", sc.ID, path)
 		}
-		env := r.env("")
-		var err error
-		if pl.rendKey, err = pl.rend.Key(ctx, pl.scene, env); err != nil {
+		rendKey, err := pl.rend.Key(ctx, pl.scene, r.env(""))
+		if err != nil {
 			return fmt.Errorf("scene %s: %w", sc.ID, err)
 		}
+		pl.vin = visualInput{
+			Form: sc.Form, Visual: sc.Visual, Renderer: pl.rend.Name(), Delivers: pl.delivers.String(),
+			RendKey: rendKey, Fonts: fonts.Digest(),
+		}
+		if t, ok := pl.rend.(scene.Timer); ok {
+			pl.timed = t.Timed(pl.scene)
+		}
 		pl.nar = narrate.Narration{Piece: r.p.Name, Scene: sc.ID, Text: piece.Speech(sc.Narration), Voice: voice}
-		pl.src = source(pl.nar)
+		pl.src = source(pl.nar, func(msg string) { r.warn(sc.Pos, "scene %q: %s", sc.ID, msg) })
 		if pl.nar.Text != "" {
 			pl.nkey = pl.src.Key(pl.nar)
 		}
@@ -205,11 +242,13 @@ func (r *run) plan(ctx context.Context, ws workspace.Workspace, series workspace
 		if mode == piece.CaptionsOn || mode == piece.CaptionsAuto && pl.src.Synthetic() {
 			pl.caption = piece.Caption(sc.Narration)
 		}
-		pl.key = segmentKey(keyInput{
-			ID: sc.ID, Form: sc.Form, Fidelity: sc.Fidelity, Visual: sc.Visual,
-			Renderer: pl.rend.Name(), Delivers: pl.delivers.String(), RendKey: pl.rendKey,
-			Narration: pl.nkey, Caption: pl.caption, Pad: pl.pad, FFmpeg: r.ff.Version, Fonts: fonts.Digest(),
-		})
+		pl.kin = keyInput{
+			ID:        sc.ID,
+			Narration: pl.nkey, Caption: pl.caption, Pad: pl.pad, FFmpeg: r.ff.Version,
+		}
+		if !pl.timed { // a timed visual's key waits for the narration's length
+			pl.setKeys(nil)
+		}
 		r.plans = append(r.plans, pl)
 	}
 	r.lines = make([]string, len(r.plans))
@@ -217,11 +256,40 @@ func (r *run) plan(ctx context.Context, ws workspace.Workspace, series workspace
 	return nil
 }
 
+// setKeys sets the visual's key, from the input and the scene's timing if the visual reads it, and the segment's.
+func (pl *plan) setKeys(t *scene.Timing) {
+	in := pl.vin
+	if pl.timed {
+		in.Timing = t
+	}
+	pl.vkey = visualKey(in)
+	pl.kin.Visual = pl.vkey
+	pl.key = segmentKey(pl.kin)
+}
+
+// warnUnavailable warns once per cut of each renderer above the one that serves the scene whose probe failed (S2).
+func (r *run) warnUnavailable(sc piece.Scene, want, got scene.Fidelity, seen map[string]bool) {
+	skip := map[string]bool{}
+	for {
+		rd, f := scene.Lookup(sc.Form, want, func(x scene.Renderer) bool { return !skip[x.Name()] })
+		if f == scene.Proxy || r.usable(rd) {
+			return
+		}
+		skip[rd.Name()] = true
+		if !seen[rd.Name()] {
+			seen[rd.Name()] = true
+			r.warn(sc.Pos, "renderer %s is unavailable (%v); scenes of form %q use %s fidelity",
+				rd.Name(), media.Tail(r.probes[rd.Name()].Error()), sc.Form, got)
+		}
+	}
+}
+
 func (r *run) env(work string) scene.Env {
 	return scene.Env{Fonts: r.fonts, FFmpeg: r.ff, Work: work}
 }
 
 func (r *run) segPath(key string) string { return filepath.Join(r.cache, "segments", key+".mp4") }
+func (r *run) visPath(key string) string { return filepath.Join(r.cache, "visuals", key) }
 func (r *run) narPath(key string) string { return filepath.Join(r.cache, "narration", key+".wav") }
 
 // renderAll renders the missing segments on jobs workers and logs one line per scene in scene order.
@@ -252,7 +320,7 @@ func (r *run) renderAll(ctx context.Context, jobs int) (rendered, cached int, er
 					fail(err)
 					continue
 				}
-				if state == "rendered" {
+				if state != "cached" {
 					nr.Add(1)
 				} else {
 					nc.Add(1)
@@ -285,18 +353,40 @@ func (r *run) finish(i int, dur time.Duration, state string) {
 	}
 }
 
-// doScene makes the scene's segment, unless it is cached.
+// doScene makes the scene's segment, unless it is cached. The state is "cached", "re-encoded" when the cache held
+// the visual, or "rendered".
 func (r *run) doScene(ctx context.Context, pl *plan) (state string, dur time.Duration, err error) {
+	if pl.timed {
+		// The visual's key holds the timing, so the narration comes first.
+		_, n, err := r.narrationOf(ctx, pl)
+		if err != nil {
+			return "", 0, err
+		}
+		pl.setKeys(timingOf(pl.sc.Narration, n, pl.pad))
+	}
 	seg := r.segPath(pl.key)
 	if _, statErr := os.Stat(seg); statErr == nil && !r.o.Fresh {
+		r.repeat(pl, pl.vkey)
 		dur, err = r.ff.Duration(ctx, seg)
 		return "cached", dur, err
 	}
-	if err = r.render(ctx, pl, seg); err != nil {
+	renderedVisual, err := r.render(ctx, pl)
+	if err != nil {
 		return "", 0, err
 	}
-	dur, err = r.ff.Duration(ctx, seg)
-	return "rendered", dur, err
+	dur, err = r.ff.Duration(ctx, r.segPath(pl.key))
+	if renderedVisual {
+		return "rendered", dur, err
+	}
+	return "re-encoded", dur, err
+}
+
+// narrationOf returns the narration's WAV and length, or "" and 0 for a silent scene.
+func (r *run) narrationOf(ctx context.Context, pl *plan) (string, time.Duration, error) {
+	if pl.nkey == "" {
+		return "", 0, nil
+	}
+	return r.narration(ctx, pl)
 }
 
 // narration yields the scene's narration WAV and its length, synthesising it once per run.
@@ -348,7 +438,7 @@ func (r *run) assemble(ctx context.Context, out string) (string, error) {
 		if pl.nkey != "" {
 			keys = append(keys, "narration "+pl.nkey)
 		}
-		keys = append(keys, "segment "+pl.key)
+		keys = append(keys, "visual "+pl.vkey, "segment "+pl.key)
 	}
 	sort.Strings(keys)
 	if err := writeFile(filepath.Join(r.cache, "pieces", r.p.Name+".keys"), []byte(strings.Join(keys, "\n")+"\n")); err != nil {
@@ -370,7 +460,7 @@ func writeFile(path string, data []byte) error {
 	return nil
 }
 
-// prune removes every narration and segment file that no piece's last cut names.
+// prune removes every narration, visual and segment file that no piece's last cut names.
 func (r *run) prune() error {
 	keep := map[string]bool{}
 	files, _ := filepath.Glob(filepath.Join(r.cache, "pieces", "*.keys"))
@@ -385,15 +475,12 @@ func (r *run) prune() error {
 			}
 		}
 	}
-	for kind, ext := range map[string]string{"narration": ".wav", "segment": ".mp4"} {
-		dir := "narration"
-		if kind == "segment" {
-			dir = "segments"
-		}
+	for kind, dir := range map[string]string{"narration": "narration", "visual": "visuals", "segment": "segments"} {
 		entries, _ := os.ReadDir(filepath.Join(r.cache, dir))
 		for _, e := range entries {
 			name := e.Name()
-			if strings.HasSuffix(name, ext) && !strings.Contains(name, ".part") && keep[kind+" "+strings.TrimSuffix(name, ext)] {
+			stem, _, _ := strings.Cut(name, ".")
+			if !strings.Contains(name, ".part") && keep[kind+" "+stem] {
 				continue
 			}
 			os.Remove(filepath.Join(r.cache, dir, name))

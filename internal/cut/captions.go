@@ -6,6 +6,7 @@ import (
 
 	"github.com/nbyoung/tudeo/internal/fonts"
 	"github.com/nbyoung/tudeo/internal/piece"
+	"github.com/nbyoung/tudeo/internal/scene"
 )
 
 // Caption strip geometry and colours (D4).
@@ -81,4 +82,31 @@ func Pages(caption string, narration, hold time.Duration) []Page {
 		}
 	}
 	return pages
+}
+
+// CueTimes places each [[cue]] of the narration at ceil30(n × s / S) from the start of the segment, by the rule of
+// the caption pages: s is the number of spoken words before the cue, S the spoken words in the narration and n the
+// narration's duration (S3). A cue named twice keeps its first place.
+func CueTimes(narration string, n time.Duration) map[string]time.Duration {
+	caption := piece.Caption(narration)
+	cues := map[string]time.Duration{}
+	total := spokenWords(protectCues(caption))
+	for _, m := range piece.CueRe().FindAllStringIndex(caption, -1) {
+		name := strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(caption[m[0]:m[1]], "[["), "]]"))
+		if _, dup := cues[name]; dup {
+			continue
+		}
+		var at time.Duration
+		if total > 0 {
+			s := min(spokenWords(protectCues(caption[:m[0]])), total)
+			at = ceil30(n * time.Duration(s) / time.Duration(total))
+		}
+		cues[name] = at
+	}
+	return cues
+}
+
+// timingOf returns a scene's Timing from its narration, the narration's length and its pad (S3).
+func timingOf(narration string, n, pad time.Duration) *scene.Timing {
+	return &scene.Timing{Narration: n, Hold: ceil30(n + pad), Cues: CueTimes(narration, n)}
 }

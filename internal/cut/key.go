@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"time"
+
+	"github.com/nbyoung/tudeo/internal/scene"
 )
 
-// CacheVersion rises with every change to rendering or to the cache layout (D8). The layout differs from the
-// prototype's, so it starts at 2.
-const CacheVersion = 2
+// CacheVersion rises with every change to rendering or to the cache layout (D8). Version 2 differs from the
+// prototype's layout; version 3 caches each visual apart from its segment (S12).
+const CacheVersion = 3
 
 // Output format (M5), part of every segment key.
 const (
@@ -17,38 +19,63 @@ const (
 	fps    = 30
 )
 
-// keyInput is what a segment's key hashes (D8). The scene's position, its unknown fields and its YAML
+// visualInput is what a visual's key hashes (S12). The scene's id and position, its unknown fields, its YAML
+// formatting and its narration stay out, and so does its Timing unless the renderer reads it.
+type visualInput struct {
+	Form     string
+	Visual   map[string]any
+	Renderer string
+	Delivers string
+	RendKey  string
+	Fonts    string
+	Timing   *scene.Timing // nil unless the renderer's Timed returns true
+}
+
+// visualKey returns the first 16 hexadecimal digits of the SHA-256 of the canonical JSON of the input.
+func visualKey(in visualInput) string {
+	doc := map[string]any{
+		"version":  CacheVersion,
+		"form":     in.Form,
+		"visual":   jsonSafe(in.Visual),
+		"renderer": map[string]any{"name": in.Renderer, "delivers": in.Delivers, "key": in.RendKey},
+		"fonts":    in.Fonts,
+	}
+	if t := in.Timing; t != nil {
+		cues := map[string]string{}
+		for k, d := range t.Cues {
+			cues[k] = d.String()
+		}
+		doc["timing"] = map[string]any{"narration": t.Narration.String(), "hold": t.Hold.String(), "cues": cues}
+	}
+	return hash(doc)
+}
+
+// keyInput is what a segment's key hashes (D8, S12). The scene's position, its unknown fields and its YAML
 // formatting stay out.
 type keyInput struct {
 	ID        string
-	Form      string
-	Fidelity  string
-	Visual    map[string]any
-	Renderer  string
-	Delivers  string
-	RendKey   string
+	Visual    string // the visual's key; it holds the form and the fidelity delivered
 	Narration string
 	Caption   string
 	Pad       time.Duration
 	FFmpeg    string
-	Fonts     string
 }
 
-// SegmentKey returns the first 16 hexadecimal digits of the SHA-256 of the canonical JSON of the input.
+// segmentKey returns the first 16 hexadecimal digits of the SHA-256 of the canonical JSON of the input.
 func segmentKey(in keyInput) string {
-	doc := map[string]any{
-		"version": CacheVersion,
-		"format":  format,
-		"scene": map[string]any{
-			"id": in.ID, "form": in.Form, "fidelity": in.Fidelity, "visual": jsonSafe(in.Visual),
-		},
-		"renderer":  map[string]any{"name": in.Renderer, "delivers": in.Delivers, "key": in.RendKey},
+	return hash(map[string]any{
+		"version":   CacheVersion,
+		"format":    format,
+		"scene":     in.ID,
+		"visual":    in.Visual,
 		"narration": in.Narration,
 		"caption":   in.Caption,
 		"pad":       in.Pad.String(),
 		"ffmpeg":    in.FFmpeg,
-		"fonts":     in.Fonts,
-	}
+	})
+}
+
+func hash(doc map[string]any) string {
 	b, err := json.Marshal(doc) // encoding/json sorts object keys, so the document is canonical
 	if err != nil {
 		panic("cut: key document does not marshal: " + err.Error())

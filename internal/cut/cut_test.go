@@ -568,7 +568,7 @@ func (s testSource) Synthetic() bool { return s.synthetic }
 func TestAutoCaptionsFollowTheSource(t *testing.T) {
 	e := newEnv(t)
 	synth := narrate.Synth{Template: e.cfg.Synth, VoicesDir: e.cfg.VoicesDir, FFmpeg: needFFmpeg(t)}
-	recorded := func(narrate.Narration) narrate.Source { return testSource{synth, false} }
+	recorded := func(narrate.Narration, func(string)) narrate.Source { return testSource{synth, false} }
 	yaml := scenes("auto", 2, narrOf)
 	a := e.must(yaml, Options{Source: recorded})
 	if a.Rendered != 2 {
@@ -591,28 +591,21 @@ func TestAutoCaptionsFollowTheSource(t *testing.T) {
 	}
 }
 
-// T11: each input of D8 changes the key; position, unknown fields and formatting are not inputs.
+// T11: each input of D8 and S12 changes the key; position, unknown fields and formatting are not inputs.
 func TestSegmentKey(t *testing.T) {
-	base := keyInput{ID: "a", Form: "text", Fidelity: "", Visual: map[string]any{"heading": "H", "points": []any{"x", 1}},
-		Renderer: "proxy/1", Delivers: "proxy", Narration: "n1", Caption: "cap", Pad: 600 * time.Millisecond,
-		FFmpeg: "ffmpeg version 7", Fonts: "f1"}
+	base := keyInput{ID: "a", Visual: "v1", Narration: "n1", Caption: "cap",
+		Pad: 600 * time.Millisecond, FFmpeg: "ffmpeg version 7"}
 	k := segmentKey(base)
 	if len(k) != 16 || k != segmentKey(base) {
 		t.Fatalf("key %q", k)
 	}
 	mut := map[string]func(*keyInput){
 		"id":        func(i *keyInput) { i.ID = "b" },
-		"form":      func(i *keyInput) { i.Form = "vector" },
-		"fidelity":  func(i *keyInput) { i.Fidelity = "sketch" },
-		"visual":    func(i *keyInput) { i.Visual = map[string]any{"heading": "H2"} },
-		"renderer":  func(i *keyInput) { i.Renderer = "proxy/2" },
-		"delivers":  func(i *keyInput) { i.Delivers = "sketch" },
-		"rendkey":   func(i *keyInput) { i.RendKey = "digest" },
+		"visual":    func(i *keyInput) { i.Visual = "v2" },
 		"narration": func(i *keyInput) { i.Narration = "n2" },
 		"caption":   func(i *keyInput) { i.Caption = "" },
 		"pad":       func(i *keyInput) { i.Pad = time.Second },
 		"ffmpeg":    func(i *keyInput) { i.FFmpeg = "ffmpeg version 8" },
-		"fonts":     func(i *keyInput) { i.Fonts = "f2" },
 	}
 	for name, f := range mut {
 		c := base
@@ -621,12 +614,38 @@ func TestSegmentKey(t *testing.T) {
 			t.Errorf("%s does not change the key", name)
 		}
 	}
+}
+
+// T11 (visual half): each input of S12 changes the visual key; the timing counts when a renderer reads it.
+func TestVisualKey(t *testing.T) {
+	base := visualInput{Form: "text", Visual: map[string]any{"heading": "H", "points": []any{"x", 1}},
+		Renderer: "proxy/1", Delivers: "proxy", Fonts: "f1"}
+	k := visualKey(base)
+	if len(k) != 16 || k != visualKey(base) {
+		t.Fatalf("key %q", k)
+	}
+	mut := map[string]func(*visualInput){
+		"form":     func(i *visualInput) { i.Form = "vector" },
+		"visual":   func(i *visualInput) { i.Visual = map[string]any{"heading": "H2"} },
+		"renderer": func(i *visualInput) { i.Renderer = "proxy/2" },
+		"delivers": func(i *visualInput) { i.Delivers = "sketch" },
+		"rendkey":  func(i *visualInput) { i.RendKey = "digest" },
+		"fonts":    func(i *visualInput) { i.Fonts = "f2" },
+		"timing":   func(i *visualInput) { i.Timing = &scene.Timing{Narration: time.Second} },
+	}
+	for name, f := range mut {
+		c := base
+		f(&c)
+		if visualKey(c) == k {
+			t.Errorf("%s does not change the key", name)
+		}
+	}
 	// Map order and non-string keys do not matter.
 	a := base
 	a.Visual = map[string]any{"b": 1, "a": map[any]any{1: "x", 2: "y"}}
 	b := base
 	b.Visual = map[string]any{"a": map[any]any{2: "y", 1: "x"}, "b": 1}
-	if segmentKey(a) != segmentKey(b) {
+	if visualKey(a) != visualKey(b) {
 		t.Error("map order changes the key")
 	}
 }
