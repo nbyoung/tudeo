@@ -779,3 +779,10 @@ the visual cached under an unchanged visual key, and re-encodes the old visual. 
   field and holds instead a digest of the caption strip's style, the theme's caption slots and their face, only when
   the cut draws a themed strip (A9). The code arrives with `Env.Theme` in a214's implementation (S11), and a214's
   tests cover both keys.
+
+The review of 043c's mockup finds that S6 stops at `takes/`, which 043c's narration takes, 6ad6's capture takes and
+d28b share. The owner rules on 2026-12-16:
+
+- **S14, the takes layout.** A piece's takes live in `<media_root>/<media>/takes/<piece>/`; piece names are unique
+  within a workspace (6d63 M4), so no two pieces share a directory. 043c's design names the files within it, and
+  6ad6's capture takes follow the same naming.
