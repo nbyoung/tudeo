@@ -597,3 +597,173 @@ release cuts with recorded narration need no caption to make up for a synthetic 
 and rules it as the text states it, on 2026-12-14. On Q1, the owner's question confirms that
 embedding leaves `tudeo` under MIT: the fonts' licence is permissive, binds only the fonts, and asks for its notice
 with every copy, which D5 and the implementation notes provide.
+
+## Seam amendments (2026-12-15)
+
+Eleven form and neighbouring tasks reached mockup on 2026-12-14 and 2026-12-15, and nine of them ask for changes to
+D1's renderer seam or D9's selector. The implementation review found two more problems, in how a cut handles a failed
+render. The owner rules twelve amendments, S1 to S12, each as recommended, on 2026-12-15. They bind this design and
+every design that requires it at design. Each amendment names the mockup trade-offs it settles.
+
+### The seam as amended
+
+```go
+package scene
+
+// Stage is the part of the frame where a renderer above proxy puts everything the viewer must see (S4).
+// A background may extend below it, under the caption strip.
+var Stage = image.Rect(0, 0, 1920, 820)
+
+// Timing places a scene's events in time, from the start of its segment (S3).
+type Timing struct {
+	Narration time.Duration            // the narration's length; 0 without narration
+	Hold      time.Duration            // ceil30(Narration + pad): the scene's length unless the visual runs longer
+	Cues      map[string]time.Duration // each [[cue]] at ceil30(Narration × s / S), the rule of D6's caption pages
+}
+
+// Source is a source the scene cites: its name in the piece, where it lives, and the cited commit (S5).
+type Source struct {
+	Name, URL, Commit string
+}
+
+// Scene is what a renderer sees of one scene.
+type Scene struct {
+	ID       string
+	Form     string
+	Fidelity Fidelity       // the fidelity the piece requests
+	Visual   map[string]any // the visual block as YAML decodes it; nil when absent
+	Dir      string         // the piece file's directory, against which a relative source resolves
+	Sources  []Source       // the sources the scene cites (S5); 082b adds it
+	Timing   *Timing        // set for Render alone; nil during Check, Key and Timed (S3)
+}
+
+// Env holds what every renderer may use.
+type Env struct {
+	Fonts  *fonts.Set
+	FFmpeg *media.FFmpeg
+	Work   string                 // a scratch directory of this render alone, removed after it
+	Warn   func(path, msg string) // a warning about the visual; the cut adds the position
+	Theme  *motif.Theme           // the resolved theme, never nil (S5); a214 adds it and defines its type
+	Media  string                 // the resolved media directory, holding takes/, photos/ and clips/ (S5, S6)
+}
+
+// Output is a rendered visual.
+type Output struct {
+	Path     string        // a 1920×1080 PNG, or an MP4 holding one H.264 stream at 1920×1080 and 30 fps
+	Duration time.Duration // 0 for a still; the clip's own length otherwise
+	Sound    *float64      // the gain in dB at which the cut mixes the clip's own audio under the narration; nil mutes it (S7); d28b adds it
+}
+
+// A Prober reports whether a renderer can run on this host, such as whether its tools are present (S2).
+type Prober interface {
+	Probe(ctx context.Context, env Env) error
+}
+
+// A Timer reports whether a scene's visual depends on its Timing (S12). A renderer without the method reads none.
+type Timer interface {
+	Timed(s Scene) bool
+}
+
+// Lookup returns the renderer registered for the form at the highest fidelity not above f for which usable
+// returns true, and the fidelity it delivers. It falls back to the proxy renderer (S2).
+func Lookup(form string, f Fidelity, usable func(Renderer) bool) (Renderer, Fidelity)
+
+// Renderers returns every renderer that serves the form, the proxy renderer included (S1).
+func Renderers(form string) []Renderer
+```
+
+`Renderer` keeps its four methods. In `internal/cut`, the selector gains a warning function (S10):
+
+```go
+package cut
+
+// SourceFunc chooses the narration source of a scene (D9). It reports a problem, such as a stale take, through warn,
+// and the cut adds the scene's position.
+type SourceFunc func(n narrate.Narration, warn func(msg string)) narrate.Source
+```
+
+### The amendments
+
+- **S1, unknown fields.** The cut warns of a field in the visual block that no renderer serving the form knows: a
+  field is unknown when every renderer from `Renderers` returns it from `Check`. A scene at proxy fidelity that already
+  states a sketch renderer's fields draws no warning, and no form task extends the proxy renderer's known fields. The
+  per-form schemas of 6d63 replace this rule when they land (A1, 6d63 M6). Settles 082b's and 38b5's request.
+- **S2, availability.** A renderer that implements `Prober` is probed once per cut, before planning. `Lookup` skips a
+  renderer whose probe fails, so its scenes go to the next lower fidelity, not straight to proxy, and the cut warns
+  once per renderer, naming the form and the fidelity its scenes get. `tudeo doctor` (6e8c) reports from the same
+  probes. A missing tool therefore no longer reaches the fallback, and A4 changes accordingly. Settles 6e8c M5.
+- **S3, timing.** The cut fills `Scene.Timing` after it has the narration and before it calls `Render`. Cue times
+  follow word position (TQ5) by D6's rule, so a take (043c) moves them through its own length. A renderer that finds no
+  time for a cue its visual names, because an edit removed the marker, warns through `Env.Warn` and places the event at
+  the scene's start. The first form that renders states, as 38b5 and 6ad6 do, adds a helper to `scene` that turns
+  stills, each labelled by a cue, into a clip of the scene's hold. Settles 38b5 M7 (against its recommendation),
+  0ed2 M8, 6ad6 M3, d28b M6 and the timing half of 082b M6.
+- **S4, the stage.** A renderer above proxy keeps everything the viewer must see within `Stage`, at every captions
+  setting; the band from 820 to 1080 belongs to the caption strip and reads as a lower margin when no caption shows.
+  A captions toggle therefore re-encodes and never re-records or re-captures. Settles 38b5 M4, 082b M7, 6ad6 M9, the
+  box of 0ed2 M8, and the box of d28b M3.
+- **S5, resources.** `Env.Theme` arrives with a214, which defines its type, and D8's segment key gains a `theme`
+  field holding the theme's digest above proxy and nothing at proxy (a214 M8 (a)). `Env.Media` holds the media
+  directory of S6. `Scene.Sources` lists the sources the scene cites with their URLs and commits, so `sources` takes
+  effect through the renderers that read it, and A7 changes. A renderer folds into its `Key` whatever it reads from
+  these fields: a file's digest, a commit. Settles a214 M8 and 082b M4's seam need.
+- **S6, the media directory.** Each machine's configuration states `media_root`. A `media` field, resolved from the
+  scene's piece, its series or the programme, by default the programme's name, names a directory beneath that root,
+  which holds `takes/`, `photos/` and `clips/`. The repository names no machine's layout, and one backed-up directory
+  serves a programme. Settles 043c M1 and d28b M1.
+- **S7, sound.** A clip may carry its own audio, which the cut mixes under the narration at `Output.Sound` dB where it
+  pads the narration today. The cut alone owns the segment's audio. d28b M7 decides the scene field and its default.
+- **S8, the fallback's key.** A segment that falls back to the proxy card is cached under the key of the renderer that
+  delivered it, the proxy's. The next cut misses, retries the failed renderer, and warns again while the fault lasts.
+- **S9, repeated warnings.** The cut stores the warnings a render raises beside the cache entry it produces, as the
+  path within the visual and the message, and repeats them whenever a cut uses that entry, with the scene's current
+  position. Pruning removes them with their entry. The same inputs give the same warnings, cached or not.
+- **S10, selector warnings.** `SourceFunc` receives a warning function. Selection happens while the cut plans, so its
+  warnings repeat on every cut. Settles the seam half of 043c M4.
+- **S11, where the code lands.** The fcb6 implementation takes the parts that belong to the cut and need no other
+  task's types, before unit and integrate: `Stage`, `Timing` and its filling, `Prober` with the new `Lookup`,
+  `Renderers` and S1's check, S8's key, S9's stored warnings, S10's warning function, and S12's visual cache. The
+  rest arrives with the task that defines its content: `Env.Theme` with a214, `Env.Media` and `media_root` with the
+  first of 043c, 6ad6 and d28b to reach implementation, `Scene.Sources` with 082b, and `Output.Sound` with d28b.
+- **S12, the visual cache.** The cut caches each rendered visual apart from its segment, under a visual key: the
+  scene's form, the visual block, the renderer's name and key, the fidelity it delivers, the fonts' digest, and the
+  `Timing` only when the renderer's `Timed` returns true. The segment key holds the visual key in place of those
+  fields, beside the narration key, the caption, the pad and the `ffmpeg` version, and `CacheVersion` rises to 3. A
+  narration edit therefore re-renders only a visual that reads its timing; any other visual stays cached and its
+  segment re-encodes. The cache gains `visuals/`, and each piece's `.keys` file lists visual keys beside segment keys,
+  so D8's pruning covers both. The owner raises the question of producers' script edits, which the workflow expects
+  from the first scratch cut (DESCRIPTION.md § 7, stages 3 and 4).
+
+Three effects of script edits need no further ruling. A deleted cue warns (S3). A take whose words change gives way
+to the synthetic voice with a warning (043c M4, S10), so producers settle the words before they record. And an agent
+that refines a piece starts from the piece as it stands and keeps the producer's words (8f24).
+
+### Tests
+
+The amendments add tests to the fcb6 implementation, with a test renderer registered for a form of its own:
+
+- T24: an unknown field counts only when no renderer of the form knows it (S1).
+- T25: a renderer whose probe fails gives way to the next lower fidelity, with one warning per cut (S2).
+- T26: `Timing` reaches `Render` with cue times by word position, and is nil during `Check` and `Key` (S3).
+- T27: a fallback segment is cached under the proxy's key; the next cut retries and warns again (S8).
+- T28: a cut that reuses a cached entry repeats its warnings at the scene's current position (S9).
+- T29: a selector's warning reaches the result with the scene's position (S10).
+- T30: a narration edit re-encodes the segment of an untimed visual without rendering the visual, and re-renders a
+  timed one (S12).
+
+## Implementation review (2026-12-15)
+
+The implementation lands at `1439b06`. Its departures from the design, all accepted:
+
+- `Env` gains `Warn` and the nil-safe `Warnf`, so a renderer can warn of a field of the wrong shape (D1, D12).
+- `Synth` holds the `ffmpeg` handle and checks that the synthesiser wrote audio of positive length (D7, D12).
+- `cut.Options` gains `Source`, the selector of D9, so 043c and tests replace it without a package variable.
+- A still's segment converts the PNG once and repeats the frame (`format=yuv420p,loop=loop=-1:size=1,fps=30`), which
+  costs far less than decoding the PNG per frame.
+- A text scene counts as having no visual only when its heading, subheading and points are all empty.
+- The cache lock uses `flock`, so `tudeo` builds for Unix alone, which § 10's hosts already are (TQ9).
+- The fallback is cached under the failed renderer's key, and a render warning prints only in the cut that renders.
+  S8 and S9 replace both behaviours.
+
+The fonts match the upstream DejaVu 2.37 archive byte for byte. Every test, T1 to T23, passes, and CI passes. P1 takes
+27.5 s against 30, P2 4.8 s against 8, and P3 0.7 s against 3.
