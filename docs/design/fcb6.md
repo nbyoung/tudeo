@@ -767,3 +767,15 @@ The implementation lands at `1439b06`. Its departures from the design, all accep
 
 The fonts match the upstream DejaVu 2.37 archive byte for byte. Every test, T1 to T23, passes, and CI passes. P1 takes
 27.5 s against 30, P2 4.8 s against 8, and P3 0.7 s against 3.
+
+## Seam amendment (2026-12-16)
+
+The review of a214's mockup finds that S12 undoes part of S5. S5 puts the theme's digest in the segment key, but S12
+moves the visual's inputs into a visual key that holds no theme. A theme edit therefore changes the segment key, finds
+the visual cached under an unchanged visual key, and re-encodes the old visual. The owner rules on 2026-12-16:
+
+- **S13, the theme in the keys.** The visual key holds the theme's digest above proxy and nothing at proxy, so a
+  theme edit re-renders every styled visual and leaves every proxy card cached. The segment key drops S5's `theme`
+  field and holds instead a digest of the caption strip's style, the theme's caption slots and their face, only when
+  the cut draws a themed strip (A9). The code arrives with `Env.Theme` in a214's implementation (S11), and a214's
+  tests cover both keys.
