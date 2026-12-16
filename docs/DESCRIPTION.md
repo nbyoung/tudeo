@@ -414,7 +414,7 @@ The walking skeleton comes first, and each form's renderer then climbs the fidel
 |---|---|---|
 | 1 | [`fcb6`](../.tableaux/tasks/fcb6.yaml) **Walking skeleton** | Piece YAML to scratch cut: `piper` narration over proxy cards, assembled by `ffmpeg`, for one real Tableaux piece |
 | 2 | [`6d63`](../.tableaux/tasks/6d63.yaml) **Tudeo languages** | YAML schemas for brand, theme, programme, series and piece, and `tudeo check` |
-| 3 | [`a214`](../.tableaux/tasks/a214.yaml) **Visual motifs** | Brand and theme application across every form; Tableaux and OKOS motifs |
+| 3 | [`a214`](../.tableaux/tasks/a214.yaml) **Visual motifs** | Brand and theme application across every form, proved on neutral fixtures; each programme's motifs live in its production repository |
 | 4 | [`8f24`](../.tableaux/tasks/8f24.yaml) **Extraction brief** | `tudeo brief extract` and its prompt, producing a usable first piece from a subject |
 | 5 | [`38b5`](../.tableaux/tasks/38b5.yaml) **Text scenes** | Styled title, section and point cards |
 | 6 | [`082b`](../.tableaux/tasks/082b.yaml) **Terminal scenes** | Static and interactive terminal forms, on VHS 2 tapes or CVT directly |
@@ -424,8 +424,8 @@ The walking skeleton comes first, and each form's renderer then climbs the fidel
 | 10 | [`043c`](../.tableaux/tasks/043c.yaml) **Narration takes** | Recording guidance, take placement and captions |
 | 11 | [`3fac`](../.tableaux/tasks/3fac.yaml) **Content audit** | `tudeo audit`, its brief and its record |
 | 12 | [`6e8c`](../.tableaux/tasks/6e8c.yaml) **Platform support** | Debian native and WSL2 with WSLg; Windows-side OBS controlled from WSL2 |
-| 13 | [`cd86`](../.tableaux/tasks/cd86.yaml) **Tableaux series** | The first series, produced with Tudeo in its own production repository (TQ7) |
-| 14 | [`78c5`](../.tableaux/tasks/78c5.yaml) **OKOS series** | The second series |
+| 13 | [`cd86`](../.tableaux/tasks/cd86.yaml) **Tableaux series** | The first series, produced with Tudeo in its production repository, [`tableaux-media`](https://github.com/nbyoung/tableaux-media) (TQ7), which also holds the Tableaux brand and theme |
+| 14 | [`78c5`](../.tableaux/tasks/78c5.yaml) **OKOS series** | The second series, produced in `okos-media` on the OKOS Foundation's forge, which also holds the OKOS brand, its themes and its marks |
 | 15 | [`1caa`](../.tableaux/tasks/1caa.yaml) **Refinement brief** | `tudeo brief refine` and its prompt, raising chosen scenes' fidelity while keeping the producer's words |
 
 ### 15.2 Contributions
