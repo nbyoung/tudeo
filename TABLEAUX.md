@@ -21,6 +21,7 @@ Legend: `tabloio gates`.
 | [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
+| [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief | ⚪ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
 
 ❔ undefined · 📝 defined · 📌 mockup · 🔧 function · 📐 design · 🧱 implementation · 📏 unit · 🔗 integrate · 🌍 validate · 🚀 release · ⚪ undefined · 🟢 nominal · ⛔ blocked · 👓 review · 🤖 an agent contributes · 👀 a reviewer accepts.
 
@@ -42,5 +43,6 @@ Legend: `tabloio gates`.
 | `3fac` | 2026-12-14 | The mockup in docs/mockups/3fac awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `6e8c` | 2026-12-14 | The mockup in docs/mockups/6e8c awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `cd86` `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
+| `1caa` | 2026-12-16 |  |  |
 
 Command: `tabloio tableau --ref main --window 1 --level glance`
