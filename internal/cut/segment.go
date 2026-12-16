@@ -86,7 +86,7 @@ func (r *run) visual(ctx context.Context, pl *plan, work string) (scene.Output, 
 	if ctx.Err() != nil {
 		return scene.Output{}, ctx.Err()
 	}
-	prox, _ := scene.Lookup(pl.scene.Form, scene.Proxy)
+	prox, _ := scene.Lookup(pl.scene.Form, scene.Proxy, nil)
 	if prox == nil || prox.Name() == pl.rend.Name() {
 		return scene.Output{}, fmt.Errorf("scene %s: %w", pl.sc.ID, err)
 	}

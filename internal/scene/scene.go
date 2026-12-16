@@ -4,6 +4,8 @@ package scene
 import (
 	"context"
 	"fmt"
+	"image"
+	"sort"
 	"sync"
 	"time"
 
@@ -44,6 +46,17 @@ func (f Fidelity) String() string {
 	return names[f]
 }
 
+// Stage is the part of the frame where a renderer above proxy puts everything the viewer must see (S4).
+// A background may extend below it, under the caption strip.
+var Stage = image.Rect(0, 0, 1920, 820)
+
+// Timing places a scene's events in time, from the start of its segment (S3).
+type Timing struct {
+	Narration time.Duration            // the narration's length; 0 without narration
+	Hold      time.Duration            // ceil30(Narration + pad): the scene's length unless the visual runs longer
+	Cues      map[string]time.Duration // each [[cue]] at ceil30(Narration × s / S), the rule of D6's caption pages
+}
+
 // Scene is what a renderer sees of one scene.
 type Scene struct {
 	ID       string
@@ -51,6 +64,7 @@ type Scene struct {
 	Fidelity Fidelity       // the fidelity the piece requests
 	Visual   map[string]any // the visual block as YAML decodes it; nil when absent
 	Dir      string         // the piece file's directory, against which a relative source resolves
+	Timing   *Timing        // set for Render alone; nil during Check, Key and Timed (S3)
 }
 
 // Env holds what every renderer may use. Later tasks add fields, such as the theme (a214).
@@ -91,6 +105,16 @@ type Renderer interface {
 	Render(ctx context.Context, s Scene, env Env) (Output, error)
 }
 
+// A Prober reports whether a renderer can run on this host, such as whether its tools are present (S2).
+type Prober interface {
+	Probe(ctx context.Context, env Env) error
+}
+
+// A Timer reports whether a scene's visual depends on its Timing (S12). A renderer without the method reads none.
+type Timer interface {
+	Timed(s Scene) bool
+}
+
 type slot struct {
 	form string
 	f    Fidelity
@@ -122,13 +146,14 @@ func Register(form string, f Fidelity, r Renderer) {
 	}
 }
 
-// Lookup returns the renderer registered for the form at the highest fidelity not above f, and the
-// fidelity it delivers. It falls back to the proxy renderer for every form, a form never registered included.
-func Lookup(form string, f Fidelity) (Renderer, Fidelity) {
+// Lookup returns the renderer registered for the form at the highest fidelity not above f for which usable
+// returns true, and the fidelity it delivers. A nil usable accepts every renderer. It falls back to the proxy
+// renderer, which it returns whether or not usable accepts it, for every form, a form never registered included (S2).
+func Lookup(form string, f Fidelity, usable func(Renderer) bool) (Renderer, Fidelity) {
 	mu.RLock()
 	defer mu.RUnlock()
 	for g := f; g > Proxy; g-- {
-		if r, ok := registry[slot{form, g}]; ok {
+		if r, ok := registry[slot{form, g}]; ok && (usable == nil || usable(r)) {
 			return r, g
 		}
 	}
@@ -136,6 +161,45 @@ func Lookup(form string, f Fidelity) (Renderer, Fidelity) {
 		return r, Proxy
 	}
 	return fallback, Proxy
+}
+
+// Renderers returns every renderer that serves the form, from the highest fidelity to the proxy renderer, which
+// comes last and is always present once the proxy package is linked in (S1).
+func Renderers(form string) []Renderer {
+	mu.RLock()
+	defer mu.RUnlock()
+	var out []Renderer
+	for g := Final; g > Proxy; g-- {
+		if r, ok := registry[slot{form, g}]; ok {
+			out = append(out, r)
+		}
+	}
+	if r, ok := registry[slot{form, Proxy}]; ok {
+		out = append(out, r)
+	} else if fallback != nil {
+		out = append(out, fallback)
+	}
+	return out
+}
+
+// Unknown returns the fields of the scene's visual that every renderer serving its form reports as unknown, sorted (S1).
+func Unknown(s Scene) []string {
+	var common map[string]bool
+	for _, r := range Renderers(s.Form) {
+		got := map[string]bool{}
+		for _, p := range r.Check(s) {
+			if common == nil || common[p] {
+				got[p] = true
+			}
+		}
+		common = got
+	}
+	out := make([]string, 0, len(common))
+	for p := range common {
+		out = append(out, p)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // Unregister removes a registration; tests use it to restore the registry.

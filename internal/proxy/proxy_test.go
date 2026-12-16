@@ -102,7 +102,7 @@ func TestHeader(t *testing.T) {
 }
 
 func TestRegistered(t *testing.T) {
-	if r, f := scene.Lookup("anything", scene.Final); r.Name() != "proxy/1" || f != scene.Proxy {
+	if r, f := scene.Lookup("anything", scene.Final, nil); r.Name() != "proxy/1" || f != scene.Proxy {
 		t.Errorf("%v %v", r, f)
 	}
 	if k, err := (Renderer{}).Key(context.Background(), scene.Scene{}, scene.Env{}); k != "" || err != nil {
