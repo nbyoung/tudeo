@@ -571,3 +571,22 @@ design now restores (S13).
 | M7 | The ground of each technical theme | Each series' choice, in its production repository |
 | M8 | How a theme reaches renderers and the cache | Settled by S5 and S13: `Env.Theme`, never nil, and the theme's digest in the visual key above proxy fidelity |
 | M9 | A terminal's colours | A stock ANSI palette on a ground the theme picks from the brand, with the prompt in a brand colour; the contrast check covers the theme's own terminal pairs and exempts the stock palette; the theme carries all sixteen colours |
+
+### Rulings at the narration takes' mockup
+
+The author ruled these trade-offs, which the narration takes' mockup
+([`docs/mockups/043c/MOCKUP.md`](mockups/043c/MOCKUP.md)) raised, on 2026-12-16, after a second agent's review.
+
+| # | Trade-off | Ruling |
+|---|---|---|
+| — | The mockup against the earlier rulings | Takes live under the media directory (S6, S14), with no `takes` field; the takes record becomes a seventh kind of file; the selector warns through S10; `tudeo voice` prints the audit suggestion before recording; caption files derive from the spoken text, without cue markers; the themed strip belongs to `a214` |
+| — | Work no task owned | `043c` owns the publish render, `tudeo publish <piece>`, which fetches the sources and suggests an audit; one normalisation of spoken text, in `internal/piece`, serves the take binding and the audit's hash; a piece's caption language waits for a later optional field |
+| M1 | Where the takes directory resolves | Settled by S6 and S14: `<media_root>/<media>/takes/<piece>/` |
+| M2 | Matching takes to scenes, and retakes | By file name, `<scene>.<n>.<ext>`, the highest `n` serving; `tudeo voice --use` pins an earlier attempt in the takes record; any audio `ffprobe` reads; a cut notes takes not yet placed |
+| M3 | What records which take serves | `pieces/<piece>.takes.yaml`, written by `tudeo voice` and committed by the author, holding the bindings and decisions with each take's spoken text; measurements stay in the cache |
+| M4 | A take that no longer fits | The synthetic voice reads the scene, with a warning; `--rebind` keeps a take after an edit and marks the scene `rebound`; the comparison folds case and punctuation at word edges only and ignores cues; with no synthesiser, a stale take is an error |
+| M5 | When narration counts as final | A placed take reads at rendered fidelity; `--accept`, or `--accept all`, raises it or the synthetic voice to final; a change of words, or of voice for a synthetic scene, withdraws it; the count of final scenes is a reference for the series' gates |
+| M6 | Trimming and levelling | Automatic, in the narration cache: a small margin around the words and one linear gain to -16 LUFS with a true-peak ceiling, keyed by the file's digest, the target and the algorithm's version; the take stays untouched |
+| M7 | The recording guidance | A recording script per piece, stamped with each scene's spoken text, naming the next attempt; `tudeo voice` never asks; a prompter waits |
+| M8 | The caption files | WebVTT alone, written by `tudeo publish`: cues of at most two lines of 42 characters, sentence by sentence, timed by word position, none shorter than about a second and three words |
+| M9 | The transcript | Markdown, written by `tudeo publish`: a paragraph per scene with its start time, a mark on synthetic and rebound scenes, and the sources at the commits they cite or the last audit read |
