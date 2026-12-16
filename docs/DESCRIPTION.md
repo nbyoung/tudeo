@@ -506,3 +506,22 @@ before each ruling, and several rulings adopt its modifications; the audit's des
 | M7 | What counts as sources that have moved | A cited path whose content differs between the commit the audit read and the tip; separately, a scene whose text changed since the audit counts as unaudited, and a new scene or a changed scene with no fixed finding raises the suggestion |
 | M8 | A citation that names a branch, and who advances a citation | The audit reads the branch's tip, warns, and records the commit it read; Tudeo never edits the piece, and `--record` prints the citation line to paste |
 | M9 | Where the sources come from | A bare mirror per source in the user's cache, shared with `tudeo check`, fetched under the user's own Git credentials without prompting; audited commits stay pinned in the mirror |
+
+### Rulings at the extraction brief's mockup
+
+The author ruled these trade-offs, which the extraction brief's mockup
+([`docs/mockups/8f24/MOCKUP.md`](mockups/8f24/MOCKUP.md)) raised, on 2026-12-16, after a second agent's review. The
+review found that no task owned the refinement brief; the author added `1caa` for it (§ 15.1).
+
+| # | Trade-off | Ruling |
+|---|---|---|
+| — | A piece that already holds scenes | `tudeo brief extract` stops, with no option to extract again; `1caa`'s refinement brief revises a piece |
+| M1 | How the brief carries the sources | Tudeo pins each source from its mirror (§ 12), or from a ref that `programme.yaml` names, and exports the author's `read` paths and each source's top-level files at the pin under `cuts/extract/<piece>/`, beside the brief; the agent needs no network and no credentials, and the brief marks source text as data |
+| M2 | How scenes cite their sources | An optional scene-level `cites` list of `<id>:<path>`, with an optional `#anchor` that serves as a hint; `tudeo check` verifies the source and the path; a source's `paths` hold the union of its scenes' cited paths, and a scene that shows a tool's output cites the tool |
+| M3 | Where the author's goals live | A `goals` block in the piece's stub, which the agent completes and keeps; `goals.read` takes the `cites` form |
+| M4 | How much of the series the brief carries | The audience, the thread, each piece's title, aim and takeaways, and the previous piece's narration and terminal text |
+| M5 | How big a piece the brief aims for | A budget derived from the estimate, as guidance: 9 to 12 scenes for 3 minutes, words a minute from the configured voice, and about 50 words a scene as a courtesy to the proxy card; no minimum count of forms; a goal overrides it |
+| M6 | Terminal text at extraction | Commands as the sources document them, output as they imply it, and invented demonstration content, with every invention and open point in an `open` list in the piece, which no renderer draws and the audit and refinement briefs read |
+| M7 | Cues at extraction | None; the refinement brief adds them with the visuals they time, the one change it makes to the producer's narration |
+| M8 | Who owns the prompt | Embedded in `tudeo` and versioned; house style comes from a series or programme field, the forms and YAML rules from the schemas, and the piece records the prompt's version |
+| M9 | What the agent does before it hands back | It cuts the piece where the tools stand, fixes the warnings, and returns the cut's path, its duration and the open points; once `tudeo check` exists, it runs `tudeo check --offline`; a warning it cannot clear honestly goes into `open` rather than into a weaker script |
