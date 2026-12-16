@@ -19,9 +19,12 @@ const (
 	fps    = 30
 )
 
-// visualInput is what a visual's key hashes (S12). The scene's id and position, its unknown fields, its YAML
-// formatting and its narration stay out, and so does its Timing unless the renderer reads it.
+// visualInput is what a visual's key hashes (S12). The scene's id and requested fidelity are in, because the proxy
+// card draws them. The scene's position, its unknown fields, its YAML formatting and its narration stay out, and so
+// does its Timing unless the renderer reads it.
 type visualInput struct {
+	ID       string
+	Fidelity string // the fidelity the piece requests, as written
 	Form     string
 	Visual   map[string]any
 	Renderer string
@@ -35,6 +38,7 @@ type visualInput struct {
 func visualKey(in visualInput) string {
 	doc := map[string]any{
 		"version":  CacheVersion,
+		"scene":    map[string]any{"id": in.ID, "fidelity": in.Fidelity},
 		"form":     in.Form,
 		"visual":   jsonSafe(in.Visual),
 		"renderer": map[string]any{"name": in.Renderer, "delivers": in.Delivers, "key": in.RendKey},

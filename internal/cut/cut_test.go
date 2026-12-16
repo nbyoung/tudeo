@@ -618,13 +618,15 @@ func TestSegmentKey(t *testing.T) {
 
 // T11 (visual half): each input of S12 changes the visual key; the timing counts when a renderer reads it.
 func TestVisualKey(t *testing.T) {
-	base := visualInput{Form: "text", Visual: map[string]any{"heading": "H", "points": []any{"x", 1}},
+	base := visualInput{ID: "a", Form: "text", Visual: map[string]any{"heading": "H", "points": []any{"x", 1}},
 		Renderer: "proxy/1", Delivers: "proxy", Fonts: "f1"}
 	k := visualKey(base)
 	if len(k) != 16 || k != visualKey(base) {
 		t.Fatalf("key %q", k)
 	}
 	mut := map[string]func(*visualInput){
+		"id":       func(i *visualInput) { i.ID = "b" },
+		"fidelity": func(i *visualInput) { i.Fidelity = "sketch" },
 		"form":     func(i *visualInput) { i.Form = "vector" },
 		"visual":   func(i *visualInput) { i.Visual = map[string]any{"heading": "H2"} },
 		"renderer": func(i *visualInput) { i.Renderer = "proxy/2" },

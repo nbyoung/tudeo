@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/nbyoung/tudeo/internal/fonts"
 	"github.com/nbyoung/tudeo/internal/narrate"
 	"github.com/nbyoung/tudeo/internal/piece"
 	"github.com/nbyoung/tudeo/internal/scene"
@@ -194,10 +195,47 @@ func TestFallbackKeysAsProxy(t *testing.T) {
 	if !hasWarning(r, 4, "renderer fb/1 failed") || bad.count() != 2 || r.Rendered != 1 {
 		t.Errorf("second cut: %d renders, %+v", bad.count(), r)
 	}
-	// The same scene at proxy fidelity finds the fallback's segment: it has the proxy's key.
-	r = e.must(strings.Replace(withFid, "    fidelity: sketch\n", "", 1), Options{})
-	if r.Cached != 1 || r.Rendered != 0 || len(r.Warnings) != 0 {
-		t.Errorf("proxy cut: %+v", r)
+	// The segment sits under the visual key the proxy renderer yields for this scene.
+	want := visualKey(visualInput{ID: "a", Fidelity: "sketch", Form: "zz-fb", Visual: map[string]any{"describe": "A diagram"},
+		Renderer: "proxy/1", Delivers: "proxy", Fonts: fonts.Digest()})
+	keys, err := os.ReadFile(filepath.Join(e.out, ".cache", "pieces", "fb.keys"))
+	if err != nil || !strings.Contains(string(keys), "visual "+want+"\n") {
+		t.Errorf("keys %q, want visual %s (%v)", keys, want, err)
+	}
+}
+
+// T27 (cards): scenes of one form and visual block, or of none, get a card each, and the requested fidelity
+// reaches the card (S12).
+func TestProxyCardsKeyOnIDAndFidelity(t *testing.T) {
+	e := newEnv(t)
+	head := "piece: pc\nvoice: v\nscenes:\n"
+	sc := func(id, fid, visual string) string {
+		s := "  - id: " + id + "\n    form: vector\n"
+		if fid != "" {
+			s += "    fidelity: " + fid + "\n"
+		}
+		return s + visual + "    narration: Hello there friend.\n"
+	}
+	same := "    visual: { describe: A diagram }\n"
+	cards := func() int { return countFiles(t, filepath.Join(e.out, ".cache", "visuals")) / 2 }
+	for _, v := range []string{same, ""} {
+		r := e.must(head+sc("a", "", v)+sc("b", "", v), Options{})
+		if r.Rendered != 2 || cards() != 2 {
+			t.Fatalf("two ids: %+v, %d cards", r, cards())
+		}
+		// A renamed scene gets a new card.
+		r = e.must(head+sc("a", "", v)+sc("c", "", v), Options{})
+		if r.Rendered != 1 || r.Cached != 1 || cards() != 2 {
+			t.Errorf("renamed: %+v, %d cards", r, cards())
+		}
+		// A changed requested fidelity re-renders the card of that scene alone.
+		r = e.must(head+sc("a", "sketch", v)+sc("c", "", v), Options{})
+		if r.Rendered != 1 || r.Cached != 1 {
+			t.Errorf("fidelity: %+v", r)
+		}
+		if !strings.Contains(e.logs.String(), "1/2 a") || strings.Contains(e.logs.String(), "re-encoded") {
+			t.Errorf("log:\n%s", e.logs.String())
+		}
 	}
 }
 

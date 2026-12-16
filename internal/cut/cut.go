@@ -227,7 +227,7 @@ func (r *run) plan(ctx context.Context, ws workspace.Workspace, series workspace
 			return fmt.Errorf("scene %s: %w", sc.ID, err)
 		}
 		pl.vin = visualInput{
-			Form: sc.Form, Visual: sc.Visual, Renderer: pl.rend.Name(), Delivers: pl.delivers.String(),
+			ID: sc.ID, Fidelity: sc.Fidelity, Form: sc.Form, Visual: sc.Visual, Renderer: pl.rend.Name(), Delivers: pl.delivers.String(),
 			RendKey: rendKey, Fonts: fonts.Digest(),
 		}
 		if t, ok := pl.rend.(scene.Timer); ok {
