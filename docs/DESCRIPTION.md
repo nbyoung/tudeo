@@ -127,8 +127,8 @@ sketch fidelity, and the candidate tool for rendered fidelity.
 | Form | Typical content | Proxy and sketch | Rendered |
 |---|---|---|---|
 | **text** | Title page, section page, a cited essential point | The text itself on a plain card | tudeo, styled by brand and theme |
-| **terminal-static** | A command and its output, a source listing | The text on a plain card | tudeo renders styled terminal text, or Charm's `freeze` |
-| **terminal-interactive** | A session that types commands and shows their output | A text card listing the commands; then a raw run | A scripted session rendered to video (§ 11) |
+| **terminal-static** | A command and its output, a source listing | The text on a plain card | VHS 2 draws the text in a styled terminal |
+| **terminal-interactive** | A session that types commands and shows their output | A text card listing the commands | A scripted session rendered to video (§ 11) |
 | **vector** | Block and graph diagrams, illustrations, animated transformations | A text card; then an unstyled diagram (Graphviz or SVG) | SVG styled by theme; Manim for animation |
 | **screen-capture** | A graphical application, such as a web browser | A text card; then a still screenshot | Scripted capture of the application (§ 11) |
 | **photograph** | A device, a place, a person | A text card naming the image | The photograph, framed by theme, with optional pan and zoom |
@@ -320,7 +320,7 @@ software-directed control of a third-party application. A first command set:
 | `tudeo brief <stage>` | Writes an agent brief for extraction, refinement or audit |
 | `tudeo cut <piece>` | Renders and assembles a cut at each scene's current fidelity into `cuts/`; `--fresh` bypasses the scene cache, and `--out` names another directory (M4, M9) |
 | `tudeo scene <piece> <scene>` | Renders one scene, for quick review |
-| `tudeo capture <piece> <scene>` | Drives a terminal or graphical capture |
+| `tudeo capture <piece> <scene>` | Drives a graphical capture; `tudeo cut` records terminal sessions itself |
 | `tudeo voice <piece>` | Lists the takes a piece needs and places recorded takes |
 | `tudeo audit <piece>` | Composes the audit brief and records the audit's result |
 | `tudeo doctor` | Reports which third-party tools are present and which forms they enable |
@@ -356,7 +356,7 @@ directly.
 | Terminal interaction | asciinema | Records a real session as a text cast; `agg` renders it. Suits a person demonstrating live |
 | Terminal interaction | VHS 2 (`charm.land/vhs/v2`) | Tape-scripted sessions that regenerate on demand. Version 2.0 (December 2026) drops ttyd and headless Chrome: it runs the shell itself on CVT and draws every frame on its own, which removes the browser dependency |
 | Terminal interaction | Charm virtual terminal, CVT (`charm.land/cvt`) | The Go virtual terminal emulator beneath VHS 2, for driving terminal programs from code. `tudeo` can embed it and render frames itself |
-| Static terminal | Charm `freeze` | Styled images of code and terminal output |
+| Static terminal | VHS 2 | A screenshot of a short tape that prints the scene's lines, in the same terminal as the interactive form; Charm's `freeze` returns only if VHS 2 falls short |
 | Screen capture | OBS Studio | Live capture of a desktop or window on Linux or Windows, recorded by hand at first; its WebSocket interface allows remote control later |
 | Browser capture | A headless browser driver | Scripted screenshots and screen recordings of web interfaces, such as `tableaud serve`; optional, since a browser is a heavy dependency |
 | Audio capture | OBS Studio, or any recorder | A scene's take is one audio file; Tudeo cares only about the file |
@@ -423,7 +423,7 @@ The walking skeleton comes first, and each form's renderer then climbs the fidel
 | 3 | [`a214`](../.tableaux/tasks/a214.yaml) **Visual motifs** | Brand and theme application across every form, proved on neutral fixtures; each programme's motifs live in its production repository |
 | 4 | [`8f24`](../.tableaux/tasks/8f24.yaml) **Extraction brief** | `tudeo brief extract` and its prompt, producing a usable first piece from a subject |
 | 5 | [`38b5`](../.tableaux/tasks/38b5.yaml) **Text scenes** | Styled cards and lists of points; section pages, reveals and on-screen sources wait |
-| 6 | [`082b`](../.tableaux/tasks/082b.yaml) **Terminal scenes** | Static and interactive terminal forms, on VHS 2 tapes or CVT directly |
+| 6 | [`082b`](../.tableaux/tasks/082b.yaml) **Terminal scenes** | Static and interactive terminal forms on VHS 2, with typed commands in a clean session |
 | 7 | [`0ed2`](../.tableaux/tasks/0ed2.yaml) **Vector scenes** | Static SVG with theme styling, then Manim animation |
 | 8 | [`6ad6`](../.tableaux/tasks/6ad6.yaml) **Screen-capture scenes** | Browser capture, then OBS-driven application capture |
 | 9 | [`d28b`](../.tableaux/tasks/d28b.yaml) **Photograph and video scenes** | Framing, trimming, pan and zoom |
@@ -632,3 +632,24 @@ it.
 | M6 | How a point appears | Waits with the reveal |
 | M7 | Where cue times meet the renderer | Settled by S3 |
 | M8 | Text a card derives | None, and no `kicker`: a card holds `heading` and `subheading`, in the author's words. A `kicker` joins when a title card needs a third line |
+
+### Rulings at the terminal scenes' mockup
+
+The author ruled these trade-offs, which the terminal scenes' mockup
+([`docs/mockups/082b/MOCKUP.md`](mockups/082b/MOCKUP.md)) raised, on 2026-12-17, after a second agent's review. Both
+terminal forms build what the first pieces' scenes use, pasted listings and typed commands, and the rest waits until a
+piece needs it.
+
+| # | Trade-off | Ruling |
+|---|---|---|
+| — | The mockup against the earlier rulings | Settled in favour of the earlier rulings: the forms extend their schemas and the proxy learns nothing (S1); the cut's visual cache serves, and the renderer keeps no cache of its own (S12); a probe requires VHS 2.0 or later (S2); VHS draws with `tudeo`'s embedded DejaVu Sans Mono and the theme's terminal colours, and a terminal scene carries no mark (`a214`); each scene states its session inline, and YAML anchors share it; a session clones nothing at cut time; extraction keeps writing `lines`, `type` and `wait`; no branch citation and no cut-time warning that the narration may no longer fit |
+| — | Work no task owned | The Tableaux series owns a builder script for its demonstration repository, with fixed dates and a sample identity, which a session's `setup` runs; `082b` tests on a neutral fixture. A cut runs a scene's commands only at rendered fidelity or above, in a throwaway directory, which is no sandbox, and the extraction and refinement briefs say so. CI checks the generated tapes, and tests that need VHS run on the author's hosts. `tudeo doctor` lists VHS 2 and an emoji font. The first of `38b5` and `082b` to reach implementation captions from `piece.Speech` above proxy. `tudeo publish` records every session afresh |
+| M1 | What draws the rendered terminal-static still | VHS 2: a short hidden tape prints the scene's `lines`, then takes a screenshot, so static and interactive scenes share one terminal and its emoji |
+| M2 | Where a static scene's text comes from | `lines` alone, which the piece states and needs no session. A `run` command, replacing `lines`, returns if an audit finds a stale listing of tool output in a piece headed for publication |
+| M3 | The steps' vocabulary | `type` and `wait`; work off camera goes in the session's `setup`. `keys` joins when a piece drives a full-screen program, and a hand-written tape only if `keys` cannot express a scene |
+| M4 | Where a session runs | A throwaway directory that the session's hidden `setup` fills, from an empty environment: `PATH`, a `HOME` of its own, `TZ=UTC`, `LANG=C.UTF-8`, what VHS needs, and the scene's `env`, such as the sample identity; the clock stays real. Each scene starts afresh and repeats any earlier change it depends on |
+| M5 | What regenerates a session | The cut's visual key, with VHS's version in the renderer's key; `--fresh` records again at will, and `tudeo publish` records every session. Tool versions join the key if a stale session reaches a reviewed cut |
+| M6 | Where a cue meets a typed command | No alignment: the session runs free, a leading `wait` tunes it, and the renderer reads no timing. A step that names its cue returns if a `wait` cannot fix a misalignment; moving frames onto cues stays TQ11's reason to embed CVT |
+| M7 | The terminal's place in the frame | Settled by S4: the stage above the caption strip; the design sizes the type so the first piece's longest view fits |
+| M8 | The terminal's typefaces and the glyphs they lack | `tudeo`'s embedded DejaVu Sans Mono for text; colour emoji from the host's Noto Color Emoji, the one exception to `a214` M5, which `tudeo doctor` reports. An embedded emoji face returns if a third host or CI must draw emoji |
+| M9 | How `tudeo` reaches VHS 2, and what a host without it gets | `vhs` on the `PATH`, at 2.0 or later; both forms render at rendered fidelity alone, and a host without VHS 2 shows the proxy card. A sketch renderer that runs the commands plainly returns if a collaborator or CI without VHS 2 must show real output |
