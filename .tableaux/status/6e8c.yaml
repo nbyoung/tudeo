@@ -1,5 +1,4 @@
 # status/6e8c.yaml
-gate: defined
+gate: mockup
 state: nominal
-reason: review
-note: The mockup in docs/mockups/6e8c awaits review; MOCKUP.md lists trade-offs M1 to M9
+note: The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings
