@@ -325,12 +325,13 @@ software-directed control of a third-party application. A first command set:
 | `tudeo audit <piece>` | Composes the audit brief and records the audit's result |
 | `tudeo doctor` | Reports which third-party tools are present and which forms they enable |
 
-The executable runs on Debian Linux natively and within WSL2. The first release supports Debian and WSL2 with WSLg, and
-controls a Windows-side OBS Studio over its WebSocket interface from WSL2 for screen capture; it offers no native
-Windows build (TQ9).
+The executable runs natively on Debian Linux or a derivative, and within WSL2 with WSLg. The author builds it from
+source with Go; it offers no native Windows build and no release archives at first (TQ9, amended at platform support's
+mockup). OBS Studio records application captures by hand on whichever machine the author uses; `tudeo` controls OBS over
+its WebSocket interface only once a series needs it.
 
-`tudeo doctor` makes every third-party tool optional: a missing tool lowers the fidelity a form can reach and never
-stops a cut.
+`tudeo doctor` lists each third-party tool with its version and what it enables. Every tool but `ffmpeg` is optional: a
+missing tool lowers the fidelity a form reaches, and the synthesiser matters only for scenes without a take.
 
 `tudeo` reaches a synthetic voice through a command template in its configuration: the command reads the text on
 standard input, writes a WAV file to a path `tudeo` gives it, and takes the voice as a parameter. Piper is the built-in
@@ -356,7 +357,7 @@ directly.
 | Terminal interaction | VHS 2 (`charm.land/vhs/v2`) | Tape-scripted sessions that regenerate on demand. Version 2.0 (December 2026) drops ttyd and headless Chrome: it runs the shell itself on CVT and draws every frame on its own, which removes the browser dependency |
 | Terminal interaction | Charm virtual terminal, CVT (`charm.land/cvt`) | The Go virtual terminal emulator beneath VHS 2, for driving terminal programs from code. `tudeo` can embed it and render frames itself |
 | Static terminal | Charm `freeze` | Styled images of code and terminal output |
-| Screen capture | OBS Studio | Live capture of a desktop or window, controllable over WebSocket |
+| Screen capture | OBS Studio | Live capture of a desktop or window on Linux or Windows, recorded by hand at first; its WebSocket interface allows remote control later |
 | Browser capture | A headless browser driver | Scripted screenshots and screen recordings of web interfaces, such as `tableaud serve`; optional, since a browser is a heavy dependency |
 | Audio capture | OBS Studio, or any recorder | A scene's take is one audio file; Tudeo cares only about the file |
 | Rendering and layout | OBS Studio | OBS composes live scenes well but renders no batch job. OBS only captures; `ffmpeg` performs every composition (TQ10) |
@@ -428,7 +429,7 @@ The walking skeleton comes first, and each form's renderer then climbs the fidel
 | 9 | [`d28b`](../.tableaux/tasks/d28b.yaml) **Photograph and video scenes** | Framing, trimming, pan and zoom |
 | 10 | [`043c`](../.tableaux/tasks/043c.yaml) **Narration takes** | Recording guidance, take placement and captions |
 | 11 | [`3fac`](../.tableaux/tasks/3fac.yaml) **Content audit** | `tudeo audit`, its brief and its record |
-| 12 | [`6e8c`](../.tableaux/tasks/6e8c.yaml) **Platform support** | Debian native and WSL2 with WSLg; Windows-side OBS controlled from WSL2 |
+| 12 | [`6e8c`](../.tableaux/tasks/6e8c.yaml) **Platform support** | Debian native and WSL2 with WSLg, from source; a minimal `tudeo doctor` |
 | 13 | [`cd86`](../.tableaux/tasks/cd86.yaml) **Tableaux series** | The first series, produced with Tudeo in its production repository, [`tableaux-tudeo`](https://github.com/nbyoung/tableaux-tudeo) (TQ7), which also holds the Tableaux brand and theme |
 | 14 | [`78c5`](../.tableaux/tasks/78c5.yaml) **OKOS series** | The second series, produced in the OKOS Foundation's own production repository, which also holds the OKOS brand, its themes and its marks |
 | 15 | [`1caa`](../.tableaux/tasks/1caa.yaml) **Refinement brief** | `tudeo brief refine` and its prompt, raising chosen scenes' fidelity while keeping the producer's words |
@@ -470,7 +471,7 @@ The author ruled these questions on 2026-12-10.
 | TQ6 | Which subject hosts the first piece? | Tableaux, over a small demonstration repository that `tabloio` operates |
 | TQ7 | Where do pieces live: in `tudeo`, in each subject's repository, or in one production repository per programme? Where do recorded takes live? | A production repository per programme; takes outside Git, in a backed-up directory that the piece YAML names. Git LFS stays available if the author later wants the takes versioned |
 | TQ8 | Which language implements `tudeo`? | Go |
-| TQ9 | How far does Windows support reach in the first release? | Debian and WSL2 with WSLg; Windows-side OBS controlled from WSL2 for screen capture; no native Windows build at first |
+| TQ9 | How far does Windows support reach in the first release? | Debian and WSL2 with WSLg; Windows-side OBS controlled from WSL2 for screen capture; no native Windows build at first. Amended at platform support's mockup (2026-12-17) |
 | TQ10 | Does OBS Studio render and lay out the composition, or only capture? | Only capture; `ffmpeg` composes |
 | TQ11 | VHS 2.0 runs on CVT, so the two candidates form one stack. Does Tudeo start on VHS 2 tapes or embed CVT directly? | Start with VHS 2 tapes; embed CVT (`charm.land/cvt`) if `tudeo` needs finer control |
 | TQ12 | Does the first scope include publication to a video host? | No; a final file, captions and a transcript |
@@ -590,3 +591,24 @@ The author ruled these trade-offs, which the narration takes' mockup
 | M7 | The recording guidance | A recording script per piece, stamped with each scene's spoken text, naming the next attempt; `tudeo voice` never asks; a prompter waits |
 | M8 | The caption files | WebVTT alone, written by `tudeo publish`: cues of at most two lines of 42 characters, sentence by sentence, timed by word position, none shorter than about a second and three words |
 | M9 | The transcript | Markdown, written by `tudeo publish`: a paragraph per scene with its start time, a mark on synthetic and rebound scenes, and the sources at the commits they cite or the last audit read |
+
+### Rulings at platform support's mockup
+
+The author ruled these trade-offs, which the platform support mockup
+([`docs/mockups/6e8c/MOCKUP.md`](mockups/6e8c/MOCKUP.md)) raised, on 2026-12-16 and 2026-12-17, after a second agent's
+review. The first pieces' results come before the tool's generality: the task narrows to what the first Tableaux and
+OKOS pieces need, and the rest waits until a piece needs it.
+
+| # | Trade-off | Ruling |
+|---|---|---|
+| — | The mockup against the earlier rulings | A capture recording goes to the takes directory (S14), never the cache; a missing tool lowers the fidelity, with one warning per renderer (S2); the configuration gains `media_root` (S6), and doctor prints its path and whether it exists; `6d63` owns the configuration schema, and one validation in `internal/config` serves `tudeo check` and `tudeo doctor`; doctor reports cut and capture tools apart |
+| — | The task's scope | `tudeo` builds from source and runs natively on Debian or a derivative and within WSL2 with WSLg; the first pieces, cut on both, prove it, and CI stays as it is. Release archives wait until someone else installs `tudeo`; OBS control over WebSocket waits until a series re-records an application capture often; the bridge from WSL2 to a Windows-side OBS waits until that control is wanted, and a recording on a Windows drive reaches `tudeo` as a file meanwhile; a workspace or media directory on a Windows drive waits until a piece needs one |
+| — | Amended TQ9 | Debian or a derivative natively, and WSL2 with WSLg, built from source; OBS Studio records application captures by hand; no OBS control, no release archives and no native Windows build at first |
+| — | A Windows-side browser | Passes to the screen-capture scenes' browser choice (`6ad6` M1): the `browser` key names any Chromium-family browser, a Windows one included where WSL2 shares `localhost` with Windows; a Chromium inside WSL2 serves otherwise |
+| M1 | How `tudeo doctor` lays out its report | One line per tool: its state, version, what it enables, and an install command where one command serves; `git` among the tools; no forms matrix and no JSON |
+| M2 | Levels and exit status | Exit 1 only when `ffmpeg` is missing or lacks an encoder or filter the cut uses; otherwise 0. States `ok`, `old` and `missing` |
+| M3 | How deeply doctor probes | Each tool's presence and version against a minimum where one matters, and `ffmpeg`'s encoders and filters; no trial run and no connection to OBS |
+| M4 | What doctor advises for a missing tool | The reason, and the install command where one command serves |
+| M5 | How doctor learns what a renderer needs | Settled by S2; a fixed table in `tudeo` names each tool and what it enables, and the renderers gain no interface for it |
+| M6–M8 | Finding a Windows-side OBS, its password, and moving its recording into WSL2 | Wait with OBS control |
+| M9 | What the first release supports and what proves it | The two hosts the author uses; no further CI job and no fake OBS server until another platform has a user |
