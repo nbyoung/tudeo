@@ -18,7 +18,7 @@ Legend: `tabloio gates`.
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
 | [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
-| [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
+| [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
 | [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief | ⚪ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
@@ -41,7 +41,7 @@ Legend: `tabloio gates`.
 | `d28b` | 2026-12-14 | The mockup in docs/mockups/d28b awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `043c` | 2026-12-16 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `3fac` | 2026-12-16 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records rulings M1 to M9 |  |
-| `6e8c` | 2026-12-14 | The mockup in docs/mockups/6e8c awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
+| `6e8c` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `cd86` `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
 | `1caa` | 2026-12-16 |  |  |
 
