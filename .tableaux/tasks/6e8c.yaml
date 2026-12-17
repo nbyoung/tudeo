@@ -10,5 +10,4 @@ references:
   - { url: "docs/DESCRIPTION.md#10-the-tudeo-executable", text: The tudeo executable }
 requires:
   - { id: "fcb6", from: function, to: function, text: The executable to run on each platform }
-  - { id: "6ad6", from: function, to: design, text: OBS control }
 parent: { id: "2576", order: 12 }
