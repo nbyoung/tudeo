@@ -422,7 +422,7 @@ The walking skeleton comes first, and each form's renderer then climbs the fidel
 | 2 | [`6d63`](../.tableaux/tasks/6d63.yaml) **Tudeo languages** | YAML schemas for brand, theme, programme, series and piece, and `tudeo check` |
 | 3 | [`a214`](../.tableaux/tasks/a214.yaml) **Visual motifs** | Brand and theme application across every form, proved on neutral fixtures; each programme's motifs live in its production repository |
 | 4 | [`8f24`](../.tableaux/tasks/8f24.yaml) **Extraction brief** | `tudeo brief extract` and its prompt, producing a usable first piece from a subject |
-| 5 | [`38b5`](../.tableaux/tasks/38b5.yaml) **Text scenes** | Styled title, section and point cards |
+| 5 | [`38b5`](../.tableaux/tasks/38b5.yaml) **Text scenes** | Styled cards and lists of points; section pages, reveals and on-screen sources wait |
 | 6 | [`082b`](../.tableaux/tasks/082b.yaml) **Terminal scenes** | Static and interactive terminal forms, on VHS 2 tapes or CVT directly |
 | 7 | [`0ed2`](../.tableaux/tasks/0ed2.yaml) **Vector scenes** | Static SVG with theme styling, then Manim animation |
 | 8 | [`6ad6`](../.tableaux/tasks/6ad6.yaml) **Screen-capture scenes** | Browser capture, then OBS-driven application capture |
@@ -612,3 +612,23 @@ OKOS pieces need, and the rest waits until a piece needs it.
 | M5 | How doctor learns what a renderer needs | Settled by S2; a fixed table in `tudeo` names each tool and what it enables, and the renderers gain no interface for it |
 | M6–M8 | Finding a Windows-side OBS, its password, and moving its recording into WSL2 | Wait with OBS control |
 | M9 | What the first release supports and what proves it | The two hosts the author uses; no further CI job and no fake OBS server until another platform has a user |
+
+### Rulings at the text scenes' mockup
+
+The author ruled these trade-offs, which the text scenes' mockup
+([`docs/mockups/38b5/MOCKUP.md`](mockups/38b5/MOCKUP.md)) raised, on 2026-12-17, after a second agent's review. The text
+form builds what the first pieces' text scenes use, a card and a list of points, and the rest waits until a piece needs
+it.
+
+| # | Trade-off | Ruling |
+|---|---|---|
+| — | The mockup against the earlier rulings | Settled in favour of the earlier rulings: scenes cite through the scene-level `cites` (`8f24` M2), so text gains no `cite` field; S3 settles the timing seam, and `Output` stays as it is; a piece without a theme renders at rendered fidelity under the defaults; the renderer reads only `a214`'s slots; the brand's lockup appears on title cards alone; `a214` draws the themed caption strip; the proxy learns no new fields (S1); the hierarchy comes from size and colour in the embedded regular DejaVu faces; the theme sets the margin |
+| — | Work no task owned | `38b5` makes the cut caption from `piece.Speech` above proxy fidelity, so no styled card shows a `[[cue]]` marker (A9); each form task requires `6d63` at design, for its visual block's schema; a lockup that fails to load warns, and the card draws without it; measuring a brand's own font files waits until a brand names typefaces |
+| M1 | How a text scene picks its page | From the fields present: a scene with `points` takes the list layout, any other the card layout; no `layout` field. A section page joins, as `layout: section`, when a piece has sections |
+| M2 | What sketch fidelity means for text | No sketch renderer: text renders at rendered fidelity, and a scene that requests sketch gets the proxy card, as § 5 states |
+| M3 | How a cited point shows its source | No source on screen. § 8's "citing essential points" means stating them as guideposts; the citation of sources serves the audit and the transcript (`043c` M9). A source line returns when a series cites several repositories and a viewer must tell them apart |
+| M4 | The caption zone on a styled card | Settled by S4: the stage above the strip; `a214` draws the strip |
+| M5 | How a point binds to its cue | No reveal: every point shows from the scene's start. A point that names its cue, `{ text, cue }`, joins when a piece needs its list paced |
+| M6 | How a point appears | Waits with the reveal |
+| M7 | Where cue times meet the renderer | Settled by S3 |
+| M8 | Text a card derives | None, and no `kicker`: a card holds `heading` and `subheading`, in the author's words. A `kicker` joins when a title card needs a third line |
