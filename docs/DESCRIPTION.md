@@ -129,7 +129,7 @@ sketch fidelity, and the candidate tool for rendered fidelity.
 | **text** | Title page, section page, a cited essential point | The text itself on a plain card | tudeo, styled by brand and theme |
 | **terminal-static** | A command and its output, a source listing | The text on a plain card | VHS 2 draws the text in a styled terminal |
 | **terminal-interactive** | A session that types commands and shows their output | A text card listing the commands | A scripted session rendered to video (§ 11) |
-| **vector** | Block and graph diagrams, illustrations, animated transformations | A text card; then an unstyled diagram (Graphviz or SVG) | SVG styled by theme; Manim for animation |
+| **vector** | Block and graph diagrams, illustrations | A text card describing the diagram | A still diagram, from DOT in the theme's colours or from an SVG as drawn, fitted to the stage |
 | **screen-capture** | A graphical application, such as a web browser | A text card; then a still screenshot | Scripted capture of the application (§ 11) |
 | **photograph** | A device, a place, a person | A text card naming the image | The photograph, framed by theme, with optional pan and zoom |
 | **video** | Footage of a physical process or an external clip | A text card naming the clip | The clip, trimmed and framed by theme |
@@ -351,8 +351,7 @@ directly.
 | Role | Candidate | Notes |
 |---|---|---|
 | Synthetic narration | `piper` | Local, fast and offline; the default of the synthesiser command template (M6) |
-| Vector animation | Manim | Powerful but needs a Python environment and LaTeX for some features; used only at rendered fidelity, with static SVG and `ffmpeg` pan and zoom at sketch fidelity |
-| Static diagrams | Graphviz, hand or agent SVG | Quick structural sketches; theme styling applies to the SVG |
+| Static diagrams | Graphviz (`dot`), agent or hand SVG | `dot` lays out a DOT source with the theme's colours and DejaVu Sans as defaults; `ffmpeg`'s `librsvg` decoder draws the SVG at the stage's size. Diagrams hold still: a camera and animation wait until a piece needs them |
 | Terminal interaction | asciinema | Records a real session as a text cast; `agg` renders it. Suits a person demonstrating live |
 | Terminal interaction | VHS 2 (`charm.land/vhs/v2`) | Tape-scripted sessions that regenerate on demand. Version 2.0 (December 2026) drops ttyd and headless Chrome: it runs the shell itself on CVT and draws every frame on its own, which removes the browser dependency |
 | Terminal interaction | Charm virtual terminal, CVT (`charm.land/cvt`) | The Go virtual terminal emulator beneath VHS 2, for driving terminal programs from code. `tudeo` can embed it and render frames itself |
@@ -424,7 +423,7 @@ The walking skeleton comes first, and each form's renderer then climbs the fidel
 | 4 | [`8f24`](../.tableaux/tasks/8f24.yaml) **Extraction brief** | `tudeo brief extract` and its prompt, producing a usable first piece from a subject |
 | 5 | [`38b5`](../.tableaux/tasks/38b5.yaml) **Text scenes** | Styled cards and lists of points; section pages, reveals and on-screen sources wait |
 | 6 | [`082b`](../.tableaux/tasks/082b.yaml) **Terminal scenes** | Static and interactive terminal forms on VHS 2, with typed commands in a clean session |
-| 7 | [`0ed2`](../.tableaux/tasks/0ed2.yaml) **Vector scenes** | Static SVG with theme styling, then Manim animation |
+| 7 | [`0ed2`](../.tableaux/tasks/0ed2.yaml) **Vector scenes** | Still diagrams from DOT or SVG, fitted to the stage; a camera and animation wait |
 | 8 | [`6ad6`](../.tableaux/tasks/6ad6.yaml) **Screen-capture scenes** | Browser capture, then OBS-driven application capture |
 | 9 | [`d28b`](../.tableaux/tasks/d28b.yaml) **Photograph and video scenes** | Framing, trimming, pan and zoom |
 | 10 | [`043c`](../.tableaux/tasks/043c.yaml) **Narration takes** | Recording guidance, take placement and captions |
@@ -653,3 +652,24 @@ piece needs it.
 | M7 | The terminal's place in the frame | Settled by S4: the stage above the caption strip; the design sizes the type so the first piece's longest view fits |
 | M8 | The terminal's typefaces and the glyphs they lack | `tudeo`'s embedded DejaVu Sans Mono for text; colour emoji from the host's Noto Color Emoji, the one exception to `a214` M5, which `tudeo doctor` reports. An embedded emoji face returns if a third host or CI must draw emoji |
 | M9 | How `tudeo` reaches VHS 2, and what a host without it gets | `vhs` on the `PATH`, at 2.0 or later; both forms render at rendered fidelity alone, and a host without VHS 2 shows the proxy card. A sketch renderer that runs the commands plainly returns if a collaborator or CI without VHS 2 must show real output |
+
+### Rulings at the vector scenes' mockup
+
+The author ruled these trade-offs, which the vector scenes' mockup
+([`docs/mockups/0ed2/MOCKUP.md`](mockups/0ed2/MOCKUP.md)) raised, on 2026-12-17, after a second agent's review. The
+vector form builds what the first pieces' diagrams use, still boxes and arrows, and the rest waits until a piece needs
+it.
+
+| # | Trade-off | Ruling |
+|---|---|---|
+| — | The mockup against the earlier rulings | Settled in favour of the earlier rulings: the renderer reads `a214`'s slots by a fixed mapping, and a vector scene carries no `diagram` block, saturation, border or mark; `dot` and `ffmpeg` see only the embedded DejaVu faces, at every fidelity; a clip ends at its last event, and the cut holds it (S3); probes cover `dot` and `ffmpeg`'s SVG decoder (S2); the visual block holds `source` alone, and `describe` stays the proxy's (S1); no caption strip of the form's own; extraction keeps writing `describe`; no `generate` field; scenes cite commits through the scene-level `cites` |
+| — | Work no task owned | The first of `38b5` and `0ed2` to reach implementation adds an SVG-to-PNG helper beside the media code, drawing at the target size; `tudeo doctor` reports `ffmpeg`'s SVG decoder, as optional; the content audit's design hashes and exports a vector scene's source file; the languages' design allows source files beside a piece, inside its workspace; the refinement brief carries the DOT conventions; the Tableaux series writes its state colours into DOT as literal values |
+| M1 | Diagram source formats | DOT and plain SVG, in one `source` field, the file's suffix naming the kind. `tudeo` passes `dot` defaults that fit the stage, scales the result to the stage inside the theme's margin, draws at the final size and never enlarges, and warns when a diagram's type falls under about 24 px. D2 returns if DOT's layouts disappoint at validate |
+| M2 | Who writes a diagram's source | The agent working from the refinement brief, after extraction; the author may draw one at any time. A generator script in the production repository returns if an audit finds a stale diagram that mirrors a subject's data in a piece headed for publication |
+| M3 | How the theme reaches a diagram | Before layout, for DOT alone: the theme's colours and DejaVu Sans as `dot`'s default attributes, which a source's own colours override; an SVG draws as written, on the theme's background. A class stylesheet returns when a piece needs an authored SVG drawn in the theme's colours |
+| M4 | What a theme states for diagrams | Nothing new: background is the ground, panel fills nodes, rule draws outlines and edges, and text colours labels. A highlight takes a literal colour; named `emphasis` and `muted` colours in DOT join when a piece needs a highlight in a theme colour |
+| M5 | Pan and zoom | No camera: the renderer returns one still, fitted to the stage, at rendered fidelity alone, and a sketch request gets the proxy card. A large diagram splits across scenes, and the OKOS series cuts its portrait figures into stage-shaped copies. A camera, shared with photograph and video scenes, returns when a diagram neither fits legibly nor splits well |
+| M6 | How the camera and steps name their targets | Waits with the camera and animation |
+| M7 | Animation | None: one still per scene. When a piece needs a diagram that changes on cue, key-frame states of one DOT source, differing only in attributes, come first through S3's stills helper; declarative steps follow if the cuts between states read poorly, and Manim only for a morph or a formula |
+| M8 | What the renderer receives beyond `Scene` | Settled by S3, S4 and S12, with M5: nothing new |
+| M9 | Illustrations that exist already | Placed as published, fitted to the stage on the theme's background. The series checks each figure's text under DejaVu as it prepares the figure, and the scene cites its repository, commit and path. A redraw returns if a series wants one visual language |
