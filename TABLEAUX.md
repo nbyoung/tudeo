@@ -13,7 +13,7 @@ Legend: `tabloio gates`.
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
-| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
+| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 |  |
@@ -29,13 +29,12 @@ Legend: `tabloio gates`.
 
 | Rows | Date | Note | From |
 |---|---|---|---|
-| `2576` | 2026-12-14 | The mockup in docs/mockups/0ed2 awaits review; MOCKUP.md lists trade-offs M1 to M9 | rolled up from `0ed2` Vector scenes |
+| `2576` | 2026-12-14 | The mockup in docs/mockups/6ad6 awaits review; MOCKUP.md lists trade-offs M1 to M9 | rolled up from `6ad6` Screen-capture scenes |
 | `fcb6` | 2026-12-14 | tudeo cut implements docs/design/fcb6.md D1 to D14; tests T1 to T23 pass |  |
 | `6d63` | 2026-12-16 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the conflicts' resolution and rulings M1 to M9 |  |
 | `a214` | 2026-12-16 | The owner accepted the mockup and narrowed the task to the machinery; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `8f24` | 2026-12-16 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings, the existing-scenes question and M1 to M9 |  |
-| `38b5` `082b` `6e8c` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
-| `0ed2` | 2026-12-14 | The mockup in docs/mockups/0ed2 awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
+| `38b5` `082b` `0ed2` `6e8c` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `6ad6` | 2026-12-14 | The mockup in docs/mockups/6ad6 awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `d28b` | 2026-12-14 | The mockup in docs/mockups/d28b awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 | `043c` | 2026-12-16 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
