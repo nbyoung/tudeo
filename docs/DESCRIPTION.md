@@ -131,8 +131,8 @@ sketch fidelity, and the candidate tool for rendered fidelity.
 | **terminal-interactive** | A session that types commands and shows their output | A text card listing the commands | A scripted session rendered to video (§ 11) |
 | **vector** | Block and graph diagrams, illustrations | A text card describing the diagram | A still diagram, from DOT in the theme's colours or from an SVG as drawn, fitted to the stage |
 | **screen-capture** | A graphical application, such as a web browser | A text card describing the capture | One still of a web page from a headless browser, fitted to the stage; recordings of applications wait (§ 11) |
-| **photograph** | A device, a place, a person | A text card naming the image | The photograph, framed by theme, with optional pan and zoom |
-| **video** | Footage of a physical process or an external clip | A text card naming the clip | The clip, trimmed and framed by theme |
+| **photograph** | A device, a place, a person | A text card naming the image | The photograph as captured, fitted whole to the stage on the theme's background; pan and zoom wait |
+| **video** | Footage of a physical process or an external clip | A text card naming the clip | The clip, trimmed, muted and fitted whole to the stage on the theme's background |
 
 A scene's YAML names its form and a form-specific `visual` block (§ 9). A scene without a renderable visual still
 renders: Tudeo falls back to a proxy card, so a cut never fails for want of one scene. Every proxy card also carries
@@ -389,8 +389,8 @@ The audit binds nothing. A piece with open findings still cuts and still release
 - No mandatory audit, claim checker or provenance check.
 - No maintained piece-production ceremony: no manifest rules that a check enforces on the author.
 - No required third-party tool beyond `ffmpeg` and a synthetic voice.
-- No media binaries in Git: Tudeo regenerates every output from YAML, scripts and recorded takes. The takes live outside
-  Git, in a backed-up directory that the piece YAML names (TQ7).
+- No media binaries in Git: Tudeo regenerates every output from YAML, scripts and recorded takes. Takes and other media
+  live outside Git, in a backed-up directory under each machine's media root, which the piece names (TQ7, S6).
 
 ## 14. Subject projects
 
@@ -425,7 +425,7 @@ The walking skeleton comes first, and each form's renderer then climbs the fidel
 | 6 | [`082b`](../.tableaux/tasks/082b.yaml) **Terminal scenes** | Static and interactive terminal forms on VHS 2, with typed commands in a clean session |
 | 7 | [`0ed2`](../.tableaux/tasks/0ed2.yaml) **Vector scenes** | Still diagrams from DOT or SVG, fitted to the stage; a camera and animation wait |
 | 8 | [`6ad6`](../.tableaux/tasks/6ad6.yaml) **Screen-capture scenes** | One browser still per scene, from a page that the scene serves; application capture waits |
-| 9 | [`d28b`](../.tableaux/tasks/d28b.yaml) **Photograph and video scenes** | Framing, trimming, pan and zoom |
+| 9 | [`d28b`](../.tableaux/tasks/d28b.yaml) **Photograph and video scenes** | Photographs and trimmed clips fitted to the stage; the design comes now, the code when a piece names a photograph or clip |
 | 10 | [`043c`](../.tableaux/tasks/043c.yaml) **Narration takes** | Recording guidance, take placement and captions |
 | 11 | [`3fac`](../.tableaux/tasks/3fac.yaml) **Content audit** | `tudeo audit`, its brief and its record |
 | 12 | [`6e8c`](../.tableaux/tasks/6e8c.yaml) **Platform support** | Debian native and WSL2 with WSLg, from source; a minimal `tudeo doctor` |
@@ -694,3 +694,26 @@ own URL, and the rest waits until a piece needs it.
 | M7 | How much `tudeo` sets up in OBS | Settled by platform support: nothing |
 | M8 | The sketch still | No sketch renderer: the form renders at rendered fidelity alone, and a sketch request gets the proxy card. A supplied still returns when a collaborator's host lacks a browser, or with the first application scene |
 | M9 | The capture in the frame | Settled by S4: the page fills the stage above the caption strip, inside the theme's margin, at one fixed scale that the design picks from `tableaud`'s real page, leaning to 1.5 so body text meets the type floor; no per-scene viewport |
+
+### Rulings at the photograph and video scenes' mockup
+
+The author ruled these trade-offs, which the photograph and video scenes' mockup
+([`docs/mockups/d28b/MOCKUP.md`](mockups/d28b/MOCKUP.md)) raised, on 2026-12-17, after a second agent's review. No
+first piece shows a photograph or a clip, so the forms' design states their minimum, for the refinement brief and for
+recordings of applications, and their implementation waits until a piece of either series names a photograph or clip,
+or the first recording of an application arrives.
+
+| # | Trade-off | Ruling |
+|---|---|---|
+| — | The forms' scope | A thin design now: one renderer per form, at rendered fidelity alone; a photograph as captured, and a clip trimmed, at 30 frames per second and muted, each fitted whole to the stage inside the theme's margin on its background. The implementation waits for a piece that needs it |
+| — | The mockup against the earlier rulings | Settled in favour of the earlier rulings: a piece names its media directory under the machine's media root, which `Env.Media` carries (S6); takes follow the narration takes' naming; the picture stays within the stage, under no mark, inside a margin measured from the stage; the theme gains no framing field; S3 and S7 already serve the seam; a camera waits, shared with the vector form; the forms register at rendered fidelity alone; their `ffmpeg` filters join doctor's check when they are built |
+| — | Work no task owned | The shared fit helper exposes its box, so a clip's filters reuse it; the narration takes land the media root; a photograph or clip's `source` resolves under the media directory, and a missing file warns; an external clip's origin and licence wait for the first one; HDR footage converts without tone mapping, with a warning; the renderer's key reads a clip's size and time, not its bytes; a clip shorter than its narration freezes on its last frame; the refinement brief writes these forms only for a file the author supplies |
+| M1 | Where photographs and clips live | Settled by S6 and S14 |
+| M2 | How an image of another shape meets the stage | Whole, within the stage; the author crops in an image editor. A `fill` mode returns when a piece's photograph reads too small |
+| M3 | How the theme frames media | Inset on the theme's background; no field and no mark. Bleed returns when a series asks for it, with a ruling on the caption strip it would cover |
+| M4 | How a scene states the crop and the move | Waits for the camera shared with the vector form, which returns when a photograph's detail needs it |
+| M5 | When the move happens | Waits with the camera |
+| M6 | How the seam carries a move | Settled by S3 |
+| M7 | A clip's own sound | Always muted, with no `audio` field. A clip's sound returns when its footage says what the narration cannot |
+| M8 | What sketch fidelity shows | No sketch renderer: a sketch request gets the proxy card |
+| M9 | A source that does not exist yet | The proxy card, with a warning that names the missing directory or file; `tudeo check` warns and never fails |
