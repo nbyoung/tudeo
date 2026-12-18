@@ -786,3 +786,16 @@ d28b share. The owner rules on 2026-12-16:
 - **S14, the takes layout.** A piece's takes live in `<media_root>/<media>/takes/<piece>/`; piece names are unique
   within a workspace (6d63 M4), so no two pieces share a directory. 043c's design names the files within it, and
   6ad6's capture takes follow the same naming.
+
+## Amendment at the composite mock cut (2026-12-18)
+
+A composite mock cut of the first piece shows every form under the Tableaux theme. The owner rules on 2026-12-18 that a
+cut burns in no captions and that every scene has the whole frame:
+
+- **S15, no burned-in captions.** The cut draws no caption strip. M1's and M3's strip and `[[cue]]` markers, D6's
+  caption pages, D14's captions setting (the `captions` field and `--captions`), the caption row of D5's layout and
+  A9's caption half go, and so does the caption-style digest that S13 puts in the segment key. The proxy card lays
+  its text out across the whole frame. `Stage` becomes `image.Rect(0, 0, 1920, 1080)`, and S4's lower band and its
+  captions toggle go; a theme's margin measures from the whole frame. `piece.Speech` still feeds the synthesiser, and
+  `tudeo publish` (043c) still writes WebVTT and the transcript. The code change lands with fcb6's next gate, before
+  unit; 6d63's schema drops `captions`, and a214's slot list drops the caption slots.

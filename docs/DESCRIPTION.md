@@ -102,7 +102,7 @@ Each scene's visual and narration climb a fidelity ladder independently (TQ3):
 
 | Fidelity | Visual | Narration |
 |---|---|---|
-| **proxy** | A text card that names what the scene will show, with the narration as a caption strip in which each cue shows as its `[[name]]` marker (M1, M3) | Synthetic voice reading the first script |
+| **proxy** | A text card, across the whole frame, that names what the scene will show (M1, amended at the composite mock cut) | Synthetic voice reading the first script |
 | **sketch** | A rough rendering in the scene's own form: an unstyled diagram, a raw terminal run, a placeholder photograph | Synthetic voice reading a revised script |
 | **rendered** | The scene in its form, styled by the brand and theme | A human scratch read |
 | **final** | The rendered scene after the author's review | The human take the author accepts, or the synthetic voice where the author chooses to release with it (TQ4) |
@@ -135,8 +135,8 @@ sketch fidelity, and the candidate tool for rendered fidelity.
 | **video** | Footage of a physical process or an external clip | A text card naming the clip | The clip, trimmed, muted and fitted whole to the stage on the theme's background |
 
 A scene's YAML names its form and a form-specific `visual` block (§ 9). A scene without a renderable visual still
-renders: Tudeo falls back to a proxy card, so a cut never fails for want of one scene. Every proxy card also carries
-the scene's narration as a caption strip, with each cue shown in place as its `[[name]]` marker (M1, M3).
+renders: Tudeo falls back to a proxy card, so a cut never fails for want of one scene. A cut burns in no captions:
+every scene has the whole frame, and a scene's cues show in its YAML and in the published transcript.
 
 ## 6. Visual motifs
 
@@ -360,7 +360,7 @@ directly.
 | Browser capture | A Chromium-family browser | One headless screenshot per scene of a web interface, such as `tableaud serve`, from the browser that the `browser` key names, a Windows-side one included; optional, and no driver library |
 | Audio capture | OBS Studio, or any recorder | A scene's take is one audio file; Tudeo cares only about the file |
 | Rendering and layout | OBS Studio | OBS composes live scenes well but renders no batch job. OBS only captures; `ffmpeg` performs every composition (TQ10) |
-| Cross-media composition | `ffmpeg` | Concatenation, overlays, holds, audio mixing, captions |
+| Cross-media composition | `ffmpeg` | Concatenation, overlays, holds, audio mixing |
 
 VHS 2.0 and CVT form one stack: the VHS 2.0 release notes state that VHS "now runs your terminal itself, on CVT, and
 draws every frame on its own", in place of ttyd and a headless Chrome. VHS 2 offers CVT through tapes; `charm.land/cvt`
@@ -484,9 +484,9 @@ The author ruled these trade-offs, which the walking skeleton's mockup
 
 | # | Trade-off | Ruling |
 |---|---|---|
-| M1 | What a proxy card shows | The intended visual, with the narration as a caption strip |
+| M1 | What a proxy card shows | The intended visual, with the narration as a caption strip. Amended at the composite mock cut (2026-12-18) |
 | M2 | How long a scene holds | Narration plus a pad that a scene or piece may state, defaulting to 0.6 seconds |
-| M3 | Cues at proxy fidelity | The caption strip shows each cue in place as its `[[name]]` marker; no timed event at proxy fidelity |
+| M3 | Cues at proxy fidelity | The caption strip shows each cue in place as its `[[name]]` marker; no timed event at proxy fidelity. Amended at the composite mock cut (2026-12-18) |
 | M4 | Re-cutting after an edit | A per-scene cache keyed by the scene's content, and `--fresh` to bypass it |
 | M5 | Output format | 1920×1080 at 30 frames per second, H.264 and AAC in MP4, at every fidelity |
 | M6 | How `tudeo` reaches the voice | A synthesiser command template in configuration, with Piper as the default |
@@ -561,13 +561,13 @@ design now restores (S13).
 | # | Trade-off | Ruling |
 |---|---|---|
 | — | The mockup against the earlier rulings | Brands name colours freely and themes fill fixed slots, as the languages' M7 rules, so the brand files lose their fixed roles, dark sets and shade forms; `a214` owns the slot list, including heading, rule, panel, caption and terminal slots, and a default for every slot; contrast `low` means 3:1; framing measures from the stage; this section's § 6 rewrite |
-| — | Work no task owned | `6d63`'s design takes the slot list from these rulings; `a214` draws the themed caption strip; `38b5` draws a brand's lockup on title cards |
+| — | Work no task owned | `6d63`'s design takes the slot list from these rulings; `a214` draws the themed caption strip; `38b5` draws a brand's lockup on title cards. Amended at the composite mock cut (2026-12-18) |
 | M1 | Where the delivered motifs and marks live | In each programme's production repository; `tudeo` holds no programme's brand and tests on neutral fixtures |
 | M2 | How a brand keys its colours | Settled by the languages' M7: the brand's own names |
 | M3 | What a theme's saturation acts on | Nothing: a theme distinguishes itself by the colours it chooses, and the saturation parameter goes |
 | M4 | A text pair below the theme's contrast | `contrast` is a legibility floor; a pair below it warns in `tudeo check` and the cut and draws as chosen; the check covers every pair of text and ground the slots can form |
 | M5 | Typefaces | The embedded DejaVu faces, unless a brand names font files in its workspace with their licence; no lookup on the host; the fonts' digest covers a brand's font files, and `typefaces` is optional |
-| M6 | Which marks a scene carries | A theme offers `logo: none` or `lockup`, the lockup on title cards; `corner` joins when a series asks for it; which marks each programme shows belongs to its series |
+| M6 | Which marks a scene carries | A theme offers `logo: none` or `lockup`, the lockup on title cards; `corner` joins when a series asks for it; which marks each programme shows belongs to its series. Amended at the composite mock cut (2026-12-18) |
 | M7 | The ground of each technical theme | Each series' choice, in its production repository |
 | M8 | How a theme reaches renderers and the cache | Settled by S5 and S13: `Env.Theme`, never nil, and the theme's digest in the visual key above proxy fidelity |
 | M9 | A terminal's colours | A stock ANSI palette on a ground the theme picks from the brand, with the prompt in a brand colour; the contrast check covers the theme's own terminal pairs and exempts the stock palette; the theme carries all sixteen colours |
@@ -621,12 +621,12 @@ it.
 
 | # | Trade-off | Ruling |
 |---|---|---|
-| — | The mockup against the earlier rulings | Settled in favour of the earlier rulings: scenes cite through the scene-level `cites` (`8f24` M2), so text gains no `cite` field; S3 settles the timing seam, and `Output` stays as it is; a piece without a theme renders at rendered fidelity under the defaults; the renderer reads only `a214`'s slots; the brand's lockup appears on title cards alone; `a214` draws the themed caption strip; the proxy learns no new fields (S1); the hierarchy comes from size and colour in the embedded regular DejaVu faces; the theme sets the margin |
-| — | Work no task owned | `38b5` makes the cut caption from `piece.Speech` above proxy fidelity, so no styled card shows a `[[cue]]` marker (A9); each form task requires `6d63` at design, for its visual block's schema; a lockup that fails to load warns, and the card draws without it; measuring a brand's own font files waits until a brand names typefaces |
+| — | The mockup against the earlier rulings | Settled in favour of the earlier rulings: scenes cite through the scene-level `cites` (`8f24` M2), so text gains no `cite` field; S3 settles the timing seam, and `Output` stays as it is; a piece without a theme renders at rendered fidelity under the defaults; the renderer reads only `a214`'s slots; the brand's lockup appears on title cards alone; `a214` draws the themed caption strip; the proxy learns no new fields (S1); the hierarchy comes from size and colour in the embedded regular DejaVu faces; the theme sets the margin. Amended at the composite mock cut (2026-12-18) |
+| — | Work no task owned | `38b5` makes the cut caption from `piece.Speech` above proxy fidelity, so no styled card shows a `[[cue]]` marker (A9); each form task requires `6d63` at design, for its visual block's schema; a lockup that fails to load warns, and the card draws without it; measuring a brand's own font files waits until a brand names typefaces. Amended at the composite mock cut (2026-12-18) |
 | M1 | How a text scene picks its page | From the fields present: a scene with `points` takes the list layout, any other the card layout; no `layout` field. A section page joins, as `layout: section`, when a piece has sections |
 | M2 | What sketch fidelity means for text | No sketch renderer: text renders at rendered fidelity, and a scene that requests sketch gets the proxy card, as § 5 states |
 | M3 | How a cited point shows its source | No source on screen. § 8's "citing essential points" means stating them as guideposts; the citation of sources serves the audit and the transcript (`043c` M9). A source line returns when a series cites several repositories and a viewer must tell them apart |
-| M4 | The caption zone on a styled card | Settled by S4: the stage above the strip; `a214` draws the strip |
+| M4 | The caption zone on a styled card | Settled by S4: the stage above the strip; `a214` draws the strip. Amended at the composite mock cut (2026-12-18) |
 | M5 | How a point binds to its cue | No reveal: every point shows from the scene's start. A point that names its cue, `{ text, cue }`, joins when a piece needs its list paced |
 | M6 | How a point appears | Waits with the reveal |
 | M7 | Where cue times meet the renderer | Settled by S3 |
@@ -649,7 +649,7 @@ piece needs it.
 | M4 | Where a session runs | A throwaway directory that the session's hidden `setup` fills, from an empty environment: `PATH`, a `HOME` of its own, `TZ=UTC`, `LANG=C.UTF-8`, what VHS needs, and the scene's `env`, such as the sample identity; the clock stays real. Each scene starts afresh and repeats any earlier change it depends on |
 | M5 | What regenerates a session | The cut's visual key, with VHS's version in the renderer's key; `--fresh` records again at will, and `tudeo publish` records every session. Tool versions join the key if a stale session reaches a reviewed cut |
 | M6 | Where a cue meets a typed command | No alignment: the session runs free, a leading `wait` tunes it, and the renderer reads no timing. A step that names its cue returns if a `wait` cannot fix a misalignment; moving frames onto cues stays TQ11's reason to embed CVT |
-| M7 | The terminal's place in the frame | Settled by S4: the stage above the caption strip; the design sizes the type so the first piece's longest view fits |
+| M7 | The terminal's place in the frame | Settled by S4: the stage above the caption strip; the design sizes the type so the first piece's longest view fits. Amended at the composite mock cut (2026-12-18) |
 | M8 | The terminal's typefaces and the glyphs they lack | `tudeo`'s embedded DejaVu Sans Mono for text; colour emoji from the host's Noto Color Emoji, the one exception to `a214` M5, which `tudeo doctor` reports. An embedded emoji face returns if a third host or CI must draw emoji |
 | M9 | How `tudeo` reaches VHS 2, and what a host without it gets | `vhs` on the `PATH`, at 2.0 or later; both forms render at rendered fidelity alone, and a host without VHS 2 shows the proxy card. A sketch renderer that runs the commands plainly returns if a collaborator or CI without VHS 2 must show real output |
 
@@ -664,7 +664,7 @@ it.
 |---|---|---|
 | — | The mockup against the earlier rulings | Settled in favour of the earlier rulings: the renderer reads `a214`'s slots by a fixed mapping, and a vector scene carries no `diagram` block, saturation, border or mark; `dot` and `ffmpeg` see only the embedded DejaVu faces, at every fidelity; a clip ends at its last event, and the cut holds it (S3); probes cover `dot` and `ffmpeg`'s SVG decoder (S2); the visual block holds `source` alone, and `describe` stays the proxy's (S1); no caption strip of the form's own; extraction keeps writing `describe`; no `generate` field; scenes cite commits through the scene-level `cites` |
 | — | Work no task owned | The first of `38b5` and `0ed2` to reach implementation adds an SVG-to-PNG helper beside the media code, drawing at the target size; `tudeo doctor` reports `ffmpeg`'s SVG decoder, as optional; the content audit's design hashes and exports a vector scene's source file; the languages' design allows source files beside a piece, inside its workspace; the refinement brief carries the DOT conventions; the Tableaux series writes its state colours into DOT as literal values |
-| M1 | Diagram source formats | DOT and plain SVG, in one `source` field, the file's suffix naming the kind. `tudeo` passes `dot` defaults that fit the stage, scales the result to the stage inside the theme's margin, draws at the final size and never enlarges, and warns when a diagram's type falls under about 24 px. D2 returns if DOT's layouts disappoint at validate |
+| M1 | Diagram source formats | DOT and plain SVG, in one `source` field, the file's suffix naming the kind. `tudeo` passes `dot` defaults that fit the stage, scales the result to the stage inside the theme's margin, draws at the final size and never enlarges, and warns when a diagram's type falls under about 24 px. D2 returns if DOT's layouts disappoint at validate. Amended at the composite mock cut (2026-12-18) |
 | M2 | Who writes a diagram's source | The agent working from the refinement brief, after extraction; the author may draw one at any time. A generator script in the production repository returns if an audit finds a stale diagram that mirrors a subject's data in a piece headed for publication |
 | M3 | How the theme reaches a diagram | Before layout, for DOT alone: the theme's colours and DejaVu Sans as `dot`'s default attributes, which a source's own colours override; an SVG draws as written, on the theme's background. A class stylesheet returns when a piece needs an authored SVG drawn in the theme's colours |
 | M4 | What a theme states for diagrams | Nothing new: background is the ground, panel fills nodes, rule draws outlines and edges, and text colours labels. A highlight takes a literal colour; named `emphasis` and `muted` colours in DOT join when a piece needs a highlight in a theme colour |
@@ -693,7 +693,7 @@ own URL, and the rest waits until a piece needs it.
 | M6 | Who drives an application under OBS | Settled by platform support: the author records by hand. When a piece first shows a desktop application, its scene names the recording under the piece's media directory and takes the photograph and video form's trimming and fitting |
 | M7 | How much `tudeo` sets up in OBS | Settled by platform support: nothing |
 | M8 | The sketch still | No sketch renderer: the form renders at rendered fidelity alone, and a sketch request gets the proxy card. A supplied still returns when a collaborator's host lacks a browser, or with the first application scene |
-| M9 | The capture in the frame | Settled by S4: the page fills the stage above the caption strip, inside the theme's margin, at one fixed scale that the design picks from `tableaud`'s real page, leaning to 1.5 so body text meets the type floor; no per-scene viewport |
+| M9 | The capture in the frame | Settled by S4: the page fills the stage above the caption strip, inside the theme's margin, at one fixed scale that the design picks from `tableaud`'s real page, leaning to 1.5 so body text meets the type floor; no per-scene viewport. Amended at the composite mock cut (2026-12-18) |
 
 ### Rulings at the photograph and video scenes' mockup
 
@@ -717,3 +717,20 @@ or the first recording of an application arrives.
 | M7 | A clip's own sound | Always muted, with no `audio` field. A clip's sound returns when its footage says what the narration cannot |
 | M8 | What sketch fidelity shows | No sketch renderer: a sketch request gets the proxy card |
 | M9 | A source that does not exist yet | The proxy card, with a warning that names the missing directory or file; `tudeo check` warns and never fails |
+
+### Rulings at the composite mock cut
+
+After the five forms' mockups, an agent cut the first Tableaux piece with every form drawn as the rulings then stood,
+under the Tableaux theme, as throwaway scaffolding outside the plan's gates. The author watched it and ruled these
+refinements on 2026-12-18, before the forms' designs.
+
+| # | Refinement | Ruling |
+|---|---|---|
+| — | How the Tableaux series presents its gates | The series' own rules, in [`STYLE.md`](https://github.com/nbyoung/tableaux-tudeo/blob/main/STYLE.md) of its production repository, which the series' house-style field names once the schema offers one: no ladder metaphor; the gates' first visual introduction runs left to right with each gate's emoji; interim gates elide rather than turn vertical; a vertical list runs from top to bottom. Tudeo's samples and Tableaux's `SYNTAX.md` drop the ladder too |
+| — | Emoji in diagrams | Image files, one per emoji, kept with their licence beside the brand in the production repository; a DOT node places the image above its label. `dot` and `ffmpeg` keep seeing only DejaVu, which draws no colour emoji, and DOT references only image files beside the piece or the brand |
+| — | Captions | None burned in: the caption strip, the `captions` setting, the theme's caption slots and the cue markers on proxy cards go, and every scene has the whole 1920×1080 frame. `tudeo publish` still writes WebVTT captions and the transcript |
+| — | Browser stills | One fixed scale of 1.5: the page fills the whole frame, its own padding serving as its margin, so the still reads as a screen; a page that runs on below the frame stays cut, as in a browser |
+| — | Terminal type | A static scene sizes its type to its own lines, from 24 to 40 px, at the top left inside the margin; an interactive scene keeps one size from the longest view, with lines spaced at 1.2 |
+| — | Card headings | DejaVu Sans Bold for card and list headings; everything else stays regular, and a brand's own faces still override |
+| — | The mark | The lockup bookends the piece: on its first scene and on its last, when each is a card |
+| — | A diagram's shape | The refinement brief asks for diagrams drawn for the frame's shape, about 16:9: a wide tree spreads over more ranks, a detail moves to its own scene, and a row of gates stays short |
