@@ -36,7 +36,7 @@ scenes:
         - "└── status/9f31.yaml"
     narration: |
       A project lives in a dot-tableaux directory at the repository's root.
-      A version file names the language, a gates file names the ladder every task climbs,
+      A version file names the language, a gates file names the gates every task passes,
       and each task and each status is one small YAML file.
 
   - id: task
@@ -53,11 +53,11 @@ scenes:
       A task file states a title, a description and an assignee, identified by the email they commit with.
       Its id is four random hexadecimal digits, so contributors on separate branches never collide.
 
-  - id: ladder
+  - id: gates
     form: vector
-    visual: { describe: "The gate ladder: defined, mockup, function, design, implementation, unit, integrate, validate, release; each rung labelled with the risk it retires" }
+    visual: { describe: "The gates from left to right, each with its emoji and name: undefined, defined, mockup, function, design, implementation, unit, integrate, validate, release" }
     narration: |
-      Every task climbs the same ladder of gates: defined, mockup, functional prototype, design, implementation,
+      Every task passes the same gates, from left to right: defined, mockup, functional prototype, design, implementation,
       unit, integrate, validate and release. Each gate retires one dominant risk,
       from building the wrong thing to shipping something nobody can reproduce.
 
@@ -100,4 +100,4 @@ scenes:
     pad: 2s
     visual: { heading: The plan lives in Git, subheading: github.com/nbyoung/tableaux }
     narration: |
-      The plan lives in Git, and the history is its record. Next, one task climbs the ladder.
+      The plan lives in Git, and the history is its record. Next, one task passes its gates.

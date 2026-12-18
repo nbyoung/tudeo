@@ -280,19 +280,19 @@ scenes:
         - wait: 2s
     narration: |
       Ask what to do next, and [[queue]] Tableaux answers from the files and the history.
-  - id: ladder
+  - id: gates
     form: vector
     fidelity: sketch
-    visual: { source: diagrams/gate-ladder.svg }
+    visual: { source: diagrams/gates.svg }
     narration: |
-      Every task climbs the same ladder of gates, from defined to release.
+      Every task passes the same gates, from defined to release.
   - id: close
     form: text
     voice: en_US-ljspeech-medium
     pad: 2s
     visual: { heading: The plan lives in Git }
     narration: |
-      Next, one task climbs the ladder.
+      Next, one task passes its gates.
 ```
 
 A scene's synthetic voice resolves from the scene, then the piece, then the series, then the configured default (M7).
@@ -398,7 +398,7 @@ The workflow needs public subjects that exercise every form, and the author's tw
 
 | Subject | Forms it exercises | Role |
 |---|---|---|
-| **Tableaux** ([`tableaux`](https://github.com/nbyoung/tableaux), [`tablo`](https://github.com/nbyoung/tablo), [`tabloio`](https://github.com/nbyoung/tabloio), [`tablotui`](https://github.com/nbyoung/tablotui), [`tableaud`](https://github.com/nbyoung/tableaud)) | text, terminal-static and -interactive (`tabloio`), a full-screen TUI (`tablotui`), screen-capture of a browser (`tableaud serve`), vector (the gate ladder, the task tree, junctions) | **First series and pilot.** The first piece comes from here (TQ6): a short "plan that lives in Git" piece over a small demonstration repository |
+| **Tableaux** ([`tableaux`](https://github.com/nbyoung/tableaux), [`tablo`](https://github.com/nbyoung/tablo), [`tabloio`](https://github.com/nbyoung/tabloio), [`tablotui`](https://github.com/nbyoung/tablotui), [`tableaud`](https://github.com/nbyoung/tableaud)) | text, terminal-static and -interactive (`tabloio`), a full-screen TUI (`tablotui`), screen-capture of a browser (`tableaud serve`), vector (the gates from left to right, the task tree, junctions) | **First series and pilot.** The first piece comes from here (TQ6): a short "plan that lives in Git" piece over a small demonstration repository |
 | **OKOS** ([okos.foundation](https://okos.foundation)) | text, vector (the published figures), a published brand with marks and palette | **Second series.** Exercises brand import and a governance or commercial theme beside a technical one |
 | **Tudeo itself** | terminal-interactive, vector (the workflow), text | A self-demonstration that the project produces as it matures; a cheap regression subject |
 | **A small, stable third-party command-line tool**, such as `jq` | terminal-static and -interactive only | A control subject the author knows little about, testing extraction without the author's own knowledge. Practice only: no publication under another project's name |
