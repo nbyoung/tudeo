@@ -130,7 +130,7 @@ sketch fidelity, and the candidate tool for rendered fidelity.
 | **terminal-static** | A command and its output, a source listing | The text on a plain card | VHS 2 draws the text in a styled terminal |
 | **terminal-interactive** | A session that types commands and shows their output | A text card listing the commands | A scripted session rendered to video (§ 11) |
 | **vector** | Block and graph diagrams, illustrations | A text card describing the diagram | A still diagram, from DOT in the theme's colours or from an SVG as drawn, fitted to the stage |
-| **screen-capture** | A graphical application, such as a web browser | A text card; then a still screenshot | Scripted capture of the application (§ 11) |
+| **screen-capture** | A graphical application, such as a web browser | A text card describing the capture | One still of a web page from a headless browser, fitted to the stage; recordings of applications wait (§ 11) |
 | **photograph** | A device, a place, a person | A text card naming the image | The photograph, framed by theme, with optional pan and zoom |
 | **video** | Footage of a physical process or an external clip | A text card naming the clip | The clip, trimmed and framed by theme |
 
@@ -320,7 +320,7 @@ software-directed control of a third-party application. A first command set:
 | `tudeo brief <stage>` | Writes an agent brief for extraction, refinement or audit |
 | `tudeo cut <piece>` | Renders and assembles a cut at each scene's current fidelity into `cuts/`; `--fresh` bypasses the scene cache, and `--out` names another directory (M4, M9) |
 | `tudeo scene <piece> <scene>` | Renders one scene, for quick review |
-| `tudeo capture <piece> <scene>` | Drives a graphical capture; `tudeo cut` records terminal sessions itself |
+| `tudeo capture <piece> <scene>` | Waits with OBS control; `tudeo cut` renders browser stills and records terminal sessions itself |
 | `tudeo voice <piece>` | Lists the takes a piece needs and places recorded takes |
 | `tudeo audit <piece>` | Composes the audit brief and records the audit's result |
 | `tudeo doctor` | Reports which third-party tools are present and which forms they enable |
@@ -357,7 +357,7 @@ directly.
 | Terminal interaction | Charm virtual terminal, CVT (`charm.land/cvt`) | The Go virtual terminal emulator beneath VHS 2, for driving terminal programs from code. `tudeo` can embed it and render frames itself |
 | Static terminal | VHS 2 | A screenshot of a short tape that prints the scene's lines, in the same terminal as the interactive form; Charm's `freeze` returns only if VHS 2 falls short |
 | Screen capture | OBS Studio | Live capture of a desktop or window on Linux or Windows, recorded by hand at first; its WebSocket interface allows remote control later |
-| Browser capture | A headless browser driver | Scripted screenshots and screen recordings of web interfaces, such as `tableaud serve`; optional, since a browser is a heavy dependency |
+| Browser capture | A Chromium-family browser | One headless screenshot per scene of a web interface, such as `tableaud serve`, from the browser that the `browser` key names, a Windows-side one included; optional, and no driver library |
 | Audio capture | OBS Studio, or any recorder | A scene's take is one audio file; Tudeo cares only about the file |
 | Rendering and layout | OBS Studio | OBS composes live scenes well but renders no batch job. OBS only captures; `ffmpeg` performs every composition (TQ10) |
 | Cross-media composition | `ffmpeg` | Concatenation, overlays, holds, audio mixing, captions |
@@ -424,7 +424,7 @@ The walking skeleton comes first, and each form's renderer then climbs the fidel
 | 5 | [`38b5`](../.tableaux/tasks/38b5.yaml) **Text scenes** | Styled cards and lists of points; section pages, reveals and on-screen sources wait |
 | 6 | [`082b`](../.tableaux/tasks/082b.yaml) **Terminal scenes** | Static and interactive terminal forms on VHS 2, with typed commands in a clean session |
 | 7 | [`0ed2`](../.tableaux/tasks/0ed2.yaml) **Vector scenes** | Still diagrams from DOT or SVG, fitted to the stage; a camera and animation wait |
-| 8 | [`6ad6`](../.tableaux/tasks/6ad6.yaml) **Screen-capture scenes** | Browser capture, then OBS-driven application capture |
+| 8 | [`6ad6`](../.tableaux/tasks/6ad6.yaml) **Screen-capture scenes** | One browser still per scene, from a page that the scene serves; application capture waits |
 | 9 | [`d28b`](../.tableaux/tasks/d28b.yaml) **Photograph and video scenes** | Framing, trimming, pan and zoom |
 | 10 | [`043c`](../.tableaux/tasks/043c.yaml) **Narration takes** | Recording guidance, take placement and captions |
 | 11 | [`3fac`](../.tableaux/tasks/3fac.yaml) **Content audit** | `tudeo audit`, its brief and its record |
@@ -673,3 +673,24 @@ it.
 | M7 | Animation | None: one still per scene. When a piece needs a diagram that changes on cue, key-frame states of one DOT source, differing only in attributes, come first through S3's stills helper; declarative steps follow if the cuts between states read poorly, and Manim only for a morph or a formula |
 | M8 | What the renderer receives beyond `Scene` | Settled by S3, S4 and S12, with M5: nothing new |
 | M9 | Illustrations that exist already | Placed as published, fitted to the stage on the theme's background. The series checks each figure's text under DejaVu as it prepares the figure, and the scene cites its repository, commit and path. A redraw returns if a series wants one visual language |
+
+### Rulings at the screen-capture scenes' mockup
+
+The author ruled these trade-offs, which the screen-capture scenes' mockup
+([`docs/mockups/6ad6/MOCKUP.md`](mockups/6ad6/MOCKUP.md)) raised, on 2026-12-17, after a second agent's review. The
+form builds what the first pieces' captures use, still views of `tableaud serve` in a browser, each reachable by its
+own URL, and the rest waits until a piece needs it.
+
+| # | Trade-off | Ruling |
+|---|---|---|
+| — | The mockup against the earlier rulings | Settled in favour of the earlier rulings: OBS control leaves the form's design, as platform support ruled; the piece has no `takes` field, and `tudeo` asks no question; the still sits on the theme's background inside its margin, with no border or mark, padded to the full frame; S3 and S6 already serve the seam; a scene clones nothing; the steps stay the terminal form's; `tudeo check` reports no stale captures; doctor never connects to OBS; one `browser` key names the browser |
+| — | Work no task owned | The first of `082b` and `6ad6` to reach implementation builds the session runner they share, which passes the Windows interop variable through so a Windows browser runs from WSL2; the Tableaux series' builder serves browser scenes too, and `tableaud` sits on each host's `PATH`; `6ad6`'s design adds doctor's browser row and the `browser` key; the first of `0ed2`, `6ad6` and `d28b` to reach implementation adds a helper that fits a picture to the stage; `tudeo publish` renders browser stills afresh; the refinement brief carries the convention for a capture |
+| M1 | The browser and how `tudeo` drives it | No driver library: `tudeo` runs the browser that the `browser` key names once per still, headless, with its screenshot flag, after checking that the page answers. The browser's version enters the renderer's key. A DevTools client returns when a piece needs a view that no URL reaches |
+| M2 | How a scene says what to capture | Three fields: `describe`; `serve`, the command that starts the subject on a free port; and `url`, the view, relative to the served address or absolute without `serve`. Steps return with a DevTools client |
+| M3 | What a browser scene yields | One still, untimed; two views make two scenes. Stills on cues return when a piece must change view within a sentence, and recordings when a scene's point is motion |
+| M4 | When a capture runs | In the cut, like any other visual, under the visual cache; `--fresh` and publish render it afresh, and `tudeo capture` waits with OBS control. The subject's version joins the key if a stale still reaches a reviewed cut |
+| M5 | Where the subject comes from | `serve` runs in the terminal form's throwaway directory, from its empty environment, and may begin with the series' builder; `tudeo` waits for the page, takes the still and stops the server. No checkout at cut time. A static export waits for a subject that cannot serve |
+| M6 | Who drives an application under OBS | Settled by platform support: the author records by hand. When a piece first shows a desktop application, its scene names the recording under the piece's media directory and takes the photograph and video form's trimming and fitting |
+| M7 | How much `tudeo` sets up in OBS | Settled by platform support: nothing |
+| M8 | The sketch still | No sketch renderer: the form renders at rendered fidelity alone, and a sketch request gets the proxy card. A supplied still returns when a collaborator's host lacks a browser, or with the first application scene |
+| M9 | The capture in the frame | Settled by S4: the page fills the stage above the caption strip, inside the theme's margin, at one fixed scale that the design picks from `tableaud`'s real page, leaning to 1.5 so body text meets the type floor; no per-scene viewport |
