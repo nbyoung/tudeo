@@ -1,5 +1,4 @@
 # status/d28b.yaml
-gate: defined
+gate: mockup
 state: nominal
-reason: review
-note: The mockup in docs/mockups/d28b awaits review; MOCKUP.md lists trade-offs M1 to M9
+note: The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings
