@@ -1,0 +1,12 @@
+# Breaks its floor: fog on haze is nearly invisible, and the prompt is hard to see.
+theme: murky
+brand: acme
+background: haze
+text: fog
+heading: ink
+emphasis: ember
+muted: fog
+panel: fog
+contrast: high
+saturation: 0.8
+terminal: { background: slate, text: chalk, prompt: lagoon }

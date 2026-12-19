@@ -134,6 +134,7 @@ func (r *run) visual(ctx context.Context, pl *plan, tm *scene.Timing, work strin
 	}
 	pl.rend, pl.delivers = prox, scene.Proxy
 	pl.vin.Renderer, pl.vin.Delivers, pl.vin.RendKey = prox.Name(), scene.Proxy.String(), key
+	pl.vin.Theme = "" // a proxy card reads no theme
 	pl.timed = false
 	if t, ok := prox.(scene.Timer); ok {
 		pl.timed = t.Timed(pl.scene)

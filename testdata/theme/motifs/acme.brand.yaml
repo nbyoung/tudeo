@@ -1,0 +1,12 @@
+# A neutral fixture brand: made-up names, made-up values.
+brand: acme
+colours:
+  lagoon: '#0B3C5D'
+  chalk:  '#F4F1EA'
+  ember:  '#E8743B'
+  slate:  '#2B2F36'
+  fog:    '#8A9099'
+  haze:   '#9AA0A8'
+  moss:   '#3B6E4F'
+  ink:    '#101114'
+  sand:   '#E4DFD0'

@@ -17,9 +17,10 @@ import (
 	"github.com/nbyoung/tudeo/internal/config"
 	"github.com/nbyoung/tudeo/internal/cut"
 	"github.com/nbyoung/tudeo/internal/piece"
-	_ "github.com/nbyoung/tudeo/internal/proxy"    // registers the proxy renderer of every form
-	_ "github.com/nbyoung/tudeo/internal/terminal" // registers the terminal forms at rendered fidelity
-	_ "github.com/nbyoung/tudeo/internal/text"     // registers the text form at rendered fidelity
+	_ "github.com/nbyoung/tudeo/internal/proxy"        // registers the proxy renderer of every form
+	_ "github.com/nbyoung/tudeo/internal/terminal"     // registers the terminal forms at rendered fidelity
+	_ "github.com/nbyoung/tudeo/internal/text"         // registers the text form at rendered fidelity
+	_ "github.com/nbyoung/tudeo/internal/theme/swatch" // registers the theme swatch demonstration form
 	_ "github.com/nbyoung/tudeo/internal/vector"
 	"github.com/nbyoung/tudeo/internal/workspace"
 )
@@ -28,6 +29,7 @@ const usage = `usage: tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [-
        tudeo voice <piece.yaml> [--use <scene>.<n>]... [--out DIR]
        tudeo publish <piece.yaml> [--out DIR]
        tudeo audit <piece.yaml> [--no-fetch | --record FILE | --status]
+       tudeo theme <workspace> [--series NAME | --theme NAME] [--swatch FILE.png]
        tudeo version
        tudeo help`
 
@@ -78,6 +80,18 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runTakesCommand(runVoice, args[1:], stdout, stderr)
 	case "publish":
 		return runTakesCommand(runPublish, args[1:], stdout, stderr)
+	case "theme":
+		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+		defer stop()
+		if err := runTheme(ctx, args[1:], stdout, stderr); err != nil {
+			fmt.Fprintln(stderr, "tudeo: "+err.Error())
+			var ue usageError
+			if errors.As(err, &ue) {
+				return exitUsage
+			}
+			return exitError
+		}
+		return 0
 	case "cut":
 		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 		defer stop()

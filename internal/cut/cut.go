@@ -20,6 +20,7 @@ import (
 	"github.com/nbyoung/tudeo/internal/narrate"
 	"github.com/nbyoung/tudeo/internal/piece"
 	"github.com/nbyoung/tudeo/internal/scene"
+	"github.com/nbyoung/tudeo/internal/theme"
 	"github.com/nbyoung/tudeo/internal/workspace"
 )
 
@@ -72,6 +73,7 @@ type run struct {
 	o      Options
 	ff     *media.FFmpeg
 	fonts  *fonts.Set
+	theme  *theme.Theme
 	cache  string
 	plans  []plan
 	nars   sync.Map // narration key -> *narOnce
@@ -133,6 +135,11 @@ func Run(ctx context.Context, p *piece.Piece, ws workspace.Workspace, o Options)
 	}
 	series, ws2 := ws.Series(p)
 	r.warns = append(r.warns, ws2...)
+	var tw []theme.Warning
+	r.theme, tw = theme.ForSeries(ws.Root, series.Name)
+	for _, w := range tw {
+		r.warns = append(r.warns, piece.Warning{File: filepath.Join(ws.Root, w.File), Pos: piece.Pos{Line: 1, Col: 1}, Msg: w.Msg})
+	}
 	if err := r.plan(ctx, ws, series); err != nil {
 		return res, err
 	}
@@ -228,6 +235,9 @@ func (r *run) plan(ctx context.Context, ws workspace.Workspace, series workspace
 			ID: sc.ID, Fidelity: sc.Fidelity, Form: sc.Form, Visual: sc.Visual, Renderer: pl.rend.Name(), Delivers: pl.delivers.String(),
 			RendKey: rendKey, Fonts: fonts.Digest(),
 		}
+		if pl.delivers > scene.Proxy { // a theme change re-renders exactly the themed scenes (S5, S13)
+			pl.vin.Theme = r.theme.Digest
+		}
 		if t, ok := pl.rend.(scene.Timer); ok {
 			pl.timed = t.Timed(pl.scene)
 		}
@@ -279,7 +289,7 @@ func (r *run) warnUnavailable(sc piece.Scene, want, got scene.Fidelity, seen map
 }
 
 func (r *run) env(work string) scene.Env {
-	return scene.Env{Fonts: r.fonts, FFmpeg: r.ff, Work: work}
+	return scene.Env{Fonts: r.fonts, FFmpeg: r.ff, Work: work, Theme: r.theme}
 }
 
 func (r *run) segPath(key string) string { return filepath.Join(r.cache, "segments", key+".mp4") }

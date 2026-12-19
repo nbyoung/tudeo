@@ -31,6 +31,7 @@ type visualInput struct {
 	Delivers string
 	RendKey  string
 	Fonts    string
+	Theme    string        // the theme digest; empty at proxy fidelity, which reads no theme (S13)
 	Timing   *scene.Timing // nil unless the renderer's Timed returns true
 }
 
@@ -43,6 +44,9 @@ func visualKey(in visualInput) string {
 		"visual":   jsonSafe(in.Visual),
 		"renderer": map[string]any{"name": in.Renderer, "delivers": in.Delivers, "key": in.RendKey},
 		"fonts":    in.Fonts,
+	}
+	if in.Theme != "" {
+		doc["theme"] = in.Theme
 	}
 	if t := in.Timing; t != nil {
 		cues := map[string]string{}

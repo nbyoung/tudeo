@@ -11,6 +11,7 @@ import (
 
 	"github.com/nbyoung/tudeo/internal/fonts"
 	"github.com/nbyoung/tudeo/internal/media"
+	"github.com/nbyoung/tudeo/internal/theme"
 )
 
 // Fidelity is a rung of the fidelity ladder (DESCRIPTION.md § 4.2).
@@ -72,7 +73,8 @@ type Scene struct {
 type Env struct {
 	Fonts  *fonts.Set
 	FFmpeg *media.FFmpeg
-	Work   string // a scratch directory of this render alone, removed after it
+	Work   string       // a scratch directory of this render alone, removed after it
+	Theme  *theme.Theme // the piece's resolved theme; never nil in a cut (M8)
 	// Warn reports a problem with the visual that does not stop the render, such as a field of the wrong shape.
 	// The path names a field within the visual block ("" for the block itself); the cut adds the position.
 	// It is nil-safe through Env.Warnf.

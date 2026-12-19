@@ -1,0 +1,12 @@
+theme: calm
+brand: acme
+background: chalk
+text: ink
+heading: lagoon
+emphasis: lagoon
+muted: slate
+rule: fog
+panel: sand
+contrast: low
+framing: { margin: 6%, logo: none }
+terminal: { background: slate, text: chalk, prompt: ember }
