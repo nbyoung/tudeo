@@ -214,7 +214,7 @@ func (r *run) plan(ctx context.Context, ws workspace.Workspace, series workspace
 		}
 		fid, _ := scene.ParseFidelity(sc.Fidelity)
 		pl := plan{idx: i, sc: sc, pad: r.p.ResolvePad(sc)}
-		pl.scene = scene.Scene{ID: sc.ID, Form: sc.Form, Fidelity: fid, Visual: sc.Visual, Dir: pieceDir}
+		pl.scene = scene.Scene{ID: sc.ID, Form: sc.Form, Fidelity: fid, Visual: sc.Visual, Dir: pieceDir, Index: i, Count: len(r.p.Scenes)}
 		pl.rend, pl.delivers = scene.Lookup(sc.Form, fid, r.usable)
 		r.warnUnavailable(sc, fid, pl.delivers, unavailable)
 		for _, path := range scene.Unknown(pl.scene) {

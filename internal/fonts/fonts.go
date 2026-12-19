@@ -22,6 +22,9 @@ var sansData []byte
 //go:embed DejaVuSansMono.ttf
 var monoData []byte
 
+//go:embed DejaVuSans-Bold.ttf
+var boldData []byte
+
 //go:embed LICENSE
 var licenceData []byte
 
@@ -31,6 +34,7 @@ type Face int
 const (
 	Sans Face = iota // DejaVu Sans
 	Mono             // DejaVu Sans Mono
+	Bold             // DejaVu Sans Bold
 )
 
 // Set holds the installed font files.
@@ -41,6 +45,7 @@ func Digest() string {
 	h := sha256.New()
 	h.Write(sansData)
 	h.Write(monoData)
+	h.Write(boldData)
 	return hex.EncodeToString(h.Sum(nil))
 }
 
@@ -58,6 +63,7 @@ func Install(dir string) (*Set, error) {
 	}{
 		{prefix() + "-sans.ttf", sansData},
 		{prefix() + "-mono.ttf", monoData},
+		{prefix() + "-bold.ttf", boldData},
 		{prefix() + "-LICENSE", licenceData},
 	}
 	for _, f := range files {
@@ -82,12 +88,15 @@ func (s *Set) Path(f Face) string {
 	if f == Mono {
 		return filepath.Join(s.dir, prefix()+"-mono.ttf")
 	}
+	if f == Bold {
+		return filepath.Join(s.dir, prefix()+"-bold.ttf")
+	}
 	return filepath.Join(s.dir, prefix()+"-sans.ttf")
 }
 
 var (
 	parseOnce sync.Once
-	parsed    [2]*opentype.Font
+	parsed    [3]*opentype.Font
 	parseErr  error
 	mu        sync.Mutex
 	faces     = map[[2]int]xfont.Face{}
@@ -95,7 +104,7 @@ var (
 
 func face(f Face, size int) xfont.Face {
 	parseOnce.Do(func() {
-		for i, d := range [][]byte{sansData, monoData} {
+		for i, d := range [][]byte{sansData, monoData, boldData} {
 			parsed[i], parseErr = opentype.Parse(d)
 			if parseErr != nil {
 				return
@@ -118,6 +127,9 @@ func face(f Face, size int) xfont.Face {
 	faces[k] = fc
 	return fc
 }
+
+// Open returns the face at a size in pixels, for a renderer that draws the glyphs itself.
+func Open(f Face, size int) xfont.Face { return face(f, size) }
 
 // Width returns the width in pixels of a line of text, rounded up.
 func Width(f Face, size int, text string) int {

@@ -18,6 +18,7 @@ import (
 	"github.com/nbyoung/tudeo/internal/cut"
 	"github.com/nbyoung/tudeo/internal/piece"
 	_ "github.com/nbyoung/tudeo/internal/proxy" // registers the proxy renderer of every form
+	_ "github.com/nbyoung/tudeo/internal/text"  // registers the text form at rendered fidelity
 	_ "github.com/nbyoung/tudeo/internal/vector"
 	"github.com/nbyoung/tudeo/internal/workspace"
 )
