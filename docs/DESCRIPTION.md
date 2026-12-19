@@ -666,7 +666,7 @@ it.
 | — | Work no task owned | The first of `38b5` and `0ed2` to reach implementation adds an SVG-to-PNG helper beside the media code, drawing at the target size; `tudeo doctor` reports `ffmpeg`'s SVG decoder, as optional; the content audit's design hashes and exports a vector scene's source file; the languages' design allows source files beside a piece, inside its workspace; the refinement brief carries the DOT conventions; the Tableaux series writes its state colours into DOT as literal values |
 | M1 | Diagram source formats | DOT and plain SVG, in one `source` field, the file's suffix naming the kind. `tudeo` passes `dot` defaults that fit the stage, scales the result to the stage inside the theme's margin, draws at the final size and never enlarges, and warns when a diagram's type falls under about 24 px. D2 returns if DOT's layouts disappoint at validate. Amended at the composite mock cut (2026-12-18) |
 | M2 | Who writes a diagram's source | The agent working from the refinement brief, after extraction; the author may draw one at any time. A generator script in the production repository returns if an audit finds a stale diagram that mirrors a subject's data in a piece headed for publication |
-| M3 | How the theme reaches a diagram | Before layout, for DOT alone: the theme's colours and DejaVu Sans as `dot`'s default attributes, which a source's own colours override; an SVG draws as written, on the theme's background. A class stylesheet returns when a piece needs an authored SVG drawn in the theme's colours |
+| M3 | How the theme reaches a diagram | Before layout, for DOT alone: the theme's colours and DejaVu Sans as `dot`'s default attributes, which a source's own colours override; an SVG draws as written, on the theme's background. A class stylesheet returns when a piece needs an authored SVG drawn in the theme's colours. Amended at the second composite cut (2026-12-19): `dot` 2.42 lets command-line `-N` defaults beat a file's own `node [...]` statement, so the theme reaches `dot` by a route the design picks in which the source's own statements still win |
 | M4 | What a theme states for diagrams | Nothing new: background is the ground, panel fills nodes, rule draws outlines and edges, and text colours labels. A highlight takes a literal colour; named `emphasis` and `muted` colours in DOT join when a piece needs a highlight in a theme colour |
 | M5 | Pan and zoom | No camera: the renderer returns one still, fitted to the stage, at rendered fidelity alone, and a sketch request gets the proxy card. A large diagram splits across scenes, and the OKOS series cuts its portrait figures into stage-shaped copies. A camera, shared with photograph and video scenes, returns when a diagram neither fits legibly nor splits well |
 | M6 | How the camera and steps name their targets | Waits with the camera and animation |
@@ -734,3 +734,19 @@ refinements on 2026-12-18, before the forms' designs.
 | — | Card headings | DejaVu Sans Bold for card and list headings; everything else stays regular, and a brand's own faces still override |
 | — | The mark | The lockup bookends the piece: on its first scene and on its last, when each is a card |
 | — | A diagram's shape | The refinement brief asks for diagrams drawn for the frame's shape, about 16:9: a wide tree spreads over more ranks, a detail moves to its own scene, and a row of gates stays short |
+
+### Rulings at the second composite cut
+
+The agent cut the first Tableaux piece again under the rulings above. The author watched it on 2026-12-19, ruled
+Fluent's Flat emoji style, and accepted everything else the cut shows as fit for the forms' mockups, which these rows
+record.
+
+| # | Matter | Ruling |
+|---|---|---|
+| — | The gates row | All ten gates in one level row, each emoji above its short name (Undefined, Defined, Mockup, Function, Design, Implementation, Unit, Integrate, Validate, Release), the emoji larger than the names; arrows join whole nodes, so every gap is equal and the row never staggers into a climb. A band of about a fifth of the frame suffices; ten fit, so none elide |
+| — | The task tree | Each node's label in three lines (id, title, assignee), with the trunk's commits as a rank beneath the tree, filling the frame. For the mockup, an edge label partly over a subtree's shading and unevenly spaced trunk commits stand; the vector form's design keeps the contrast floor |
+| — | Sparse terminal scenes | A short listing stays at the 40 px cap at the top left, and a static scene's lines are spaced at 1.2 too; an interactive scene keeps its unused rows and the cursor it ends on |
+| — | A subject's own look | A screen capture and a terminal session show the subject as it draws itself: `tableaud`'s smaller text and darker ground, and `tabloio`'s own output, stand |
+| — | The subject's address | A piece's closing card may show the public address of the subject it cites; sample identities govern the demonstration repository and sessions |
+| — | The bold face | Upstream DejaVu Sans Bold 2.37, from the release that supplies the embedded regular and mono faces; a distribution's rebuilt files differ |
+| — | Emoji images through `dot` and `ffmpeg` | Each image file starts with an XML declaration, which `dot` needs; an HTML-like label scales the image in a fixed cell; after layout, each image reference becomes an inline data URI, since `ffmpeg`'s SVG decoder loads no referenced image |
