@@ -1,7 +1,7 @@
 # Design fcb6: Walking skeleton
 
 `tudeo cut` turns a piece's YAML into a scratch cut: each scene's narration is synthesised through the command template
-(M6), each visual renders as a proxy card with the narration as a caption strip (M1, M3), each scene holds for its
+(M6), each visual renders as a proxy card (M1; the caption strip goes under S15), each scene holds for its
 narration plus its pad (M2), and `ffmpeg` joins the cached segments into one MP4 (M4, M5, M9). The design keeps the
 functional prototype's pipeline and settles the thirteen unknowns that
 [`docs/function/fcb6.md`](../function/fcb6.md) leaves for this gate. Seven choices shape it:
@@ -14,10 +14,8 @@ functional prototype's pipeline and settles the thirteen unknowns that
   no synthesis.
 - **Embedded fonts and measured layout** (D4, D5). The DejaVu fonts ship inside the binary, and text wraps by its
   measured width, so a card never overflows and nothing needs discovering.
-- **Captions in pages** (D6). A caption longer than four lines splits into pages, each timed by word position (TQ5).
-- **Captions follow the voice** (D14). A `captions` setting of `auto`, `on` or `off` resolves from the scene, the piece
-  and the series, and `--captions` overrides it for one cut. `auto` burns a caption in while the narration is
-  synthetic, since captions make up for a synthetic voice's misreadings.
+- ~~**Captions in pages** (D6).~~ Withdrawn by S15: a cut burns in no captions.
+- ~~**Captions follow the voice** (D14).~~ Withdrawn by S15, with the `captions` setting and `--captions`.
 - **Warnings over errors** (D12). Only input that leaves no cut to make, or makes the output ambiguous, stops a cut.
   Every warning names a file, a line and a column.
 - **Concurrent rendering** (D10). Scenes render on up to four workers, and the output stays the same whatever the
@@ -142,6 +140,8 @@ func (w Workspace) Series(p *piece.Piece) (Series, []piece.Warning)
 
 ### D3. The series voice and captions (M7, Q9)
 
+> **Superseded by S15 (2026-12-18).** The cut reads no `captions` field; the series file supplies the voice alone.
+
 A piece's series is `<root>/series/<name>.yaml` when the piece states `series: <name>`. Otherwise it is the series
 file under `<root>/series/` whose `pieces` list names the piece. When two files name it, the first by file name wins,
 with a warning. The cut reads only `series`, `pieces`, `voice` and `captions` from a series file, and ignores the rest without
@@ -158,7 +158,7 @@ reading text files with `expansion=none`. The geometry and the colours are the p
 |---|---|---|---|
 | Header | Sans 30 | `0x8a93a6` | 60, 50, 1800, one line |
 | Body | per form, below | `0xf2f2f2` | 60, 110, 1800, 680, centred both ways |
-| Caption strip (drawn by the cut, D6) | Sans 34, line spacing 12 | `0xc9d1e0` on `0x11151d` | strip 0, 820, 1920, 260; text 60, 850, 1800, 4 lines |
+| ~~Caption strip (drawn by the cut, D6)~~ Withdrawn by S15 | Sans 34, line spacing 12 | `0xc9d1e0` on `0x11151d` | strip 0, 820, 1920, 260; text 60, 850, 1800, 4 lines |
 
 The header reads `<id> · <form> · proxy`, or `<id> · <form> · proxy (sketch requested)` when the piece requests a
 fidelity that no renderer delivers yet. It omits the scene's position, which the prototype showed, so reordering scenes
@@ -214,12 +214,15 @@ func Digest() string
 func Fit(f Face, paras []string, size, minSize, width, height, spacing int) (lines []string, used int, truncated bool)
 ```
 
-The body fits with `minSize` 24 and spacing 12; a truncated body warns. The caption fits at a fixed 34 (`minSize` 34)
-in unbounded height, and D6 pages it. The measurement trial shows why measured wrapping is necessary: 88 characters at
-34 points measure from 832 to 2959 pixels, so the prototype's fixed width of 88 characters can overflow the
+The body fits with `minSize` 24 and spacing 12; a truncated body warns. ~~The caption fits at a fixed 34 (`minSize` 34)
+in unbounded height, and D6 pages it.~~ Under S15 D5 fits no caption, and the body's box takes the whole frame. The
+measurement trial shows why measured wrapping is necessary: 88 characters at 34 points measure from 832 to 2959 pixels, so the prototype's fixed width of 88 characters can overflow the
 1800-pixel strip.
 
 ### D6. The hold and the caption pages (M2, M3, TQ5)
+
+> **Superseded by S15 (2026-12-18).** The hold stands; the caption pages and the strip (the second paragraph) go,
+> and the cut draws nothing over the visual.
 
 A scene's hold is `ceil30(max(visual, narration) + pad)`, where `ceil30` rounds up to a whole frame. A proxy card's
 visual lasts 0 s. The audio is the narration followed by silence, cut at the hold; a scene without narration is
@@ -397,6 +400,9 @@ The functional prototype deferred these cases. A warning prints to standard erro
 
 ### D14. The captions setting (Q9)
 
+> **Superseded by S15 (2026-12-18).** No `captions` setting exists: the field warns as unknown at scene and piece
+> level, `--captions` is gone, and the segment key holds no caption. Caption files and the transcript stay with 043c.
+
 ```go
 package piece
 
@@ -489,11 +495,11 @@ Every test runs under `go test ./...` with no network and no clock: the end-to-e
 | T1 | `piece` table over `testdata/pieces/cases/*.yaml`, each with a golden `.warnings` file | Every row of D12 that the parser owns: errors, warnings, positions and document order |
 | T2 | Voice resolution over scene, piece, series and default, with a workspace fixture holding `programme.yaml` and two series | D3, M7, the first-by-name rule and its warning |
 | T3 | Pad resolution, a bad pad at each level included | M2 and its D12 row |
-| T4 | `Speech` and `Caption` on cues, whitespace and markers at the edges | M3 |
+| T4 | `Speech` ~~and `Caption`~~ on cues, whitespace and markers at the edges | M3; S15 removes the `Caption` half |
 | T5 | `workspace.Find` from nested directories, with and without `programme.yaml` | D2 |
 | T6 | `config.Load`: the three paths, `~` expansion, an unknown key, a malformed file | The configuration's D12 rows |
 | T7 | `Fit`: wrapping, a long word, Mono wrapping by characters, shrinking, the floor, truncation, with golden line sets | D5 |
-| T8 | Caption pages: page times for one, two and three pages, cue markers among the words | D6 |
+| ~~T8~~ | ~~Caption pages: page times for one, two and three pages, cue markers among the words~~ | ~~D6~~ Removed by S15 |
 | T9 | `ParseFidelity`, `Lookup` fallback, and registration twice panicking | D1 |
 | T10 | Proxy `Check` per form, nested `steps` included, and the body text per form | D4 |
 | T11 | Key stability: the same inputs give the same key; each input of D8 changes it; position, an unknown field and YAML formatting do not | D7, D8 |
@@ -506,9 +512,9 @@ Every test runs under `go test ./...` with no network and no clock: the end-to-e
 | T18 | Cancelling the context when the first segment completes leaves no `.part` file, and a re-cut renders only the unfinished scenes | D8, D12 |
 | T19 | A test renderer that fails falls back to the proxy card with a warning | D1, D12 |
 | T20 | An empty `PATH` stops the cut before any scene; a held lock stops a second cut | D11, D12 |
-| T21 | A caption of three pages renders, and the frames at each page's time differ in the strip | D6 |
-| T22 | Captions resolution: the override, the scene, the piece, the series and the default, an invalid value at each level; `auto` with a test source whose `Synthetic` is false | D14 and its D12 rows |
-| T23 | A cut with `--captions off`: `Rendered` equals the scene count and `Synthesised` 0; a frame's strip region holds only the background colour | D6, D8, D14 |
+| ~~T21~~ | ~~A caption of three pages renders, and the frames at each page's time differ in the strip~~ | ~~D6~~ Removed by S15 |
+| ~~T22~~ | ~~Captions resolution: the override, the scene, the piece, the series and the default, an invalid value at each level; `auto` with a test source whose `Synthetic` is false~~ | ~~D14 and its D12 rows~~ Removed by S15 |
+| ~~T23~~ | ~~A cut with `--captions off`: `Rendered` equals the scene count and `Synthesised` 0; a frame's strip region holds only the background colour~~ | ~~D6, D8, D14~~ Removed by S15 |
 
 Performance tests run by hand at integrate, on the reference host with Piper and the test piece. P1: a cold cut at
 `--jobs 4` takes at most 30 s. P2: a one-narration edit re-cuts in at most 8 s. P3: a re-cut with every segment cached
