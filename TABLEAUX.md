@@ -13,7 +13,7 @@ Legend: `tabloio gates`.
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -34,7 +34,8 @@ Legend: `tabloio gates`.
 | `6d63` | 2026-12-16 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the conflicts' resolution and rulings M1 to M9 |  |
 | `a214` | 2026-12-16 | The owner accepted the mockup and narrowed the task to the machinery; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `8f24` | 2026-12-19 | tudeo brief extract composes the prompt extract/1; an agent followed it to a piece that tudeo cut turned into a 2m41s scratch cut; unknowns in docs/function/8f24.md |  |
-| `38b5` `082b` `0ed2` `d28b` `6e8c` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
+| `38b5` `082b` `d28b` `6e8c` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
+| `0ed2` | 2026-12-19 | A DOT and SVG vector renderer with embedded fonts, theme defaults the source overrides and inlined emoji cuts the gates and authority scenes; unknowns in docs/function/0ed2.md |  |
 | `6ad6` | 2026-12-19 | A headless Chromium-family browser, run once per still with its screenshot flag, takes the 1920x1080 still of a served page; the demonstration cuts two tableaud views |  |
 | `043c` | 2026-12-16 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `3fac` | 2026-12-16 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records rulings M1 to M9 |  |
