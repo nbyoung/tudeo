@@ -1,0 +1,26 @@
+// Scene gate-row of t02-passes-gates, as the refinement agent writes it (refine/1). Throwaway mockup sample.
+// From the scene's describe: the software gate set in one row, left to right, each gate's emoji above its name,
+// and one thin arrow under the row, labelled "risk retired". The row follows the accepted gates row of the second
+// composite cut: one level row, arrows joining whole nodes, the emoji larger than the names.
+// Conventions the brief carries: style="" on each plain node, since the theme fills every node; each emoji an image
+// file beside the piece, starting with an XML declaration, scaled in a fixed cell; no colour of the theme's restated.
+digraph gate_row {
+  node [shape=plain];
+  edge [arrowsize=0.6, penwidth=1.5];
+  graph [nodesep=0.3, ranksep=0.2];
+  undefined [style="", label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="120" HEIGHT="120"><IMG SRC="emoji/flat/undefined.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="10"> </TD></TR><TR><TD VALIGN="TOP" WIDTH="130" HEIGHT="70">Undefined</TD></TR></TABLE>>];
+  defined [style="", label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="120" HEIGHT="120"><IMG SRC="emoji/flat/defined.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="10"> </TD></TR><TR><TD VALIGN="TOP" WIDTH="130" HEIGHT="70">Defined</TD></TR></TABLE>>];
+  mockup [style="", label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="120" HEIGHT="120"><IMG SRC="emoji/flat/mockup.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="10"> </TD></TR><TR><TD VALIGN="TOP" WIDTH="130" HEIGHT="70">Mockup</TD></TR></TABLE>>];
+  function [style="", label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="120" HEIGHT="120"><IMG SRC="emoji/flat/function.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="10"> </TD></TR><TR><TD VALIGN="TOP" WIDTH="130" HEIGHT="70">Functional<BR/>prototype</TD></TR></TABLE>>];
+  design [style="", label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="120" HEIGHT="120"><IMG SRC="emoji/flat/design.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="10"> </TD></TR><TR><TD VALIGN="TOP" WIDTH="130" HEIGHT="70">Design</TD></TR></TABLE>>];
+  implementation [style="", label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="120" HEIGHT="120"><IMG SRC="emoji/flat/implementation.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="10"> </TD></TR><TR><TD VALIGN="TOP" WIDTH="130" HEIGHT="70">Implementation</TD></TR></TABLE>>];
+  unit [style="", label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="120" HEIGHT="120"><IMG SRC="emoji/flat/unit.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="10"> </TD></TR><TR><TD VALIGN="TOP" WIDTH="130" HEIGHT="70">Unit</TD></TR></TABLE>>];
+  integrate [style="", label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="120" HEIGHT="120"><IMG SRC="emoji/flat/integrate.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="10"> </TD></TR><TR><TD VALIGN="TOP" WIDTH="130" HEIGHT="70">Integrate</TD></TR></TABLE>>];
+  validate [style="", label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="120" HEIGHT="120"><IMG SRC="emoji/flat/validate.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="10"> </TD></TR><TR><TD VALIGN="TOP" WIDTH="130" HEIGHT="70">Validate</TD></TR></TABLE>>];
+  release [style="", label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="120" HEIGHT="120"><IMG SRC="emoji/flat/release.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="10"> </TD></TR><TR><TD VALIGN="TOP" WIDTH="130" HEIGHT="70">Release</TD></TR></TABLE>>];
+  { rank=same; undefined -> defined -> mockup -> function -> design -> implementation -> unit -> integrate -> validate -> release; }
+  // The arrow under the row: two points a rank below, under the first and the last gate.
+  from [shape=point, width=0.01, style=""]; to [shape=point, width=0.01, style=""];
+  undefined -> from [style=invis, weight=1000]; release -> to [style=invis, weight=1000];
+  { rank=same; from -> to [label="risk retired", fontsize=28, arrowsize=0.9]; }
+}

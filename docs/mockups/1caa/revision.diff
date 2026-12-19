@@ -1,0 +1,92 @@
+--- a/t02-passes-gates.yaml
++++ b/t02-passes-gates.yaml
+@@ -36,6 +36,8 @@
+ scenes:
+   - id: title
+     form: text
++    fidelity: rendered
++    prompt: refine/1
+     visual: { heading: One task passes its gates, subheading: "Tableaux, part 2" }
+     narration: |
+       Last time, the plan moved into Git. Now one task, the sensor board, passes its gates, one after another.
+@@ -43,6 +45,8 @@
+ 
+   - id: gate-row
+     form: vector
++    fidelity: rendered
++    prompt: refine/1
+     cites: [tableaux:README.md#gates, tableaux:SYNTAX.md#the-software-gate-set]
+     visual:
+       describe: >
+@@ -50,6 +54,7 @@
+         above its name: <question> Undefined, <memo> Defined, <pushpin> Mockup, <wrench> Functional prototype,
+         <triangular ruler> Design, <brick> Implementation, <straight ruler> Unit, <link> Integrate, <globe> Validate
+         and <rocket> Release. A thin arrow runs under the row from left to right and is labelled "risk retired".
++      source: diagrams/gate-row.dot
+     narration: |
+       The gates file names every gate, and every task passes the same ones, in the same order, from left to right.
+       Most projects copy the software gate set that the Tableaux syntax publishes.
+@@ -69,6 +74,8 @@
+ 
+   - id: status-file
+     form: terminal-static
++    fidelity: rendered
++    prompt: refine/1
+     cites: [tableaux:SYNTAX.md#statusidyaml, tableaux:README.md#status]
+     visual:
+       lines:
+@@ -81,8 +88,20 @@
+ 
+   - id: record
+     form: terminal-interactive
++    fidelity: rendered
++    prompt: refine/1
+     cites: [tabloio:README.md#what-it-does]
+     visual:
++      session:
++        setup:
++          - sh $TUDEO_PIECE_DIR/build-demo.sh demo
++          - cd demo
++          - tabloio record 9f31 --gate mockup --state nominal --no-reason --no-note --yes -m 'Stage the scene' >/dev/null
++        env:
++          GIT_AUTHOR_NAME: Ada Lovelace
++          GIT_AUTHOR_EMAIL: ada@example.org
++          GIT_COMMITTER_NAME: Ada Lovelace
++          GIT_COMMITTER_EMAIL: ada@example.org
+       steps:
+         - type: tabloio record 9f31 --gate function --state nominal --yes
+         - wait: 2s
+@@ -142,6 +161,8 @@
+ 
+   - id: roll-up
+     form: vector
++    fidelity: rendered
++    prompt: refine/1
+     cites: [tableaux:README.md#status]
+     visual:
+       describe: >
+@@ -149,12 +170,15 @@
+         stored", shows the gate <pushpin> Mockup and the state <yellow circle> at risk. Two children hang below it.
+         The sensor board 9f31 shows <wrench> Functional prototype and <green circle> nominal. The radio board 5a10
+         shows <pushpin> Mockup and <yellow circle> at risk. An arrow from 5a10 up to 4e2b is labelled "earliest gate".
++      source: diagrams/roll-up.dot
+     narration: |
+       A parent has no status file. Its status derives from its children: the earliest gate among them, with the
+       state of the most severe child there. The weather station waits at the mockup, because of its radio board.
+ 
+   - id: close
+     form: text
++    fidelity: rendered
++    prompt: refine/1
+     visual:
+       heading: One record, kept by Git
+       points:
+@@ -174,3 +198,8 @@
+   - The roll-up scene assumes the weather station's two children both have non-zero severity, so neither steps aside.
+   - Cut first if the piece runs long, in order. stalled, then risk, then history.
+   - The sources tablo, tablotui and tableaud are unused. The gate-row scene names the gates' emoji in angle brackets as the style requires; the brand files in the production repository will draw them.
++  - "Refinement (refine/1). The session of record starts from the series' builder, whose repository holds 9f31 at function and stalled; its hidden setup records 9f31 at mockup and nominal first, so that the typed command makes the pass the narration describes."
++  - "Refinement (refine/1). The builder's repository disagrees with the piece's words. Its 4e2b is the sensor node, under the weather station a1c0, where the series thread and roll-up name 4e2b the weather station; it holds no radio board 5a10; and its 9f31 history is mockup on 2026-09-24 and function on 2026-09-25, not the dates of git-supplies and history. The diagrams and listings keep the piece's words; the producer decides which side changes."
++  - "Refinement (refine/1). The real record command prints the commit it makes, with its diff, before the status file, so the record scene shows more output than its narration mentions. The narration still holds."
++  - "Refinement (refine/1). roll-up draws each state as a dot in the series' literal state colour (the brand's at-risk-yellow F8CA4D and nominal-green 5FD295), since the brand's images hold the gates' emoji alone. gate-row writes Functional prototype on two lines, as its describe names the gate, where the accepted gates row of the second composite cut says Function."
++  - "Refinement (refine/1). No scene's visual names a cue, since no form on main times an event, so the narration stays word for word."

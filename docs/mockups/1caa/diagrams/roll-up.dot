@@ -1,0 +1,35 @@
+// Scene roll-up of t02-passes-gates, as the refinement agent writes it (refine/1). Throwaway mockup sample.
+// From the scene's describe: the weather station 4e2b at the top, dashed and labelled "derived, never stored", at
+// Mockup and at risk; below it the sensor board 9f31 at Functional prototype and nominal, and the radio board 5a10 at
+// Mockup and at risk; an arrow from 5a10 up to 4e2b labelled "earliest gate".
+// Conventions the brief carries: drawn for the frame's shape, about 16:9; style="" on each plain node; a state's
+// colour as a literal value, as the series writes them; each gate's emoji an image file beside the piece.
+digraph roll_up {
+  rankdir=TB;
+  graph [nodesep=1.6, ranksep=1.1];
+  node [shape=plain];
+  edge [arrowsize=0.8, penwidth=2];
+
+  station [style="", label=<<TABLE BORDER="2" CELLBORDER="0" STYLE="DASHED,ROUNDED" CELLSPACING="0" CELLPADDING="14">
+    <TR><TD ALIGN="RIGHT"><B>4e2b</B></TD><TD ALIGN="LEFT">Weather station</TD></TR>
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="90" HEIGHT="90"><IMG SRC="emoji/flat/mockup.svg" SCALE="TRUE"/></TD>
+        <TD ALIGN="LEFT">Mockup<BR ALIGN="LEFT"/><FONT COLOR="#F8CA4D">● </FONT>at risk<BR ALIGN="LEFT"/></TD></TR>
+    <TR><TD COLSPAN="2">derived, never stored</TD></TR>
+  </TABLE>>];
+
+  sensor [style="", label=<<TABLE BORDER="2" CELLBORDER="0" STYLE="ROUNDED" CELLSPACING="0" CELLPADDING="14">
+    <TR><TD ALIGN="RIGHT"><B>9f31</B></TD><TD ALIGN="LEFT">Sensor board</TD></TR>
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="90" HEIGHT="90"><IMG SRC="emoji/flat/function.svg" SCALE="TRUE"/></TD>
+        <TD ALIGN="LEFT">Functional prototype<BR ALIGN="LEFT"/><FONT COLOR="#5FD295">● </FONT>nominal<BR ALIGN="LEFT"/></TD></TR>
+  </TABLE>>];
+
+  radio [style="", label=<<TABLE BORDER="2" CELLBORDER="0" STYLE="ROUNDED" CELLSPACING="0" CELLPADDING="14">
+    <TR><TD ALIGN="RIGHT"><B>5a10</B></TD><TD ALIGN="LEFT">Radio board</TD></TR>
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="90" HEIGHT="90"><IMG SRC="emoji/flat/mockup.svg" SCALE="TRUE"/></TD>
+        <TD ALIGN="LEFT">Mockup<BR ALIGN="LEFT"/><FONT COLOR="#F8CA4D">● </FONT>at risk<BR ALIGN="LEFT"/></TD></TR>
+  </TABLE>>];
+
+  station -> sensor [arrowhead=none];
+  station -> radio [arrowhead=none];
+  radio -> station [label="  earliest gate", constraint=false, style=dashed];
+}

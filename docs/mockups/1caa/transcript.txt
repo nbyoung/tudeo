@@ -1,0 +1,91 @@
+# The producer's session and the agent's, in the production workspace of the Tableaux series.
+# The `tudeo brief refine` lines are drawn: the command does not exist. The `tudeo cut` and `tudeo check` lines are
+# the real output of tudeo built from main (8aa3476), cutting t02-passes-gates.yaml as the agent leaves it, with the
+# output path shortened to the default `cuts/`.
+
+# The producer has watched the scratch cut of t02-passes-gates and asks which scenes can rise.
+
+$ tudeo brief refine pieces/t02-passes-gates.yaml
+tudeo: name the scenes to raise; pieces/t02-passes-gates.yaml holds 11 scenes:
+   1  title          text                  proxy   can reach rendered: the card draws its own fields
+   2  gate-row       vector                proxy   can reach rendered: needs a diagram source
+   3  risk           text                  proxy   can reach rendered: the card draws its own fields
+   4  status-file    terminal-static       proxy   can reach rendered: the terminal draws its lines
+   5  record         terminal-interactive  proxy   can reach rendered: needs a session; runs commands
+   6  git-supplies   terminal-static       proxy   can reach rendered: the terminal draws its lines
+   7  history        terminal-static       proxy   can reach rendered: the terminal draws its lines
+   8  review         terminal-static       proxy   can reach rendered: the terminal draws its lines
+   9  stalled        terminal-static       proxy   can reach rendered: the terminal draws its lines
+  10  roll-up        vector                proxy   can reach rendered: needs a diagram source
+  11  close          text                  proxy   can reach rendered: the card draws its own fields
+usage: tudeo brief refine <piece.yaml> <scene>... [--direct SCENE=TEXT ...] [--out DIR]
+
+$ tudeo brief refine pieces/t02-passes-gates.yaml title gate-row status-file record roll-up close \
+    --direct roll-up="Draw the states in the series' colours" > brief.md
+tudeo: raising 6 of 11 scenes to rendered: title, gate-row, status-file, record, roll-up, close
+tudeo: the brief carries 4 of 7 form sections: text, terminal-static, terminal-interactive, vector
+tudeo: record runs commands when it is cut, in a throwaway directory that is no sandbox
+tudeo: brief written to cuts/refine/t02-passes-gates/brief.md: 202 lines, prompt refine/1
+
+# The producer hands brief.md to an agent in a session on the workspace. The agent writes
+# pieces/diagrams/gate-row.dot and pieces/diagrams/roll-up.dot, adds the fields, and cuts.
+
+$ tudeo cut pieces/t02-passes-gates.yaml
+pieces/t02-passes-gates.yaml:5:1: warning: unknown field "goals" ignored
+pieces/t02-passes-gates.yaml:26:1: warning: unknown field "prompt" ignored
+pieces/t02-passes-gates.yaml:40:5: warning: unknown field "prompt" ignored
+pieces/t02-passes-gates.yaml:49:5: warning: unknown field "prompt" ignored
+pieces/t02-passes-gates.yaml:50:5: warning: unknown field "cites" ignored
+  ... 12 more of the same, for prompt, cites and open ...
+pieces/t02-passes-gates.yaml:191:1: warning: unknown field "open" ignored
+ 1/11 title           13.1s  rendered
+ 2/11 gate-row        14.4s  rendered
+ 3/11 risk            16.4s  rendered
+ 4/11 status-file     16.4s  rendered
+ 5/11 record          15.9s  rendered
+ 6/11 git-supplies    11.6s  rendered
+ 7/11 history         17.2s  rendered
+ 8/11 review          13.3s  rendered
+ 9/11 stalled         13.8s  rendered
+10/11 roll-up         15.7s  rendered
+11/11 close           12.3s  rendered
+cuts/t02-passes-gates.mp4  160.1s
+pieces/t02-passes-gates.yaml:57:7: warning: scene "gate-row": the diagram's smallest type lands at 22.8 px, under 24 px
+
+# The label "risk retired" falls under the floor. The agent raises its fontsize to 28 and cuts again; only the
+# changed diagram renders. (The last column reports the cache, not the fidelity: the cut's report does not say
+# which fidelity each scene delivered, so the agent reads it from the stills.)
+
+$ tudeo cut pieces/t02-passes-gates.yaml
+  ... the same 18 warnings for goals, prompt, cites and open ...
+ 1/11 title           13.1s  cached
+ 2/11 gate-row        14.4s  rendered
+ 3/11 risk            16.4s  cached
+  ... 8 more scenes, cached ...
+cuts/t02-passes-gates.mp4  160.1s
+
+# Once a programme names its language, tudeo check reads the piece against the schemas of main. Two warnings belong
+# to neighbours: the scene-level prompt field (M9) and the session of a terminal-interactive scene, which the
+# terminal form's renderer reads and its schema does not list yet.
+
+$ tudeo check --offline pieces/t02-passes-gates.yaml
+tudeo check: pieces/t02-passes-gates.yaml in workspace . (programme tableaux, language 1)
+pieces/t02-passes-gates.yaml:40:5: warning: scene title: unknown field "prompt" ignored
+pieces/t02-passes-gates.yaml:49:5: warning: scene gate-row: unknown field "prompt" ignored
+pieces/t02-passes-gates.yaml:78:5: warning: scene status-file: unknown field "prompt" ignored
+pieces/t02-passes-gates.yaml:92:5: warning: scene record: unknown field "prompt" ignored
+pieces/t02-passes-gates.yaml:95:7: warning: scene record: visual: unknown field "session" ignored
+pieces/t02-passes-gates.yaml:165:5: warning: scene roll-up: unknown field "prompt" ignored
+pieces/t02-passes-gates.yaml:181:5: warning: scene close: unknown field "prompt" ignored
+tudeo check: 0 errors, 7 warnings, 0 drift, 0 notes in 7 files
+
+# The agent's reply (abridged):
+#
+#   Piece: pieces/t02-passes-gates.yaml. Files written: pieces/diagrams/gate-row.dot, pieces/diagrams/roll-up.dot.
+#   Cut: cuts/t02-passes-gates.mp4, 2 minutes 40 seconds.
+#   Delivered: title, gate-row, status-file, record, roll-up and close at rendered, each checked on a still from
+#   its middle; the other five stay at proxy.
+#   Narration: unchanged, word for word; no cue added, since no visual names one.
+#   Added to open: five items, each beginning "Refinement (refine/1)". The one that matters most: the series'
+#   builder disagrees with the piece's words (its 4e2b is the sensor node, it has no radio board 5a10, and its dates
+#   differ), so the diagrams keep the piece's words and the record session stages 9f31 at mockup before it runs.
