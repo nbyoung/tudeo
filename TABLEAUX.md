@@ -6,7 +6,7 @@ Legend: `tabloio gates`.
 
 | Id | Task | ❔ | 📝 | 📌 | 🔧 | 📐 | 🧱 | 📏 | 🔗 | 🌍 | 🚀 ×0 |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢⛔ | 🤖 | 🤖👀 |  |
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -21,7 +21,7 @@ Legend: `tabloio gates`.
 | [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series |  | ⚪ | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |  |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 
 ❔ undefined · 📝 defined · 📌 mockup · 🔧 function · 📐 design · 🧱 implementation · 📏 unit · 🔗 integrate · 🌍 validate · 🚀 release · ⚪ undefined · 🟢 nominal · ⛔ blocked · 👓 review · 🤖 an agent contributes · 👀 a reviewer accepts · 🪆 a subproject does the work.
 
@@ -29,7 +29,7 @@ Legend: `tabloio gates`.
 
 | Rows | Date | Note | From |
 |---|---|---|---|
-| `2576` | 2026-12-17 |  | rolled up from `1caa` Refinement brief |
+| `2576` | 2026-12-17 | The mockup in docs/mockups/1caa awaits review; MOCKUP.md lists trade-offs M1 to M9 | rolled up from `1caa` Refinement brief |
 | `fcb6` | 2026-12-19 | Integrate waits for a native Debian 13 host with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2, an environment the design defines (owner, 2026-12-19) |  |
 | `6d63` | 2026-12-19 | Schemas of language 1 embedded, validated with jsonschema v6 at line and column; check, init and schema demonstrated |  |
 | `a214` | 2026-12-19 | Theme resolution, contrast floor and the theme digest in the visual key run on neutral fixtures and a Tableaux theme; a cut re-renders exactly the themed scenes |  |
@@ -43,6 +43,6 @@ Legend: `tabloio gates`.
 | `3fac` | 2026-12-19 | A prototype mirrors each source, composes the audit brief, records validated findings and reports moved sources; unknowns are in docs/function/3fac.md |  |
 | `cd86` | 2026-12-19 |  | `b3e7` Tableaux series in `https://github.com/nbyoung/tableaux-tudeo.git` at `757682b`, at ❔ undefined |
 | `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
-| `1caa` | 2026-12-19 |  |  |
+| `1caa` | 2026-12-19 | The mockup in docs/mockups/1caa awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
 
 Command: `tabloio tableau --ref main --window 1 --level glance`
