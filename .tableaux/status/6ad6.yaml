@@ -1,4 +1,4 @@
 # status/6ad6.yaml
-gate: mockup
+gate: function
 state: nominal
-note: The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings
+note: A headless Chromium-family browser, run once per still with its screenshot flag, takes the 1920x1080 still of a served page; the demonstration cuts two tableaud views
