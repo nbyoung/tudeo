@@ -16,4 +16,12 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0          # history: authorisation, reviews, dates
+      # tablo validate reads a subproject named by URL from a clone in its cache and never fetches one itself, so
+      # the job clones each linked project into the cache first (the tool's README, "How the tool reaches a clone").
+      - name: Clone the linked projects into the Tableaux cache
+        run: |
+          for url in https://github.com/nbyoung/tableaux-tudeo.git; do
+            dir="${XDG_CACHE_HOME:-$HOME/.cache}/tableaux/clones/$(printf %s "$url" | sha256sum | cut -d' ' -f1).git"
+            git clone --quiet --bare "$url" "$dir"
+          done
       - uses: nbyoung/tabloio/snapshot@v0.3.0
