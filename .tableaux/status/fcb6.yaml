@@ -1,4 +1,4 @@
 # status/fcb6.yaml
-gate: implementation
+gate: unit
 state: nominal
-note: tudeo cut implements docs/design/fcb6.md D1 to D14; tests T1 to T23 pass
+note: T1 to T30 pass on Debian 13 under WSL2 with ffmpeg present and none skipped, S15 applied (gofmt, go vet, go test clean; CI not run)
