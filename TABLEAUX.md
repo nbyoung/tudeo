@@ -8,7 +8,7 @@ Legend: `tabloio gates`.
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢⛔ | 🤖 | 🤖👀 |  |
-| [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -31,7 +31,7 @@ Legend: `tabloio gates`.
 |---|---|---|---|
 | `2576` | 2026-12-17 | The mockup in docs/mockups/1caa awaits review; MOCKUP.md lists trade-offs M1 to M9 | rolled up from `1caa` Refinement brief |
 | `fcb6` | 2026-12-19 | Integrate waits for a native Debian 13 host with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2, an environment the design defines (owner, 2026-12-19) |  |
-| `6d63` | 2026-12-19 | Schemas of language 1 embedded, validated with jsonschema v6 at line and column; check, init and schema demonstrated |  |
+| `6d63` | 2026-12-19 | The design in docs/design/6d63.md awaits review; it asks Q1 to Q4 |  |
 | `a214` | 2026-12-19 | Theme resolution, contrast floor and the theme digest in the visual key run on neutral fixtures and a Tableaux theme; a cut re-renders exactly the themed scenes |  |
 | `8f24` | 2026-12-19 | tudeo brief extract composes the prompt extract/1; an agent followed it to a piece that tudeo cut turned into a 2m41s scratch cut; unknowns in docs/function/8f24.md |  |
 | `38b5` | 2026-12-19 | A Go raster renderer draws the text card and list at rendered fidelity with the bold heading, the margin and the bookend lockup; tests and a cut demonstrate it |  |
