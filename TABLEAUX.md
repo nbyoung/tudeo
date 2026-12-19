@@ -19,7 +19,7 @@ Legend: `tabloio gates`.
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series | ⚪ | 🤖👀 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |  |
+| [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series |  | ⚪ | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |  |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief | ⚪ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 
@@ -37,7 +37,7 @@ Legend: `tabloio gates`.
 | `38b5` `082b` `0ed2` `6ad6` `d28b` `6e8c` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `043c` | 2026-12-16 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `3fac` | 2026-12-16 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records rulings M1 to M9 |  |
-| `cd86` | 2026-12-19 | The subproject tableaux-tudeo exists; the definition awaits the owner's authorisation |  |
+| `cd86` | 2026-12-19 |  | `b3e7` Tableaux series in `https://github.com/nbyoung/tableaux-tudeo.git` at `757682b`, at ❔ undefined |
 | `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
 | `1caa` | 2026-12-16 |  |  |
 
