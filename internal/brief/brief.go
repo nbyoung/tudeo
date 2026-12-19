@@ -10,12 +10,15 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"text/template"
 	"time"
 
 	"gopkg.in/yaml.v3"
 )
+
+var cueRe = regexp.MustCompile(`\s*\[\[[^\]]*\]\]`) // the brief quotes narration without cue markers (M7)
 
 // Prompt names the embedded prompt and its version (M8).
 const Prompt = "extract/1"
@@ -151,6 +154,7 @@ func Load(in Input) (*Data, error) {
 	d := &Data{Prompt: Prompt, Version: in.Version, Piece: st.Piece, Title: st.Title, PieceFile: in.PieceFile,
 		SourcesDir: in.SourcesDir, Estimate: st.Estimate, Goals: st.Goals, Series: st.Series, NoMedia: true}
 	d.KeepFields = keepFields(piecePath)
+	d.Goals.Aim = strings.TrimSpace(d.Goals.Aim)
 	for _, s := range prog.Sources {
 		src := Source{ID: s.ID, URL: s.URL, Commit: in.Pins[s.ID]}
 		if src.Commit == "" {
@@ -163,7 +167,7 @@ func Load(in Input) (*Data, error) {
 		if err := readYAML(filepath.Join(in.Workspace, "series", d.Series+".yaml"), &sf); err != nil {
 			return nil, fmt.Errorf("the piece's series: %w", err)
 		}
-		d.SeriesTitle, d.Audience, d.Thread = sf.Title, sf.Audience, sf.Thread
+		d.SeriesTitle, d.Audience, d.Thread = sf.Title, strings.TrimSpace(sf.Audience), strings.TrimSpace(sf.Thread)
 		if d.SeriesTitle == "" {
 			d.SeriesTitle = d.Series
 		}
@@ -252,7 +256,7 @@ func loadPrevious(path, name string) (*Previous, error) {
 	p := &Previous{Name: name}
 	var term []string
 	for _, s := range raw.Scenes {
-		p.Scenes = append(p.Scenes, PrevScene{s.ID, strings.Join(strings.Fields(s.Narration), " ")})
+		p.Scenes = append(p.Scenes, PrevScene{s.ID, strings.Join(strings.Fields(cueRe.ReplaceAllString(s.Narration, "")), " ")})
 		switch s.Form {
 		case "terminal-static":
 			if ls, ok := s.Visual["lines"].([]any); ok {

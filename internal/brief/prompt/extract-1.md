@@ -41,7 +41,7 @@ The piece states no goals. Infer the aim from the title and the series, and reco
 ### House style
 
 The series' style file `{{.StyleFile}}` binds every piece of the series. Follow it in the narration and in every
-visual's description. It reads:
+visual's description. Where the previous piece's text in § 3 breaks it, the style wins: do not copy such words. It reads:
 
 ~~~markdown
 {{.Style}}
@@ -60,7 +60,7 @@ The piece is number {{.Index}} of {{.Count}} in **{{.SeriesTitle}}** (`{{.Series
 Leave the next piece's matter to it: name what the story needs and explain no more of it.
 {{end}}
 {{- if .Previous}}
-The previous piece, `{{.Previous.Name}}`, ends as follows. Continue it and repeat no more than a one-scene recap.
+The previous piece, `{{.Previous.Name}}`, reads as follows (without its cue markers). Continue it and repeat no more than a one-scene recap.
 
 {{range .Previous.Scenes}}> **{{.ID}}.** {{.Narration}}
 >
