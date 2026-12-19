@@ -39,6 +39,6 @@ Legend: `tabloio gates`.
 | `3fac` | 2026-12-16 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records rulings M1 to M9 |  |
 | `cd86` | 2026-12-19 |  | `b3e7` Tableaux series in `https://github.com/nbyoung/tableaux-tudeo.git` at `757682b`, at ❔ undefined |
 | `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
-| `1caa` | 2026-12-16 |  |  |
+| `1caa` | 2026-12-19 |  |  |
 
 Command: `tabloio tableau --ref main --window 1 --level glance`
