@@ -248,7 +248,7 @@ func start(line, dir string) (stop func(), exited func() string, err error) {
 	if err = os.MkdirAll(home, 0o755); err != nil {
 		return
 	}
-	cmd := exec.Command("sh", "-c", "exec "+line)
+	cmd := exec.Command("sh", "-c", line)
 	cmd.Dir = dir
 	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + home, "TZ=UTC", "LANG=C.UTF-8"}
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}

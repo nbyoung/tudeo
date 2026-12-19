@@ -95,7 +95,8 @@ func TestStillOfServedPage(t *testing.T) {
 	}
 	dir := t.TempDir()
 	os.WriteFile(filepath.Join(dir, "index.html"), []byte(page), 0o644)
-	serve := "python3 -m http.server {port} --bind 127.0.0.1 --directory " + dir
+	// A chain: setup first, then the server, as the series' builder precedes tableaud serve (M5).
+	serve := "mkdir -p sub && cd sub && python3 -m http.server {port} --bind 127.0.0.1 --directory " + dir
 	checkStill(t, scene.Scene{ID: "b", Form: "screen-capture", Visual: map[string]any{"serve": serve, "url": "/"}})
 }
 
