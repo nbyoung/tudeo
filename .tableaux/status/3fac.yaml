@@ -1,4 +1,4 @@
 # status/3fac.yaml
-gate: mockup
+gate: function
 state: nominal
-note: The owner accepted the mockup; docs/DESCRIPTION.md § 16 records rulings M1 to M9
+note: A prototype mirrors each source, composes the audit brief, records validated findings and reports moved sources; unknowns are in docs/function/3fac.md
