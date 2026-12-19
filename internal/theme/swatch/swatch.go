@@ -85,7 +85,8 @@ func Draw(ctx context.Context, ff *media.FFmpeg, f *fonts.Set, t *theme.Theme, t
 	d := &drawing{work: work, f: f}
 	in := t.Inset(scene.Stage)
 	x0, y0 := in.Min.X, in.Min.Y
-	d.text(x0, y0, 44, fonts.Sans, t.Heading, title+"  ·  theme "+t.Name+" (digest "+t.Digest+")")
+	d.text(x0, y0, 44, fonts.Sans, t.Heading, title)
+	d.text(x0, in.Max.Y-30, 24, fonts.Sans, t.Muted, "theme "+t.Name+" · brand "+t.Brand+" · digest "+t.Digest)
 	// the slots, left column
 	slots := []struct {
 		n string
