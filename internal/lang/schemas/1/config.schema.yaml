@@ -1,0 +1,11 @@
+# Tudeo language 1: the machine's configuration, at $TUDEO_CONFIG, else $XDG_CONFIG_HOME/tudeo/config.yaml, else
+# ~/.config/tudeo/config.yaml. It belongs to the machine, not the workspace.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/config.schema.json
+title: Tudeo machine configuration
+type: object
+additionalProperties: false
+properties:
+  synth: { type: string, minLength: 1, description: "A shell command template: reads text on stdin, writes a WAV to {out}." }
+  voices_dir: { type: string, minLength: 1 }
+  default_voice: { type: string, minLength: 1 }

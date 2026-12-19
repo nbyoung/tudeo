@@ -1,0 +1,24 @@
+piece: warn-values
+pad: soon
+voice: { name: nobody }
+scenes:
+  - id: a
+    form: diagram
+    visual: { describe: D }
+    narration: Words.
+  - id: b
+    visual: { describe: B }
+    narration: Words.
+  - id: c
+    form: text
+    fidelity: rough
+    pad: -2s
+    visual: not a mapping
+    narration: Words.
+  - id: d
+    form: text
+    visual: { heading: D }
+  - id: e
+    form: text
+    visual: { heading: E }
+    narration: "[[only-a-cue]]"

@@ -1,0 +1,37 @@
+piece: ok-full
+title: Every field the walking skeleton reads
+series: sample
+estimate: 3m
+voice: en_US-bryce-medium
+pad: 0.6s
+sources:
+  - { id: sample, url: https://example.org/sample, commit: 0123abc, paths: [README.md] }
+scenes:
+  - id: title
+    form: text
+    visual: { heading: A title, subheading: Part 1, points: [One, Two] }
+    narration: A title card with a [[cue]] inside.
+  - id: listing
+    form: terminal-static
+    visual:
+      lines: ["$ ls", README.md]
+    narration: A listing.
+    pad: 1s
+  - id: session
+    form: terminal-interactive
+    fidelity: proxy
+    visual:
+      steps:
+        - type: git log
+        - wait: 2s
+    narration: A session.
+    voice: en_US-ljspeech-medium
+  - id: diagram
+    form: vector
+    fidelity: sketch
+    visual: { describe: A diagram, source: diagrams/gates.svg }
+    narration: A diagram.
+  - id: shot
+    form: screen-capture
+    visual: { describe: A page }
+    narration: A page.

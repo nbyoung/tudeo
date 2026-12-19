@@ -1,0 +1,6 @@
+piece: ok-minimal
+scenes:
+  - id: only
+    form: text
+    visual: { heading: One scene }
+    narration: A scene with words to speak.

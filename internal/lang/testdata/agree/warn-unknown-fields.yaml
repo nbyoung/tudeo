@@ -1,0 +1,19 @@
+piece: warn-unknown-fields
+extra: 1
+scenes:
+  - id: a
+    form: text
+    narator: misspelt
+    visual: { heading: A, colour: red }
+    narration: Words.
+  - id: b
+    form: terminal-interactive
+    visual:
+      steps:
+        - type: ls
+        - pause: 2s
+    narration: Words.
+  - id: c
+    form: vector
+    visual: { describe: D, size: big }
+    narration: Words.

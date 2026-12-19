@@ -1,0 +1,15 @@
+# Tudeo language 1: a theme, in motifs/<theme>.theme.yaml.
+#
+# A theme fills fixed slots with the names of its brand's colours and typefaces (M7). `a214` owns the slot list, so this
+# schema names only the theme and its brand and leaves every slot open; `tudeo check` verifies the slots it knows
+# against the brand.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/theme.schema.json
+title: Tudeo theme
+type: object
+required: [theme, brand]
+properties:
+  theme: { $ref: "#/$defs/name" }
+  brand: { $ref: "#/$defs/name", x-tudeo-refers: brand }
+$defs:
+  name: { type: string, pattern: "^[a-z0-9][a-z0-9-]*$" }

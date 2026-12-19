@@ -1,0 +1,21 @@
+# Tudeo language 1: the visual block of a terminal-interactive scene.
+#
+# 6d63 writes the first version, with what the proxy card reads (fcb6 D4); 082b extends it as the form's renderers grow
+# (M6). A field this schema knows never warns, whichever fidelity the scene requests.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/visual/terminal-interactive.schema.json
+title: Tudeo terminal-interactive visual
+type: object
+additionalProperties: false
+required: [steps]
+properties:
+  steps:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        type: { type: string, description: A command line that the session types and enters. }
+        wait: { type: string, pattern: "^([0-9]+(\\.[0-9]+)?(ms|s|m))+$" }

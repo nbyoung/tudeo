@@ -1,0 +1,8 @@
+piece: err-duplicate-id
+scenes:
+  - id: a
+    form: text
+    narration: Words.
+  - id: a
+    form: text
+    narration: Words.

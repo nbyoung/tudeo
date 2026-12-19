@@ -55,6 +55,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "version":
 		fmt.Fprintln(stdout, "tudeo "+version())
 		return 0
+	case "check":
+		return runCheck(args[1:], stdout, stderr)
+	case "init":
+		return runInit(args[1:], stdout, stderr)
+	case "schema":
+		return runSchema(args[1:], stdout, stderr)
 	case "brief":
 		if err := runBrief(args[1:], stdout, stderr); err != nil {
 			fmt.Fprintln(stderr, "tudeo: "+err.Error())
