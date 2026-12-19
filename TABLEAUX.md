@@ -7,7 +7,7 @@ Legend: `tabloio gates`.
 | Id | Task | ❔ | 📝 | 📌 | 🔧 | 📐 | 🧱 | 📏 | 🔗 | 🌍 | 🚀 ×0 |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  | 🟢 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
+| [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢⛔ | 🤖 | 🤖👀 |  |
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -30,7 +30,7 @@ Legend: `tabloio gates`.
 | Rows | Date | Note | From |
 |---|---|---|---|
 | `2576` | 2026-12-17 |  | rolled up from `1caa` Refinement brief |
-| `fcb6` | 2026-12-19 | T1 to T30 pass on Debian 13 under WSL2 with ffmpeg present and none skipped, S15 applied (gofmt, go vet, go test clean; CI not run) |  |
+| `fcb6` | 2026-12-19 | Integrate waits for a native Debian 13 host with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2, an environment the design defines (owner, 2026-12-19) |  |
 | `6d63` | 2026-12-19 | Schemas of language 1 embedded, validated with jsonschema v6 at line and column; check, init and schema demonstrated |  |
 | `a214` | 2026-12-19 | Theme resolution, contrast floor and the theme digest in the visual key run on neutral fixtures and a Tableaux theme; a cut re-renders exactly the themed scenes |  |
 | `8f24` | 2026-12-19 | tudeo brief extract composes the prompt extract/1; an agent followed it to a piece that tudeo cut turned into a 2m41s scratch cut; unknowns in docs/function/8f24.md |  |
