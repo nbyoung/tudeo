@@ -25,6 +25,8 @@ import (
 )
 
 const usage = `usage: tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [--verbose]
+       tudeo voice <piece.yaml> [--use <scene>.<n>]... [--out DIR]
+       tudeo publish <piece.yaml> [--out DIR]
        tudeo version
        tudeo help`
 
@@ -63,6 +65,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return exitError
 		}
 		return 0
+	case "voice":
+		return runTakesCommand(runVoice, args[1:], stdout, stderr)
+	case "publish":
+		return runTakesCommand(runPublish, args[1:], stdout, stderr)
 	case "cut":
 		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 		defer stop()
@@ -139,7 +145,11 @@ func runCut(ctx context.Context, args []string, stdout, stderr io.Writer) error 
 	if err != nil {
 		return err
 	}
-	res, err := cut.Run(ctx, p, ws, cut.Options{Out: *out, Fresh: *fresh, Jobs: *jobs, Config: cfg, Log: stdout})
+	src, err := takesSource(ctx, cfg, p, ws)
+	if err != nil {
+		return err
+	}
+	res, err := cut.Run(ctx, p, ws, cut.Options{Out: *out, Fresh: *fresh, Jobs: *jobs, Config: cfg, Log: stdout, Source: src})
 	printWarnings(stderr, res.Warnings)
 	if *verbose {
 		fmt.Fprintf(stdout, "%d rendered, %d cached, %d narrations synthesised, %.1fs elapsed\n",

@@ -181,3 +181,21 @@ func TestVisualPos(t *testing.T) {
 		t.Errorf("no visual at %v", got)
 	}
 }
+
+func TestFold(t *testing.T) {
+	for _, c := range []struct{ a, b string }{
+		{"Hello, world.", "hello world"},
+		{"The plan [[one]] lives\nin Git!", "the plan lives in git"},
+		{"“Quoted” words —", "quoted words"},
+	} {
+		if Fold(c.a) != Fold(c.b) {
+			t.Errorf("Fold(%q) = %q, Fold(%q) = %q", c.a, Fold(c.a), c.b, Fold(c.b))
+		}
+	}
+	if Fold("don't") == Fold("dont") {
+		t.Error("Fold changes a word's inner punctuation")
+	}
+	if Fold("one two") == Fold("one three") {
+		t.Error("Fold ignores a changed word")
+	}
+}

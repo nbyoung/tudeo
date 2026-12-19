@@ -25,6 +25,8 @@ type Config struct {
 	DefaultVoice string `yaml:"default_voice"`
 	// Browser is the path of a Chromium-family browser for the screen-capture form; empty means search PATH (M1).
 	Browser string `yaml:"browser"`
+	// MediaRoot holds the media directories, one beneath it for each programme (S6); a leading ~ expands.
+	MediaRoot string `yaml:"media_root"`
 }
 
 // Defaults are Piper's, so nothing needs configuring when piper is on PATH.
@@ -79,11 +81,17 @@ func Load() (Config, []piece.Warning, error) {
 	case !os.IsNotExist(err):
 		return c, nil, err
 	}
-	if c.VoicesDir == "~" || strings.HasPrefix(c.VoicesDir, "~/") {
-		home, _ := os.UserHomeDir()
-		c.VoicesDir = filepath.Join(home, c.VoicesDir[1:])
-	}
+	c.VoicesDir = expandHome(c.VoicesDir)
+	c.MediaRoot = expandHome(c.MediaRoot)
 	return c, warns, nil
 }
 
-var known = map[string]bool{"synth": true, "voices_dir": true, "default_voice": true, "browser": true}
+func expandHome(p string) string {
+	if p == "~" || strings.HasPrefix(p, "~/") {
+		home, _ := os.UserHomeDir()
+		return filepath.Join(home, p[1:])
+	}
+	return p
+}
+
+var known = map[string]bool{"synth": true, "voices_dir": true, "default_voice": true, "browser": true, "media_root": true}

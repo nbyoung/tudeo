@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"gopkg.in/yaml.v3"
 )
@@ -42,6 +43,7 @@ type Piece struct {
 	Series    string // the `series` field, or ""
 	SeriesPos Pos
 	Voice     string
+	Media     string // the `media` field: a directory beneath the machine's media root (S6), or ""
 	Pad       string // a valid duration, or ""
 	Scenes    []Scene
 	Pos       Pos
@@ -63,7 +65,7 @@ type Scene struct {
 }
 
 var (
-	pieceKnown = set("piece", "title", "series", "estimate", "sources", "voice", "pad", "scenes")
+	pieceKnown = set("piece", "title", "series", "estimate", "sources", "voice", "pad", "media", "scenes")
 	sceneKnown = set("id", "form", "visual", "narration", "voice", "pad", "fidelity")
 	forms      = set("text", "terminal-static", "terminal-interactive", "vector", "screen-capture", "photograph", "video")
 	rungs      = set("proxy", "sketch", "rendered", "final")
@@ -139,6 +141,8 @@ func Parse(data []byte, file string) (*Piece, []Warning, error) {
 			p.SeriesPos = pos(v)
 		case "voice":
 			p.Voice = ps.text(v, k.Value)
+		case "media":
+			p.Media = ps.text(v, k.Value)
 		case "pad":
 			p.Pad = ps.pad(v)
 		case "scenes":
@@ -325,6 +329,20 @@ func (p *Piece) ResolvePad(s Scene) time.Duration {
 // Speech returns the narration as the synthesiser hears it: cue markers removed, whitespace collapsed (M3).
 func Speech(narration string) string {
 	return strings.Join(strings.Fields(cueRe.ReplaceAllString(narration, "")), " ")
+}
+
+// Fold returns the narration's spoken words for comparison: Speech, with each word's case folded and the punctuation
+// at its edges removed, and a word left empty dropped (043c M4). The take binding and the audit's hash compare
+// narration through it.
+func Fold(narration string) string {
+	var words []string
+	for _, w := range strings.Fields(Speech(narration)) {
+		w = strings.TrimFunc(strings.ToLower(w), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
+		if w != "" {
+			words = append(words, w)
+		}
+	}
+	return strings.Join(words, " ")
 }
 
 // VisualPos returns the position, in the piece file, of a field of the scene's visual block, named by a path such
