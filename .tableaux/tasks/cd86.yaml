@@ -3,8 +3,9 @@ title: Tableaux series
 description: >
   The first series, a technical series on Tableaux for practitioners, produced
   with Tudeo in its own production repository, whose pieces are tasks of a
-  Tableaux project there; that project is this task's subproject. The first piece presents a plan that lives in Git, over a
-  small demonstration repository that tabloio operates. Out of scope:
+  Tableaux project there; that project is this task's subproject. The first piece
+  presents a plan that lives in Git, over a small demonstration repository that
+  tabloio operates. Out of scope:
   publication to a video host.
 assignee: nbyoung@nbyoung.com
 subproject: { url: https://github.com/nbyoung/tableaux-tudeo.git, commit: 757682bc6796b3ac646b8663ad9f6ca8791bb400 }
