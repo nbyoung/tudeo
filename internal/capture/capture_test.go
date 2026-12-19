@@ -14,12 +14,18 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/nbyoung/tudeo/internal/config"
 	_ "github.com/nbyoung/tudeo/internal/proxy"
 	"github.com/nbyoung/tudeo/internal/scene"
 )
 
+// needBrowser runs a test only where the machine configuration names a browser. A browser found on PATH alone
+// is not enough: Chrome on CI's Ubuntu runners finds its sandbox refused and crashes, which the design settles.
 func needBrowser(t *testing.T) {
 	t.Helper()
+	if cfg, _, err := config.Load(); err != nil || cfg.Browser == "" {
+		t.Skip("no browser key in the machine configuration")
+	}
 	if err := (Renderer{}).Probe(context.Background(), scene.Env{}); err != nil {
 		t.Skip("no usable browser: " + err.Error())
 	}
