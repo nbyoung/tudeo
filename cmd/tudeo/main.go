@@ -49,6 +49,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "version":
 		fmt.Fprintln(stdout, "tudeo "+version())
 		return 0
+	case "brief":
+		if err := runBrief(args[1:], stdout, stderr); err != nil {
+			fmt.Fprintln(stderr, "tudeo: "+err.Error())
+			var ue usageError
+			if errors.As(err, &ue) {
+				return exitUsage
+			}
+			return exitError
+		}
+		return 0
 	case "cut":
 		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 		defer stop()
