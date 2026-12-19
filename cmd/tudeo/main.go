@@ -13,6 +13,7 @@ import (
 	"syscall"
 	"time"
 
+	_ "github.com/nbyoung/tudeo/internal/capture" // registers the screen-capture renderer
 	"github.com/nbyoung/tudeo/internal/config"
 	"github.com/nbyoung/tudeo/internal/cut"
 	"github.com/nbyoung/tudeo/internal/piece"

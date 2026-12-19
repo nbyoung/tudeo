@@ -49,12 +49,12 @@ func TestLoad(t *testing.T) {
 		}
 	})
 	t.Run("keys override and tilde expands", func(t *testing.T) {
-		t.Setenv("TUDEO_CONFIG", write(t, "synth: say {out}\nvoices_dir: ~/v\ndefault_voice: dv\n"))
+		t.Setenv("TUDEO_CONFIG", write(t, "synth: say {out}\nvoices_dir: ~/v\ndefault_voice: dv\nbrowser: /b/chrome\n"))
 		c, w, err := Load()
 		if err != nil || len(w) != 0 {
 			t.Fatal(err, w)
 		}
-		if c.Synth != "say {out}" || c.VoicesDir != "/h/v" || c.DefaultVoice != "dv" {
+		if c.Synth != "say {out}" || c.VoicesDir != "/h/v" || c.DefaultVoice != "dv" || c.Browser != "/b/chrome" {
 			t.Errorf("%+v", c)
 		}
 	})

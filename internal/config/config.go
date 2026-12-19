@@ -23,6 +23,8 @@ type Config struct {
 	VoicesDir string `yaml:"voices_dir"`
 	// DefaultVoice is the last resort in a voice's resolution (M7).
 	DefaultVoice string `yaml:"default_voice"`
+	// Browser is the path of a Chromium-family browser for the screen-capture form; empty means search PATH (M1).
+	Browser string `yaml:"browser"`
 }
 
 // Defaults are Piper's, so nothing needs configuring when piper is on PATH.
@@ -84,4 +86,4 @@ func Load() (Config, []piece.Warning, error) {
 	return c, warns, nil
 }
 
-var known = map[string]bool{"synth": true, "voices_dir": true, "default_voice": true}
+var known = map[string]bool{"synth": true, "voices_dir": true, "default_voice": true, "browser": true}
