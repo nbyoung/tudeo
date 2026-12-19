@@ -1,4 +1,4 @@
 # status/6d63.yaml
-gate: mockup
+gate: function
 state: nominal
-note: The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the conflicts' resolution and rulings M1 to M9
+note: Schemas of language 1 embedded, validated with jsonschema v6 at line and column; check, init and schema demonstrated
