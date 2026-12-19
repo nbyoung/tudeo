@@ -20,6 +20,7 @@ references:
 requires:
   - { id: "8f24", from: design, to: design, text: The brief machinery and its prompt }
   - { id: "6d63", from: design, to: design, text: The piece schema }
+  - { id: "a214", from: design, to: design, text: The theme's slots and motifs }
   - { id: "38b5", from: design, to: design, text: The text form's fields }
   - { id: "082b", from: design, to: design, text: The terminal forms' fields }
   - { id: "0ed2", from: design, to: design, text: The vector form's fields }
