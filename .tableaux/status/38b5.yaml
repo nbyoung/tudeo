@@ -1,4 +1,4 @@
 # status/38b5.yaml
-gate: mockup
+gate: function
 state: nominal
-note: The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings
+note: A Go raster renderer draws the text card and list at rendered fidelity with the bold heading, the margin and the bookend lockup; tests and a cut demonstrate it
