@@ -61,7 +61,7 @@ func load(t *testing.T, ws, rel string) (Workspace, *piece.Piece) {
 func TestSeries(t *testing.T) {
 	w, p := load(t, "../../testdata/workspace", "pieces/nested/p-listed.yaml")
 	s, warns := w.Series(p)
-	if s.Name != "alpha" || s.Voice != "alpha-voice" || s.Captions != piece.CaptionsOff {
+	if s.Name != "alpha" || s.Voice != "alpha-voice" {
 		t.Errorf("listed: %+v", s)
 	}
 	// The malformed file warns, and supplies no voice.
@@ -74,7 +74,7 @@ func TestSeries(t *testing.T) {
 
 	w, p = load(t, "../../testdata/workspace", "pieces/nested/p-stated.yaml")
 	s, warns = w.Series(p)
-	if s.Name != "gamma" || s.Voice != "gamma-voice" || s.Captions != piece.CaptionsOn || len(warns) != 0 {
+	if s.Name != "gamma" || s.Voice != "gamma-voice" || len(warns) != 0 {
 		t.Errorf("stated: %+v %v", s, warns)
 	}
 

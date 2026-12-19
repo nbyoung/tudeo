@@ -46,15 +46,14 @@ func (f Fidelity) String() string {
 	return names[f]
 }
 
-// Stage is the part of the frame where a renderer above proxy puts everything the viewer must see (S4).
-// A background may extend below it, under the caption strip.
-var Stage = image.Rect(0, 0, 1920, 820)
+// Stage is the part of the frame where a renderer above proxy puts everything the viewer must see: the whole frame (S4, S15).
+var Stage = image.Rect(0, 0, 1920, 1080)
 
 // Timing places a scene's events in time, from the start of its segment (S3).
 type Timing struct {
 	Narration time.Duration            // the narration's length; 0 without narration
 	Hold      time.Duration            // ceil30(Narration + pad): the scene's length unless the visual runs longer
-	Cues      map[string]time.Duration // each [[cue]] at ceil30(Narration × s / S), the rule of D6's caption pages
+	Cues      map[string]time.Duration // each [[cue]] at ceil30(Narration × s / S), the rule of S3
 }
 
 // Scene is what a renderer sees of one scene.

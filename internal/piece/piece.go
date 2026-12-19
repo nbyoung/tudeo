@@ -43,7 +43,6 @@ type Piece struct {
 	SeriesPos Pos
 	Voice     string
 	Pad       string // a valid duration, or ""
-	Captions  Captions
 	Scenes    []Scene
 	Pos       Pos
 }
@@ -55,8 +54,7 @@ type Scene struct {
 	Fidelity  string // the field as written, "" when absent or invalid
 	Narration string
 	Voice     string
-	Pad       string // a valid duration, or ""
-	Captions  Captions
+	Pad       string         // a valid duration, or ""
 	Visual    map[string]any // the visual block as YAML decodes it; nil when absent
 	Pos       Pos            // the scene's mapping
 	NarrPos   Pos            // the narration's value, or the scene when absent
@@ -65,8 +63,8 @@ type Scene struct {
 }
 
 var (
-	pieceKnown = set("piece", "title", "series", "estimate", "sources", "voice", "pad", "captions", "scenes")
-	sceneKnown = set("id", "form", "visual", "narration", "voice", "pad", "fidelity", "captions")
+	pieceKnown = set("piece", "title", "series", "estimate", "sources", "voice", "pad", "scenes")
+	sceneKnown = set("id", "form", "visual", "narration", "voice", "pad", "fidelity")
 	forms      = set("text", "terminal-static", "terminal-interactive", "vector", "screen-capture", "photograph", "video")
 	rungs      = set("proxy", "sketch", "rendered", "final")
 	cueRe      = regexp.MustCompile(`\[\[[^\]]*\]\]`)
@@ -143,8 +141,6 @@ func Parse(data []byte, file string) (*Piece, []Warning, error) {
 			p.Voice = ps.text(v, k.Value)
 		case "pad":
 			p.Pad = ps.pad(v)
-		case "captions":
-			p.Captions = ps.captions(v)
 		case "scenes":
 			scenesKey, scenesVal = k, v
 		}
@@ -237,8 +233,6 @@ func (ps *parser) scene(n *yaml.Node) (Scene, error) {
 			s.Voice = ps.text(v, k.Value)
 		case "pad":
 			s.Pad = ps.pad(v)
-		case "captions":
-			s.Captions = ps.captions(v)
 		case "visual":
 			switch {
 			case isNull(v):
@@ -296,63 +290,12 @@ func (ps *parser) pad(n *yaml.Node) string {
 	return s
 }
 
-func (ps *parser) captions(n *yaml.Node) Captions {
-	s := ps.text(n, "captions")
-	c, err := ParseCaptions(s)
-	if err != nil {
-		ps.warn(n, "captions %q is not auto, on or off; the next level's setting applies", s)
-		return CaptionsUnset
-	}
-	return c
-}
-
 func parsePad(s string) (time.Duration, error) {
 	d, err := time.ParseDuration(s)
 	if err == nil && d < 0 {
 		err = errors.New("negative")
 	}
 	return d, err
-}
-
-// Captions is a burned-in caption mode.
-type Captions int
-
-const (
-	CaptionsUnset Captions = iota // the field is absent; the next level applies
-	CaptionsAuto                  // a caption while the narration is synthetic
-	CaptionsOn                    // a caption always
-	CaptionsOff                   // no caption
-)
-
-// ParseCaptions reads a `captions` field or the --captions flag; "" means CaptionsUnset.
-func ParseCaptions(s string) (Captions, error) {
-	switch s {
-	case "":
-		return CaptionsUnset, nil
-	case "auto":
-		return CaptionsAuto, nil
-	case "on":
-		return CaptionsOn, nil
-	case "off":
-		return CaptionsOff, nil
-	}
-	return CaptionsUnset, fmt.Errorf("captions %q is not auto, on or off", s)
-}
-
-// String returns the setting's spelling; "" for CaptionsUnset.
-func (c Captions) String() string {
-	return [...]string{"", "auto", "on", "off"}[c]
-}
-
-// ResolveCaptions returns the scene's mode: the override, then the scene, then the piece, then the series,
-// then CaptionsAuto.
-func (p *Piece) ResolveCaptions(s Scene, series, override Captions) Captions {
-	for _, c := range []Captions{override, s.Captions, p.Captions, series} {
-		if c != CaptionsUnset {
-			return c
-		}
-	}
-	return CaptionsAuto
 }
 
 // ResolveVoice resolves a scene's voice: the scene, then the piece, then the series, then the configured
@@ -382,11 +325,6 @@ func (p *Piece) ResolvePad(s Scene) time.Duration {
 // Speech returns the narration as the synthesiser hears it: cue markers removed, whitespace collapsed (M3).
 func Speech(narration string) string {
 	return strings.Join(strings.Fields(cueRe.ReplaceAllString(narration, "")), " ")
-}
-
-// Caption returns the narration as the caption strip shows it: cues kept as literal markers (M3).
-func Caption(narration string) string {
-	return strings.Join(strings.Fields(narration), " ")
 }
 
 // VisualPos returns the position, in the piece file, of a field of the scene's visual block, named by a path such

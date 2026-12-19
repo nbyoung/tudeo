@@ -29,7 +29,7 @@ type Source interface {
 	Key(n Narration) string
 	// Audio writes a WAV to out.
 	Audio(ctx context.Context, n Narration, out string) error
-	// Synthetic reports a synthetic voice, which a caption in `auto` mode accompanies (D14). Synth returns true.
+	// Synthetic reports a synthetic voice, and Synth returns true.
 	Synthetic() bool
 }
 

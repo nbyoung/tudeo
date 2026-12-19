@@ -39,16 +39,14 @@ func Find(piecePath, cwd string) (Workspace, error) {
 
 // Series holds what the cut reads of a piece's series (D3).
 type Series struct {
-	Name     string // "" when the piece has no series
-	Voice    string
-	Captions piece.Captions
+	Name  string // "" when the piece has no series
+	Voice string
 }
 
 type seriesFile struct {
-	Series   string   `yaml:"series"`
-	Pieces   []string `yaml:"pieces"`
-	Voice    string   `yaml:"voice"`
-	Captions string   `yaml:"captions"`
+	Series string   `yaml:"series"`
+	Pieces []string `yaml:"pieces"`
+	Voice  string   `yaml:"voice"`
 }
 
 // Series returns the piece's series: `<root>/series/<name>.yaml` when the piece states `series`, else the series file
@@ -70,7 +68,7 @@ func (w Workspace) Series(p *piece.Piece) (Series, []piece.Warning) {
 		if !ok && len(ws) == 0 {
 			here(p.SeriesPos, "series file %s does not exist; the piece has no series voice", path)
 		}
-		return f.resolve(p.Series, path, &warns), warns
+		return f.resolve(p.Series), warns
 	}
 	entries, _ := os.ReadDir(dir)
 	var names []string
@@ -111,7 +109,7 @@ func (w Workspace) Series(p *piece.Piece) (Series, []piece.Warning) {
 	if name == "" {
 		name = strings.TrimSuffix(filepath.Base(firstPath), ".yaml")
 	}
-	return first.resolve(name, firstPath, &warns), warns
+	return first.resolve(name), warns
 }
 
 // readSeries reads a series file. A missing file returns ok false with no warning; an unreadable or malformed
@@ -134,14 +132,6 @@ func readSeries(path string) (seriesFile, []piece.Warning, bool) {
 	return f, nil, true
 }
 
-func (f seriesFile) resolve(name, path string, warns *[]piece.Warning) Series {
-	s := Series{Name: name, Voice: f.Voice}
-	c, err := piece.ParseCaptions(f.Captions)
-	if err != nil {
-		*warns = append(*warns, piece.Warning{File: path, Pos: piece.Pos{Line: 1, Col: 1},
-			Msg: fmt.Sprintf("captions %q is not auto, on or off; the next level's setting applies", f.Captions)})
-	} else {
-		s.Captions = c
-	}
-	return s
+func (f seriesFile) resolve(name string) Series {
+	return Series{Name: name, Voice: f.Voice}
 }

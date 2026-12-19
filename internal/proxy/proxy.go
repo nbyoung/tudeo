@@ -23,7 +23,7 @@ const (
 	headerColour  = "0x8a93a6"
 	bodyColour    = "0xf2f2f2"
 	bodyX, bodyY  = 60, 110
-	bodyW, bodyH  = 1800, 680
+	bodyW, bodyH  = 1800, 860
 	spacing       = 12
 )
 

@@ -18,7 +18,6 @@ func TestExitCodes(t *testing.T) {
 		{[]string{"bogus"}, 2, ""},
 		{[]string{"cut"}, 2, ""},
 		{[]string{"cut", "a.yaml", "b.yaml"}, 2, ""},
-		{[]string{"cut", "a.yaml", "--captions", "loud"}, 2, ""},
 		{[]string{"cut", "a.yaml", "--nope"}, 2, ""},
 		{[]string{"cut", "--jobs", "-1", "a.yaml"}, 2, ""},
 		{[]string{"cut", "/nonexistent/piece.yaml"}, 1, ""},

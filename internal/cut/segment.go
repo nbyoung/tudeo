@@ -10,7 +10,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nbyoung/tudeo/internal/fonts"
 	"github.com/nbyoung/tudeo/internal/media"
 	"github.com/nbyoung/tudeo/internal/scene"
 )
@@ -53,13 +52,6 @@ func (r *run) render(ctx context.Context, pl *plan) (renderedVisual bool, err er
 		args = append(args, "-i", wav)
 	} else {
 		args = append(args, "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo")
-	}
-	if pl.caption != "" {
-		strip, err := r.strip(work, pl, narDur, hold)
-		if err != nil {
-			return false, err
-		}
-		vf = append(vf, strip...)
 	}
 	if len(vf) > 0 {
 		args = append(args, "-vf", strings.Join(vf, ","))
@@ -201,25 +193,4 @@ func (r *run) cached(ctx context.Context, pl *plan, rd scene.Renderer, sc scene.
 	}
 	r.vdone.Store(key, true)
 	return scene.Output{Path: filepath.Join(r.cache, "visuals", file), Duration: out.Duration}, true, nil
-}
-
-// strip returns the filters that draw the caption strip and its pages (D6).
-func (r *run) strip(work string, pl *plan, narDur, hold time.Duration) ([]string, error) {
-	vf := []string{fmt.Sprintf("drawbox=x=0:y=%d:w=iw:h=%d:color=%s:t=fill", stripY, stripH, stripColour)}
-	pages := Pages(pl.caption, narDur, hold)
-	for i, pg := range pages {
-		file := filepath.Join(work, fmt.Sprintf("cap%d.txt", i))
-		if err := os.WriteFile(file, []byte(strings.Join(pg.Lines, "\n")), 0o644); err != nil {
-			return nil, err
-		}
-		enable := "gte(t," + secs(pg.At) + ")"
-		if i+1 < len(pages) {
-			enable += "*lt(t," + secs(pages[i+1].At) + ")"
-		}
-		vf = append(vf, media.DrawText(media.Text{
-			Font: r.fonts.Path(fonts.Sans), File: file, Colour: capColour, Size: capSize, Spacing: capSpacing,
-			X: fmt.Sprint(capX), Y: fmt.Sprint(capY), Enable: enable,
-		}))
-	}
-	return vf, nil
 }

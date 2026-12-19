@@ -30,12 +30,11 @@ type SourceFunc func(n narrate.Narration, warn func(msg string)) narrate.Source
 
 // Options control one cut.
 type Options struct {
-	Out      string // "" means <workspace root>/cuts
-	Fresh    bool
-	Jobs     int            // 0 means min(4, runtime.NumCPU())
-	Captions piece.Captions // CaptionsUnset means no override (D14)
-	Config   config.Config
-	Log      io.Writer // progress
+	Out    string // "" means <workspace root>/cuts
+	Fresh  bool
+	Jobs   int // 0 means min(4, runtime.NumCPU())
+	Config config.Config
+	Log    io.Writer // progress
 	// Source chooses each scene's narration source; nil means Synth over Config.
 	Source SourceFunc
 }
@@ -61,7 +60,6 @@ type plan struct {
 	nar      narrate.Narration
 	src      narrate.Source
 	nkey     string // "" for a silent scene
-	caption  string // "" when no caption shows
 	timed    bool   // the renderer reads the scene's Timing (S12)
 	vin      visualInput
 	kin      keyInput
@@ -198,7 +196,7 @@ func (r *run) probe(ctx context.Context) {
 
 func (r *run) usable(rd scene.Renderer) bool { return r.probes[rd.Name()] == nil }
 
-// plan resolves every scene's voice, pad, renderer, source, captions and keys.
+// plan resolves every scene's voice, pad, renderer, source and keys.
 func (r *run) plan(ctx context.Context, ws workspace.Workspace, series workspace.Series) error {
 	pieceDir, _ := filepath.Abs(filepath.Dir(r.p.File))
 	source := r.o.Source
@@ -238,13 +236,9 @@ func (r *run) plan(ctx context.Context, ws workspace.Workspace, series workspace
 		if pl.nar.Text != "" {
 			pl.nkey = pl.src.Key(pl.nar)
 		}
-		mode := r.p.ResolveCaptions(sc, series.Captions, r.o.Captions)
-		if mode == piece.CaptionsOn || mode == piece.CaptionsAuto && pl.src.Synthetic() {
-			pl.caption = piece.Caption(sc.Narration)
-		}
 		pl.kin = keyInput{
 			ID:        sc.ID,
-			Narration: pl.nkey, Caption: pl.caption, Pad: pl.pad, FFmpeg: r.ff.Version,
+			Narration: pl.nkey, Pad: pl.pad, FFmpeg: r.ff.Version,
 		}
 		if !pl.timed { // a timed visual's key waits for the narration's length
 			pl.setKeys(nil)

@@ -16,7 +16,6 @@ import (
 
 	"github.com/nbyoung/tudeo/internal/config"
 	"github.com/nbyoung/tudeo/internal/media"
-	"github.com/nbyoung/tudeo/internal/narrate"
 	"github.com/nbyoung/tudeo/internal/piece"
 	_ "github.com/nbyoung/tudeo/internal/proxy"
 	"github.com/nbyoung/tudeo/internal/scene"
@@ -472,46 +471,6 @@ func sixSeconds(e *env) {
 	e.cfg.Synth = "ffmpeg -hide_banner -loglevel error -y -f lavfi -i anullsrc=r=22050:cl=mono -t 6 {out}"
 }
 
-func longCaption() string {
-	var w []string
-	for i := 0; i < 100; i++ {
-		w = append(w, fmt.Sprintf("word%03d", i))
-	}
-	return strings.Join(w, " ")
-}
-
-// T21: a caption of three pages renders, and the strip differs from page to page.
-func TestCaptionPages(t *testing.T) {
-	e := newEnv(t)
-	sixSeconds(e)
-	narration := longCaption()
-	if lineCount(narration) < 9 || lineCount(narration) > 12 {
-		t.Fatalf("%d lines", lineCount(narration))
-	}
-	yaml := "piece: pages\nvoice: v\npad: 0.5s\nscenes:\n  - id: a\n    form: text\n    visual: { heading: H }\n    narration: " + narration + "\n"
-	r := e.must(yaml, Options{})
-	pages := Pages(piece.Caption(narration), 6*time.Second, 6500*time.Millisecond)
-	if len(pages) != 3 {
-		t.Fatalf("%d pages", len(pages))
-	}
-	region := "1800:200:60:850"
-	var frames [][]byte
-	for i, pg := range pages {
-		next := 6.5
-		if i+1 < len(pages) {
-			next = pages[i+1].At.Seconds()
-		}
-		frames = append(frames, grab(t, r.Path, (pg.At.Seconds()+next)/2, region))
-	}
-	for i := range frames {
-		for j := i + 1; j < len(frames); j++ {
-			if bytes.Equal(frames[i], frames[j]) {
-				t.Errorf("the strip at page %d equals page %d", i, j)
-			}
-		}
-	}
-}
-
 // background reports whether every pixel of an RGB region is the strip's or the card's background colour.
 func isFlat(rgb []byte) (r, g, b byte, flat bool) {
 	r, g, b = rgb[0], rgb[1], rgb[2]
@@ -530,70 +489,27 @@ func abs(x int) int {
 	return x
 }
 
-// T23: --captions off re-encodes every segment, synthesises nothing, and leaves the strip region bare.
-func TestCaptionsOff(t *testing.T) {
+// S15 (A9, T13): a cut draws no caption strip. The frame below the heading is the card's background to its foot, and
+// the narration changes no pixel of it.
+func TestNoCaptionStrip(t *testing.T) {
 	e := newEnv(t)
-	yaml := scenes("off", 3, narrOf)
-	on := e.must(yaml, Options{})
-	strip := "1920:260:0:820"
-	if _, _, _, flat := isFlat(grab(t, on.Path, 0.5, strip)); flat {
-		t.Error("the default strip is bare")
+	yaml := scenes("bare", 2, narrOf)
+	r := e.must(yaml, Options{})
+	for _, at := range []float64{0.3, 0.8} {
+		cr, cg, cb, flat := isFlat(grab(t, r.Path, at, "1920:260:0:820"))
+		if !flat || abs(int(cr)-0x1e) > 3 || abs(int(cg)-0x24) > 3 || abs(int(cb)-0x30) > 3 {
+			t.Errorf("at %vs the foot of the frame is %x %x %x, flat %v", at, cr, cg, cb, flat)
+		}
 	}
-	r := e.must(yaml, Options{Captions: piece.CaptionsOff})
-	if r.Rendered != 3 || r.Synthesised != 0 {
-		t.Errorf("%+v", r)
-	}
-	cr, cg, cb, flat := isFlat(grab(t, r.Path, 0.5, strip))
-	if !flat || abs(int(cr)-0x1e) > 3 || abs(int(cg)-0x24) > 3 || abs(int(cb)-0x30) > 3 {
-		t.Errorf("strip region %x %x %x flat %v", cr, cg, cb, flat)
-	}
-	// The card above the strip keeps its place: the header still draws.
+	// The card above keeps its place: the header still draws.
 	if _, _, _, flat := isFlat(grab(t, r.Path, 0.5, "1800:40:60:45")); flat {
 		t.Error("the header is missing")
-	}
-	// Switching back finds the first cut's segments: they are named by the on-mode key.
-	if r := e.must(yaml, Options{Captions: piece.CaptionsOn}); r.Rendered != 3 || r.Synthesised != 0 {
-		t.Errorf("back on %+v", r)
-	}
-}
-
-type testSource struct {
-	narrate.Source
-	synthetic bool
-}
-
-func (s testSource) Synthetic() bool { return s.synthetic }
-
-// T22 (the cut's part): `auto` follows the source, and the mode changes the key through the caption alone.
-func TestAutoCaptionsFollowTheSource(t *testing.T) {
-	e := newEnv(t)
-	synth := narrate.Synth{Template: e.cfg.Synth, VoicesDir: e.cfg.VoicesDir, FFmpeg: needFFmpeg(t)}
-	recorded := func(narrate.Narration, func(string)) narrate.Source { return testSource{synth, false} }
-	yaml := scenes("auto", 2, narrOf)
-	a := e.must(yaml, Options{Source: recorded})
-	if a.Rendered != 2 {
-		t.Fatalf("%+v", a)
-	}
-	if _, _, _, flat := isFlat(grab(t, a.Path, 0.3, "1920:260:0:820")); !flat {
-		t.Error("auto with a recorded voice shows a caption")
-	}
-	// With a recorded voice, auto shows no caption, so off changes nothing and on re-encodes.
-	if r := e.must(yaml, Options{Source: recorded, Captions: piece.CaptionsOff}); r.Rendered != 0 || r.Cached != 2 {
-		t.Errorf("off after auto: %+v", r)
-	}
-	if r := e.must(yaml, Options{Source: recorded, Captions: piece.CaptionsOn}); r.Rendered != 2 || r.Synthesised != 0 {
-		t.Errorf("on after auto: %+v", r)
-	}
-	// A scene-level setting beats the piece's and the series'.
-	withScene := strings.Replace(yaml, "    form: text\n    visual: { heading: Heading 0 }", "    form: text\n    captions: off\n    visual: { heading: Heading 0 }", 1)
-	if r := e.must(withScene, Options{}); r.Rendered != 1 || r.Synthesised != 0 {
-		t.Errorf("scene off: %+v", r)
 	}
 }
 
 // T11: each input of D8 and S12 changes the key; position, unknown fields and formatting are not inputs.
 func TestSegmentKey(t *testing.T) {
-	base := keyInput{ID: "a", Visual: "v1", Narration: "n1", Caption: "cap",
+	base := keyInput{ID: "a", Visual: "v1", Narration: "n1",
 		Pad: 600 * time.Millisecond, FFmpeg: "ffmpeg version 7"}
 	k := segmentKey(base)
 	if len(k) != 16 || k != segmentKey(base) {
@@ -603,7 +519,6 @@ func TestSegmentKey(t *testing.T) {
 		"id":        func(i *keyInput) { i.ID = "b" },
 		"visual":    func(i *keyInput) { i.Visual = "v2" },
 		"narration": func(i *keyInput) { i.Narration = "n2" },
-		"caption":   func(i *keyInput) { i.Caption = "" },
 		"pad":       func(i *keyInput) { i.Pad = time.Second },
 		"ffmpeg":    func(i *keyInput) { i.FFmpeg = "ffmpeg version 8" },
 	}

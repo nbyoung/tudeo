@@ -10,8 +10,8 @@ import (
 )
 
 // CacheVersion rises with every change to rendering or to the cache layout (D8). Version 2 differs from the
-// prototype's layout; version 3 caches each visual apart from its segment (S12).
-const CacheVersion = 3
+// prototype's layout; version 3 caches each visual apart from its segment (S12); version 4 draws no caption strip (S15).
+const CacheVersion = 4
 
 // Output format (M5), part of every segment key.
 const (
@@ -60,7 +60,6 @@ type keyInput struct {
 	ID        string
 	Visual    string // the visual's key; it holds the form and the fidelity delivered
 	Narration string
-	Caption   string
 	Pad       time.Duration
 	FFmpeg    string
 }
@@ -73,7 +72,6 @@ func segmentKey(in keyInput) string {
 		"scene":     in.ID,
 		"visual":    in.Visual,
 		"narration": in.Narration,
-		"caption":   in.Caption,
 		"pad":       in.Pad.String(),
 		"ffmpeg":    in.FFmpeg,
 	})

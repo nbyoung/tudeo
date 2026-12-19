@@ -20,7 +20,7 @@ import (
 	"github.com/nbyoung/tudeo/internal/workspace"
 )
 
-const usage = `usage: tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [--captions auto|on|off] [--verbose]
+const usage = `usage: tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [--verbose]
        tudeo version
        tudeo help`
 
@@ -86,7 +86,6 @@ func runCut(ctx context.Context, args []string, stdout, stderr io.Writer) error 
 	fresh := fs.Bool("fresh", false, "render every scene and narration again")
 	out := fs.String("out", "", "output directory")
 	jobs := fs.Int("jobs", 0, "scenes rendered at once")
-	captions := fs.String("captions", "", "auto, on or off")
 	verbose := fs.Bool("verbose", false, "print the elapsed time")
 	var path string
 	for len(args) > 0 { // flags before or after the piece
@@ -107,10 +106,6 @@ func runCut(ctx context.Context, args []string, stdout, stderr io.Writer) error 
 	if *jobs < 0 {
 		return usageError{"--jobs is negative"}
 	}
-	capMode, err := piece.ParseCaptions(*captions)
-	if err != nil {
-		return usageError{"--captions: " + err.Error()}
-	}
 	start := time.Now()
 	cfg, warns, err := config.Load()
 	if err != nil {
@@ -130,7 +125,7 @@ func runCut(ctx context.Context, args []string, stdout, stderr io.Writer) error 
 	if err != nil {
 		return err
 	}
-	res, err := cut.Run(ctx, p, ws, cut.Options{Out: *out, Fresh: *fresh, Jobs: *jobs, Captions: capMode, Config: cfg, Log: stdout})
+	res, err := cut.Run(ctx, p, ws, cut.Options{Out: *out, Fresh: *fresh, Jobs: *jobs, Config: cfg, Log: stdout})
 	printWarnings(stderr, res.Warnings)
 	if *verbose {
 		fmt.Fprintf(stdout, "%d rendered, %d cached, %d narrations synthesised, %.1fs elapsed\n",

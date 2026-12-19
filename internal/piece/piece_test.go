@@ -52,7 +52,6 @@ const src = `
 piece: x
 voice: pv
 pad: 1s
-captions: on
 series: s
 scenes:
   - id: a
@@ -64,7 +63,6 @@ scenes:
   - id: b
     form: text
     narration: hi
-    captions: off
 `
 
 func parse(t *testing.T) *Piece {
@@ -113,68 +111,37 @@ func hasMsg(ws []Warning, sub string) bool {
 	return false
 }
 
-// T4: Speech and Caption on cues, whitespace and markers at the edges.
-func TestSpeechAndCaption(t *testing.T) {
-	cases := []struct{ in, speech, caption string }{
-		{"Ask, and [[queue]] it answers.", "Ask, and it answers.", "Ask, and [[queue]] it answers."},
-		{"[[start]] Hello  \n world [[end]]", "Hello world", "[[start]] Hello world [[end]]"},
-		{"[[a]][[b]]", "", "[[a]][[b]]"},
-		{"  ", "", ""},
-		{"no cue", "no cue", "no cue"},
-		{"one[[x]]two", "onetwo", "one[[x]]two"},
+// T4: Speech on cues, whitespace and markers at the edges.
+func TestSpeech(t *testing.T) {
+	cases := []struct{ in, speech string }{
+		{"Ask, and [[queue]] it answers.", "Ask, and it answers."},
+		{"[[start]] Hello  \n world [[end]]", "Hello world"},
+		{"[[a]][[b]]", ""},
+		{"  ", ""},
+		{"no cue", "no cue"},
+		{"one[[x]]two", "onetwo"},
 	}
 	for _, c := range cases {
 		if got := Speech(c.in); got != c.speech {
 			t.Errorf("Speech(%q) = %q, want %q", c.in, got, c.speech)
 		}
-		if got := Caption(c.in); got != c.caption {
-			t.Errorf("Caption(%q) = %q, want %q", c.in, got, c.caption)
-		}
 	}
 }
 
-// T22: captions resolution, an invalid value at each level, and the parser's side of it.
-func TestCaptions(t *testing.T) {
-	p := parse(t) // piece on; scene a unset; scene b off
-	cases := []struct {
-		name             string
-		scene            int
-		series, override Captions
-		want             Captions
-	}{
-		{"override wins", 1, CaptionsAuto, CaptionsOn, CaptionsOn},
-		{"scene beats piece", 1, CaptionsAuto, CaptionsUnset, CaptionsOff},
-		{"piece beats series", 0, CaptionsOff, CaptionsUnset, CaptionsOn},
+// S15: a `captions` field is an unknown field, at the piece and the scene level, and the cut ignores it.
+func TestCaptionsIsUnknown(t *testing.T) {
+	_, w, err := Parse([]byte("captions: on\nscenes:\n  - {id: a, captions: off, narration: hi}\n"), "r.yaml")
+	if err != nil {
+		t.Fatal(err)
 	}
-	for _, c := range cases {
-		if got := p.ResolveCaptions(p.Scenes[c.scene], c.series, c.override); got != c.want {
-			t.Errorf("%s: %v want %v", c.name, got, c.want)
+	n := 0
+	for _, x := range w {
+		if strings.Contains(x.Msg, `unknown field "captions" ignored`) {
+			n++
 		}
 	}
-	q, _, _ := Parse([]byte("scenes:\n  - {id: a, narration: hi}\n"), "q.yaml")
-	if got := q.ResolveCaptions(q.Scenes[0], CaptionsOff, CaptionsUnset); got != CaptionsOff {
-		t.Errorf("series: %v", got)
-	}
-	if got := q.ResolveCaptions(q.Scenes[0], CaptionsUnset, CaptionsUnset); got != CaptionsAuto {
-		t.Errorf("default: %v", got)
-	}
-	// An invalid value warns and the next level applies.
-	r, w, _ := Parse([]byte("captions: off\nscenes:\n  - {id: a, captions: loud, narration: hi}\n"), "r.yaml")
-	if got := r.ResolveCaptions(r.Scenes[0], CaptionsOn, CaptionsUnset); got != CaptionsOff || !hasMsg(w, "captions") {
-		t.Errorf("invalid scene captions: %v %v", got, w)
-	}
-	s, w, _ := Parse([]byte("captions: loud\nscenes:\n  - {id: a, narration: hi}\n"), "s.yaml")
-	if got := s.ResolveCaptions(s.Scenes[0], CaptionsOn, CaptionsUnset); got != CaptionsOn || !hasMsg(w, "captions") {
-		t.Errorf("invalid piece captions: %v %v", got, w)
-	}
-	if _, err := ParseCaptions("loud"); err == nil {
-		t.Error("the flag's invalid value must fail")
-	}
-	for _, s := range []string{"", "auto", "on", "off"} {
-		c, err := ParseCaptions(s)
-		if err != nil || c.String() != s {
-			t.Errorf("ParseCaptions(%q) = %v, %v", s, c, err)
-		}
+	if n != 2 {
+		t.Errorf("warnings %v", w)
 	}
 }
 
@@ -201,13 +168,13 @@ func TestVoice(t *testing.T) {
 func TestVisualPos(t *testing.T) {
 	p := parse(t)
 	s := p.Scenes[0]
-	if got := s.VisualPos("steps[1].pause"); got != (Pos{10, 60}) {
+	if got := s.VisualPos("steps[1].pause"); got != (Pos{9, 60}) {
 		t.Errorf("steps[1].pause at %v", got)
 	}
-	if got := s.VisualPos("heading"); got != (Pos{10, 15}) {
+	if got := s.VisualPos("heading"); got != (Pos{9, 15}) {
 		t.Errorf("heading at %v", got)
 	}
-	if got := s.VisualPos("missing"); got.Line != 10 {
+	if got := s.VisualPos("missing"); got.Line != 9 {
 		t.Errorf("missing at %v", got)
 	}
 	if got := p.Scenes[1].VisualPos("x"); got != p.Scenes[1].Pos {
