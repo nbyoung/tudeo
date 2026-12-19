@@ -1,4 +1,2 @@
 # status/cd86.yaml
-gate: undefined
-state: undefined
-note: The subproject tableaux-tudeo exists; the definition awaits the owner's authorisation
+gate: defined
