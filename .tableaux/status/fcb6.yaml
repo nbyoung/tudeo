@@ -1,4 +1,5 @@
 # status/fcb6.yaml
 gate: unit
 state: nominal
-note: T1 to T30 pass on Debian 13 under WSL2 with ffmpeg present and none skipped, S15 applied (gofmt, go vet, go test clean; CI not run)
+reason: blocked
+note: Integrate waits for a native Debian 13 host with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2, an environment the design defines (owner, 2026-12-19)
