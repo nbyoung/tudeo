@@ -27,6 +27,7 @@ import (
 const usage = `usage: tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [--verbose]
        tudeo voice <piece.yaml> [--use <scene>.<n>]... [--out DIR]
        tudeo publish <piece.yaml> [--out DIR]
+       tudeo audit <piece.yaml> [--no-fetch | --record FILE | --status]
        tudeo version
        tudeo help`
 
@@ -61,6 +62,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runInit(args[1:], stdout, stderr)
 	case "schema":
 		return runSchema(args[1:], stdout, stderr)
+	case "audit":
+		return runErr(runAudit(context.Background(), args[1:], stdout, stderr, false), stderr)
 	case "brief":
 		if err := runBrief(args[1:], stdout, stderr); err != nil {
 			fmt.Fprintln(stderr, "tudeo: "+err.Error())
@@ -96,6 +99,20 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintf(stderr, "tudeo: unknown command %q\n%s\n", args[0], usage)
 	return exitUsage
+}
+
+// runErr maps a command's error to its exit code (D12).
+func runErr(err error, stderr io.Writer) int {
+	var ue usageError
+	switch {
+	case err == nil:
+		return 0
+	case errors.As(err, &ue):
+		fmt.Fprintln(stderr, "tudeo: "+err.Error())
+		return exitUsage
+	}
+	fmt.Fprintln(stderr, "tudeo: "+err.Error())
+	return exitError
 }
 
 // version returns the module version from the build information.

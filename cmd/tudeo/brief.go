@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
@@ -23,8 +24,11 @@ func (m *multiFlag) Set(v string) error { *m = append(*m, v); return nil }
 // runBrief runs `tudeo brief`. The prototype pins each source from a local clone (`--source`), because the mirror of
 // DESCRIPTION.md § 12 does not exist yet.
 func runBrief(args []string, stdout, stderr io.Writer) error {
+	if len(args) > 0 && args[0] == "audit" {
+		return runAudit(context.Background(), args[1:], stdout, stderr, true)
+	}
 	if len(args) == 0 || args[0] != "extract" {
-		return usageError{"brief takes the subcommand extract\n" + briefUsage}
+		return usageError{"brief takes the subcommand extract or audit\n" + briefUsage}
 	}
 	fs := flag.NewFlagSet("brief extract", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
