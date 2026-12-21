@@ -1,0 +1,32 @@
+motifs/demo.brand.yaml:6:18: warning: typefaces.serif.file: no file fonts/serif.ttf; DejaVu stands in
+motifs/demo.brand.yaml:6:44: warning: typefaces.serif.licence: no file fonts/LICENCE; DejaVu stands in
+motifs/lost.theme.yaml:2:8: warning: brand: ghostbrand is not the programme's brand demo; a programme has one brand
+motifs/lost.theme.yaml:2:8: warning: brand: no brand ghostbrand (motifs/ghostbrand.brand.yaml); every slot takes its default
+motifs/main.theme.yaml:4:7: warning: text: no colour paper (motifs/demo.brand.yaml); the slot's default stands
+motifs/main.theme.yaml:6:11: warning: terminal.prompt: no colour nothing (motifs/demo.brand.yaml); the slot's default stands
+motifs/main.theme.yaml:8:9: warning: faces.body: no typeface sans (motifs/demo.brand.yaml); DejaVu stands
+motifs/odd.theme.yaml:2:8: warning: brand: other is not the programme's brand demo; a programme has one brand
+motifs/old.yml:1:1: warning: a .yml file is ignored; rename it to .yaml
+motifs/other.brand.yaml:1:8: warning: brand other is not the programme's brand demo; a programme has one brand
+motifs/stray.yaml:1:1: warning: not a brand or a theme file (.brand.yaml, .theme.yaml); ignored
+pieces/a.takes.yaml:3:16: warning: scenes.one.take: "two.1.wav" belongs to another scene than one
+pieces/a.takes.yaml:4:3: warning: scenes.missing: piece a has no scene missing
+pieces/a.yaml:2:9: warning: series: elsewhere applies, but series main also lists the piece
+pieces/a.yaml:2:9: warning: series: no series elsewhere (series/elsewhere.yaml); the piece has no series voice or theme
+pieces/a.yaml:4:21: warning: sources[0].url: "https://example.org/changed" differs from the programme's "https://example.org/app"
+pieces/a.yaml:4:58: warning: sources[0].commit: "1234567" is not a commit of 7 to 40 hexadecimal digits; tudeo check measures no drift for it; quote it: '1234567'
+pieces/a.yaml:5:11: warning: sources[1].id: no source nosuch (programme.yaml)
+pieces/a.yaml:5:27: warning: sources[1].commit: "7654321" is not a commit of 7 to 40 hexadecimal digits; tudeo check measures no drift for it; quote it: '7654321'
+pieces/a.yaml:7:10: warning: goals.read[0]: no source nosuch (programme.yaml)
+pieces/a.yaml:12:32: warning: scene one: cites[1]: no path docs/guide.md (the paths of source app)
+pieces/a.yaml:12:53: warning: scene one: cites[2]: no source other (the piece's sources)
+pieces/both.yaml:1:8: warning: piece both is listed by series main and second; main applies
+pieces/dup/a.yaml:1:8: warning: the piece name "a" repeats the piece in pieces/a.yaml; the two cuts share cuts/a.mp4 and a takes directory
+pieces/nopiece.audit.yaml:1:8: warning: audit record for piece nopiece, which has no file in pieces/
+pieces/orphan.yaml:1:8: warning: piece orphan is in no series' `pieces` list
+pieces/tied.yaml:2:9: warning: series: second applies, but series main also lists the piece
+programme.yaml:6:11: warning: sources[1].id: the source id "app" repeats
+programme.yaml:7:24: warning: series[2]: no series ghost (series/ghost.yaml)
+series/lonely.yaml:1:9: warning: series lonely is not listed in programme.yaml
+series/main.yaml:2:8: warning: theme: no theme gone (motifs/gone.theme.yaml); every scene takes the default theme
+series/main.yaml:3:25: warning: pieces[3]: no piece ghost-piece (a file in pieces/)

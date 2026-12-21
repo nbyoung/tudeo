@@ -1,0 +1,6 @@
+brand: demo
+colours:
+  ink: '#112233'
+  snow: '#FFFFFF'
+typefaces:
+  serif: { file: fonts/serif.ttf, licence: fonts/LICENCE }

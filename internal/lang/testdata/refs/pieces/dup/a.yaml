@@ -1,0 +1,4 @@
+piece: a
+series: main
+scenes:
+  - { id: one, form: text, narration: Hi. }

@@ -6,20 +6,49 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/nbyoung/tudeo/internal/yamlx"
 	"gopkg.in/yaml.v3"
 )
 
-// Refers lists the references between files that checkRefs enforces, each named as the schemas' `x-tudeo-refers`
-// annotations name it. A test keeps the list and the annotations equal.
-var Refers = []string{
-	"brand", "series", "theme", "piece", "programme.sources", "piece.sources", "brand.colours", "brand.typefaces",
+// wfile is one workspace file as the check reads it.
+type wfile struct {
+	path   string // as displayed
+	rel    string // slash path from the workspace root
+	kind   Kind
+	doc    *yamlx.Doc // nil when the file did not decode
+	name   string     // the name that references resolve to
+	annots []Annot
+	scenes []string // a piece's scene ids, in order
 }
 
-// Slot lists the theme slots that name a brand's colours and typefaces. A stand-in until a214 owns the slot list (M7).
-var (
-	colourSlots = [][]string{{"background"}, {"text"}, {"emphasis"}, {"muted"}}
-	faceSlots   = [][]string{{"faces", "heading"}, {"faces", "body"}, {"terminal", "font"}}
-)
+// wset holds the files of a workspace, by kind and name.
+type wset struct {
+	root    string // the directory of the workspace on disk
+	files   []*wfile
+	by      map[Kind]map[string]*wfile // the first file of each name, in path order
+	prog    *wfile
+	sources map[string]string // programme source id -> url
+	out     []Finding
+}
+
+func (w *wset) add(f *wfile, n *yaml.Node, sev Severity, loc []string, format string, args ...any) {
+	if n == nil {
+		n = f.doc.Root
+	}
+	w.out = append(w.out, Finding{File: f.path, Line: n.Line, Col: n.Column, Sev: sev, Loc: loc, Msg: fmt.Sprintf(format, args...)})
+}
+
+func (w *wset) warn(f *wfile, n *yaml.Node, format string, args ...any) {
+	w.add(f, n, Warning, nil, format, args...)
+}
+
+// firstValue returns the value of the file's first key, where a name finding sits.
+func firstValue(f *wfile) *yaml.Node {
+	if fs := yamlx.Fields(f.doc.Root); len(fs) > 0 {
+		return yamlx.Resolve(fs[0].Value)
+	}
+	return f.doc.Root
+}
 
 func stem(rel string) string {
 	b := filepath.Base(rel)
@@ -31,217 +60,103 @@ func stem(rel string) string {
 	return b
 }
 
-// checkRefs enforces the references between files and the agreement of each file's name with its place (M4, M8).
-func checkRefs(files []*file) []Finding {
-	var out []Finding
-	warn := func(f *file, n *yaml.Node, format string, args ...any) {
-		out = append(out, Finding{File: f.path, Line: n.Line, Col: n.Column, Sev: Warning, Msg: fmt.Sprintf(format, args...)})
+// referResolvers holds one resolver per `x-tudeo-refers` target (D14). It returns what the reference should read
+// as when it resolves to nothing, as `no <kind> <name> (<where it looked>)`, or "" when it resolves. A test keeps this
+// list equal to the annotations of the schemas.
+var referResolvers = map[string]func(w *wset, f *wfile, a Annot) string{
+	"brand": func(w *wset, f *wfile, a Annot) string {
+		return missing(w.by[Brand][a.Node.Value] != nil, "brand", a.Node.Value, "motifs/"+a.Node.Value+".brand.yaml")
+	},
+	"theme": func(w *wset, f *wfile, a Annot) string {
+		return missing(w.by[Theme][a.Node.Value] != nil, "theme", a.Node.Value, "motifs/"+a.Node.Value+".theme.yaml")
+	},
+	"series": func(w *wset, f *wfile, a Annot) string {
+		return missing(w.by[Series][a.Node.Value] != nil, "series", a.Node.Value, "series/"+a.Node.Value+".yaml")
+	},
+	"piece": func(w *wset, f *wfile, a Annot) string {
+		return missing(w.by[Piece][a.Node.Value] != nil, "piece", a.Node.Value, "a file in pieces/")
+	},
+	"programme.sources": func(w *wset, f *wfile, a Annot) string {
+		if w.prog == nil {
+			return ""
+		}
+		id := a.Node.Value
+		if len(a.Loc) >= 2 && a.Loc[0] == "goals" { // a cite names its source before the colon
+			id, _, _ = strings.Cut(id, ":")
+		}
+		_, ok := w.sources[id]
+		return missing(ok, "source", id, "programme.yaml")
+	},
+	"piece.sources": func(w *wset, f *wfile, a Annot) string { return resolvePieceSources(f, a) },
+	"brand.colours": func(w *wset, f *wfile, a Annot) string {
+		return resolveBrandName(w, f, a, "colours", "colour")
+	},
+	"brand.typefaces": func(w *wset, f *wfile, a Annot) string {
+		return resolveBrandName(w, f, a, "typefaces", "typeface")
+	},
+}
+
+func missing(ok bool, kind, name, looked string) string {
+	if ok {
+		return ""
 	}
-	by := map[Kind]map[string]*file{}
-	for _, f := range files {
-		if f.p == nil {
+	return fmt.Sprintf("no %s %s (%s)", kind, name, looked)
+}
+
+// resolveBrandName resolves a theme slot's name against the names of its brand.
+func resolveBrandName(w *wset, f *wfile, a Annot, group, what string) string {
+	bn := yamlx.Value(f.doc.Root, "brand")
+	if bn == nil || bn.Kind != yaml.ScalarNode {
+		return ""
+	}
+	bf := w.by[Brand][bn.Value]
+	if bf == nil {
+		return "" // the brand reference reports it
+	}
+	m := yamlx.Value(bf.doc.Root, group)
+	for _, fl := range yamlx.Fields(m) {
+		if fl.Key.Value == a.Node.Value {
+			return ""
+		}
+	}
+	return fmt.Sprintf("no %s %s (%s)", what, a.Node.Value, bf.rel)
+}
+
+// pieceSources returns a piece's own sources: each id with its paths, nil for a source that lists none.
+func pieceSources(f *wfile) map[string][]string {
+	out := map[string][]string{}
+	for _, s := range yamlx.Items(yamlx.Value(f.doc.Root, "sources")) {
+		id := yamlx.Value(s, "id")
+		if id == nil || id.Kind != yaml.ScalarNode {
 			continue
 		}
-		if by[f.kind] == nil {
-			by[f.kind] = map[string]*file{}
+		if _, ok := out[id.Value]; !ok {
+			out[id.Value] = nil
 		}
-		by[f.kind][stem(f.rel)] = f
-	}
-	var prog *file
-	if len(by[Programme]) > 0 {
-		prog = by[Programme]["programme"]
-	}
-
-	// Each file's own name agrees with its file name.
-	for _, f := range files {
-		if f.p == nil || f.kind == Programme {
-			continue
-		}
-		key := string(f.kind)
-		if f.kind == Audit || f.kind == Takes {
-			key = "piece"
-		}
-		if v := valueNode(f.p.Root, key); v != nil && v.Value != stem(f.rel) {
-			warn(f, v, "%s %q differs from the file's name %q; the file's name wins", key, v.Value, stem(f.rel))
-		}
-	}
-
-	// programme.yaml: its brand and its series.
-	progSources := map[string]string{} // id -> url
-	if prog != nil {
-		if b := valueNode(prog.p.Root, "brand"); b != nil && by[Brand][b.Value] == nil {
-			warn(prog, b, "brand: no file motifs/%s.brand.yaml", b.Value)
-		}
-		listed := map[string]bool{}
-		if l := valueNode(prog.p.Root, "series"); l != nil {
-			for _, it := range l.Content {
-				listed[it.Value] = true
-				if by[Series][it.Value] == nil {
-					warn(prog, it, "series: no file series/%s.yaml", it.Value)
-				}
-			}
-		}
-		for n, f := range by[Series] {
-			if !listed[n] {
-				warn(f, firstKey(f.p.Root), "series %s is not listed in programme.yaml", n)
-			}
-		}
-		if l := valueNode(prog.p.Root, "sources"); l != nil {
-			for _, it := range l.Content {
-				if id := valueNode(it, "id"); id != nil {
-					url := ""
-					if u := valueNode(it, "url"); u != nil {
-						url = u.Value
-					}
-					progSources[id.Value] = url
-				}
-			}
-		}
-	}
-
-	// Series: its theme, and its pieces.
-	pieceNames := map[string]*file{}
-	for _, f := range by[Piece] {
-		name := f.name
-		if name == "" {
-			name = stem(f.rel)
-		}
-		if first, dup := pieceNames[name]; dup {
-			n := valueNode(f.p.Root, "piece")
-			if n == nil {
-				n = f.p.Root
-			}
-			warn(f, n, "piece name %q repeats the piece in %s", name, first.rel)
-			continue
-		}
-		pieceNames[name] = f
-	}
-	inSeries := map[string]bool{}
-	for _, f := range by[Series] {
-		if t := valueNode(f.p.Root, "theme"); t != nil && by[Theme][t.Value] == nil {
-			warn(f, t, "theme: no file motifs/%s.theme.yaml", t.Value)
-		}
-		if l := valueNode(f.p.Root, "pieces"); l != nil {
-			for _, it := range l.Content {
-				inSeries[it.Value] = true
-				if pieceNames[it.Value] == nil {
-					warn(f, it, "pieces: no file in pieces/ holds piece %s", it.Value)
-				}
-			}
-		}
-	}
-
-	// Themes: the brand, and each slot against the brand's names.
-	for _, f := range by[Theme] {
-		bn := valueNode(f.p.Root, "brand")
-		if bn == nil {
-			continue
-		}
-		bf := by[Brand][bn.Value]
-		if bf == nil {
-			warn(f, bn, "brand: no file motifs/%s.brand.yaml", bn.Value)
-			continue
-		}
-		slots := func(slots [][]string, group, what string) {
-			have := keysOf(valueNode(bf.p.Root, group))
-			for _, path := range slots {
-				n := f.p.Root
-				for _, seg := range path {
-					if n = valueNode(n, seg); n == nil {
-						break
-					}
-				}
-				if n == nil || n.Kind != yaml.ScalarNode || have[n.Value] {
-					continue
-				}
-				warn(f, n, "%s: brand %s has no %s %q (%s); renderers use their default", strings.Join(path, "."), bn.Value, what, n.Value, joinSet(have))
-			}
-		}
-		slots(colourSlots, "colours", "colour")
-		slots(faceSlots, "typefaces", "typeface")
-	}
-
-	// Pieces: the series, the sources, the cites, and a place in a series.
-	for _, f := range by[Piece] {
-		name := f.name
-		if name == "" {
-			name = stem(f.rel)
-		}
-		if v := valueNode(f.p.Root, "piece"); v != nil && v.Value != stem(f.rel) && v.Kind == yaml.ScalarNode {
-			warn(f, v, "piece %q differs from the file's name %q; the cut takes the piece's name", v.Value, stem(f.rel))
-		}
-		if s := valueNode(f.p.Root, "series"); s != nil && by[Series][s.Value] == nil {
-			warn(f, s, "series: no file series/%s.yaml", s.Value)
-		}
-		if !inSeries[name] {
-			warn(f, firstKey(f.p.Root), "piece %s is in no series' `pieces` list", name)
-		}
-		paths := map[string][]string{} // source id -> cited paths; nil for a source with none
-		known := map[string]bool{}
-		if l := valueNode(f.p.Root, "sources"); l != nil {
-			for _, it := range l.Content {
-				id := valueNode(it, "id")
-				if id == nil {
-					continue
-				}
-				known[id.Value] = true
-				if prog != nil {
-					url, ok := progSources[id.Value]
-					switch {
-					case !ok:
-						warn(f, id, "sources: programme.yaml declares no source %q", id.Value)
-					default:
-						if u := valueNode(it, "url"); u != nil && u.Value != url {
-							warn(f, u, "sources: url %q differs from programme.yaml's %q", u.Value, url)
-						}
-					}
-				}
-				if ps := valueNode(it, "paths"); ps != nil {
-					for _, p := range ps.Content {
-						paths[id.Value] = append(paths[id.Value], p.Value)
-					}
-				}
-			}
-		}
-		scenes := valueNode(f.p.Root, "scenes")
-		if scenes == nil {
-			continue
-		}
-		for _, sc := range scenes.Content {
-			cites := valueNode(sc, "cites")
-			if cites == nil {
-				continue
-			}
-			sid := ""
-			if i := valueNode(sc, "id"); i != nil {
-				sid = i.Value
-			}
-			for _, c := range cites.Content {
-				id, rest, ok := strings.Cut(c.Value, ":")
-				if !ok {
-					continue // the schema's pattern reports it
-				}
-				rest, _, _ = strings.Cut(rest, "#")
-				ps, listed := paths[id]
-				switch {
-				case !known[id]:
-					warn(f, c, "scene %s: cites %s, but the piece's sources do not list %s", sid, c.Value, id)
-				case listed && !covered(ps, rest):
-					warn(f, c, "scene %s: cites %s:%s, which the piece's sources do not list", sid, id, rest)
-				}
-			}
-		}
-	}
-
-	// Records: each belongs to a piece.
-	for _, k := range []Kind{Audit, Takes} {
-		for n, f := range by[k] {
-			if pieceNames[n] == nil {
-				warn(f, firstKey(f.p.Root), "%s record for piece %s, which has no file in pieces/", k, n)
+		for _, p := range yamlx.Items(yamlx.Value(s, "paths")) {
+			if p.Kind == yaml.ScalarNode {
+				out[id.Value] = append(out[id.Value], p.Value)
 			}
 		}
 	}
 	return out
+}
+
+// resolvePieceSources resolves a `cites` entry against the piece's own sources and their paths.
+func resolvePieceSources(f *wfile, a Annot) string {
+	id, rest, ok := strings.Cut(a.Node.Value, ":")
+	if !ok {
+		return "" // the schema's pattern reports it
+	}
+	rest, _, _ = strings.Cut(rest, "#")
+	paths, listed := pieceSources(f)[id]
+	switch {
+	case !listed:
+		return fmt.Sprintf("no source %s (the piece's sources)", id)
+	case len(paths) > 0 && !covered(paths, rest):
+		return fmt.Sprintf("no path %s (the paths of source %s)", rest, id)
+	}
+	return ""
 }
 
 func covered(listed []string, path string) bool {
@@ -254,22 +169,210 @@ func covered(listed []string, path string) bool {
 	return false
 }
 
-func keysOf(m *yaml.Node) map[string]bool {
-	out := map[string]bool{}
-	if m == nil || m.Kind != yaml.MappingNode {
-		return out
+// checkRefs resolves each annotated reference of every file, then the checks that no single annotation carries
+// (D14). The references of a piece to its own sources belong to the piece's reader.
+func (w *wset) checkRefs() {
+	for _, f := range w.files {
+		if f.doc == nil {
+			continue
+		}
+		for _, a := range f.annots {
+			if a.Refers == "" || a.Refers == "piece.sources" {
+				continue
+			}
+			res := referResolvers[a.Refers]
+			if res == nil {
+				continue
+			}
+			if msg := res(w, f, a); msg != "" {
+				w.add(f, a.Node, Warning, a.Loc, "%s%s%s", where(f.doc.Root, a.Loc), msg, effectOf(a.Effect))
+			}
+		}
 	}
-	for i := 0; i+1 < len(m.Content); i += 2 {
-		out[m.Content[i].Value] = true
-	}
-	return out
+	w.checkNames()
+	w.checkSources()
+	w.checkLists()
+	w.checkRecords()
 }
 
-func joinSet(s map[string]bool) string {
-	var ks []string
-	for k := range s {
-		ks = append(ks, k)
+func effectOf(e string) string {
+	if e == "" {
+		return ""
 	}
-	sort.Strings(ks)
-	return strings.Join(ks, ", ")
+	return "; " + e
+}
+
+// checkNames checks each file's own name against its place (D4).
+func (w *wset) checkNames() {
+	for _, f := range w.files {
+		if f.doc == nil || f.kind == Programme {
+			continue
+		}
+		key, tail := string(f.kind), "the file's name wins"
+		if f.kind == Audit || f.kind == Takes {
+			key = "piece"
+		}
+		if f.kind == Piece {
+			tail = "the cut takes the piece's name"
+		}
+		v := yamlx.Value(f.doc.Root, key)
+		if v != nil && v.Kind == yaml.ScalarNode && v.Value != stem(f.rel) {
+			w.add(f, v, Warning, []string{key}, "%s %q differs from the file's name %q; %s", key, v.Value, stem(f.rel), tail)
+		}
+	}
+	// A piece name that repeats anywhere under pieces/ warns at the second file.
+	first := map[string]*wfile{}
+	for _, f := range w.files {
+		if f.kind != Piece || f.doc == nil {
+			continue
+		}
+		if p, dup := first[f.name]; dup {
+			w.add(f, nodeOr(yamlx.Value(f.doc.Root, "piece"), f.doc.Root), Warning, []string{"piece"},
+				"the piece name %q repeats the piece in %s; the two cuts share cuts/%s.mp4 and a takes directory", f.name, p.rel, f.name)
+			continue
+		}
+		first[f.name] = f
+	}
+	// Two sources with one id warn at the second.
+	if w.prog != nil {
+		seen := map[string]bool{}
+		for i, s := range yamlx.Items(yamlx.Value(w.prog.doc.Root, "sources")) {
+			id := yamlx.Value(s, "id")
+			if id == nil || id.Kind != yaml.ScalarNode {
+				continue
+			}
+			if seen[id.Value] {
+				w.add(w.prog, id, Warning, []string{"sources", itoa(i), "id"}, "sources[%d].id: the source id %q repeats", i, id.Value)
+			}
+			seen[id.Value] = true
+		}
+	}
+}
+
+func nodeOr(n, def *yaml.Node) *yaml.Node {
+	if n == nil {
+		return def
+	}
+	return n
+}
+
+// checkSources compares each piece's source URLs with the programme's.
+func (w *wset) checkSources() {
+	if w.prog == nil {
+		return
+	}
+	for _, f := range w.by[Piece] {
+		for i, s := range yamlx.Items(yamlx.Value(f.doc.Root, "sources")) {
+			id, u := yamlx.Value(s, "id"), yamlx.Value(s, "url")
+			if id == nil || u == nil || u.Kind != yaml.ScalarNode {
+				continue
+			}
+			if want, ok := w.sources[id.Value]; ok && u.Value != want {
+				w.add(f, u, Warning, []string{"sources", itoa(i), "url"}, "sources[%d].url: %q differs from the programme's %q", i, u.Value, want)
+			}
+		}
+	}
+}
+
+// checkLists checks that the lists that give order agree with the places and fields that name the same things (M4).
+func (w *wset) checkLists() {
+	listed := map[string]bool{}
+	if w.prog != nil {
+		for _, it := range yamlx.Items(yamlx.Value(w.prog.doc.Root, "series")) {
+			listed[it.Value] = true
+		}
+		for _, n := range sortedKeys(w.by[Series]) {
+			if f := w.by[Series][n]; !listed[n] {
+				w.warn(f, firstValue(f), "series %s is not listed in programme.yaml", n)
+			}
+		}
+		// A programme has one brand (§ 6).
+		pb := yamlx.Value(w.prog.doc.Root, "brand")
+		if pb != nil && pb.Kind == yaml.ScalarNode {
+			for _, n := range sortedKeys(w.by[Brand]) {
+				if f := w.by[Brand][n]; n != pb.Value {
+					w.warn(f, firstValue(f), "brand %s is not the programme's brand %s; a programme has one brand", n, pb.Value)
+				}
+			}
+			for _, n := range sortedKeys(w.by[Theme]) {
+				f := w.by[Theme][n]
+				if b := yamlx.Value(f.doc.Root, "brand"); b != nil && b.Kind == yaml.ScalarNode && b.Value != pb.Value {
+					w.add(f, b, Warning, []string{"brand"}, "brand: %s is not the programme's brand %s; a programme has one brand", b.Value, pb.Value)
+				}
+			}
+		}
+	}
+	// Which series list each piece.
+	lists := map[string][]string{}
+	for _, n := range sortedKeys(w.by[Series]) {
+		for _, it := range yamlx.Items(yamlx.Value(w.by[Series][n].doc.Root, "pieces")) {
+			if it.Kind == yaml.ScalarNode {
+				lists[it.Value] = append(lists[it.Value], n)
+			}
+		}
+	}
+	for _, name := range sortedKeys(w.by[Piece]) {
+		f := w.by[Piece][name]
+		own := yamlx.Value(f.doc.Root, "series")
+		ls := lists[name]
+		switch {
+		case own != nil && own.Kind == yaml.ScalarNode:
+			for _, l := range ls {
+				if l != own.Value {
+					w.add(f, own, Warning, []string{"series"}, "series: %s applies, but series %s also lists the piece", own.Value, l)
+				}
+			}
+		case len(ls) == 0:
+			w.warn(f, firstValue(f), "piece %s is in no series' `pieces` list", name)
+		case len(ls) > 1:
+			w.warn(f, firstValue(f), "piece %s is listed by series %s; %s applies", name, strings.Join(ls, " and "), ls[0])
+		}
+	}
+}
+
+// checkRecords checks that each audit and takes record belongs to a piece, and each takes entry to a scene.
+func (w *wset) checkRecords() {
+	for _, k := range []Kind{Audit, Takes} {
+		for _, n := range sortedKeys(w.by[k]) {
+			f := w.by[k][n]
+			p := w.by[Piece][n]
+			if p == nil {
+				w.warn(f, firstValue(f), "%s record for piece %s, which has no file in pieces/", k, n)
+				continue
+			}
+			if k != Takes {
+				continue
+			}
+			have := map[string]bool{}
+			for _, id := range p.scenes {
+				have[id] = true
+			}
+			sc := yamlx.Value(f.doc.Root, "scenes")
+			if sc == nil || sc.Kind != yaml.MappingNode {
+				continue
+			}
+			for _, e := range yamlx.Fields(sc) {
+				id := e.Key.Value
+				if !have[id] {
+					w.add(f, e.Key, Warning, []string{"scenes", id}, "scenes.%s: piece %s has no scene %s", id, n, id)
+					continue
+				}
+				if t := yamlx.Value(e.Value, "take"); t != nil && t.Kind == yaml.ScalarNode && !strings.HasPrefix(t.Value, id+".") {
+					w.add(f, t, Warning, []string{"scenes", id, "take"}, "scenes.%s.take: %q belongs to another scene than %s", id, t.Value, id)
+				}
+			}
+		}
+	}
+}
+
+// sortedFiles returns the files of a kind in path order.
+func (w *wset) sortedFiles(k Kind) []*wfile {
+	var out []*wfile
+	for _, f := range w.files {
+		if f.kind == k && f.doc != nil {
+			out = append(out, f)
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].rel < out[j].rel })
+	return out
 }

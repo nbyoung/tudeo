@@ -383,3 +383,16 @@ func writeJSON(b *bytes.Buffer, n *yaml.Node, depth int) error {
 	}
 	return nil
 }
+
+// Items returns the items of a sequence node, aliases resolved; nil for anything else.
+func Items(n *yaml.Node) []*yaml.Node {
+	n = resolve(n)
+	if n == nil || n.Kind != yaml.SequenceNode {
+		return nil
+	}
+	out := make([]*yaml.Node, len(n.Content))
+	for i, c := range n.Content {
+		out[i] = resolve(c)
+	}
+	return out
+}

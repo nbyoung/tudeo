@@ -1,0 +1,12 @@
+piece: a
+series: elsewhere
+sources:
+  - { id: app, url: https://example.org/changed, commit: 1234567, paths: [src] }
+  - { id: nosuch, commit: 7654321 }
+goals:
+  read: ["nosuch:README.md"]
+scenes:
+  - id: one
+    form: text
+    narration: Hello.
+    cites: ["app:src/main.go", "app:docs/guide.md", "other:x.md"]

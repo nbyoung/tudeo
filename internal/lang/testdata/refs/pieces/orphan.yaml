@@ -1,0 +1,3 @@
+piece: orphan
+scenes:
+  - { id: one, form: text, narration: Hi. }

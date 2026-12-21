@@ -24,24 +24,6 @@ import (
 // Version is the language version this build reads (M2).
 const Version = 1
 
-// Kind names a kind of file.
-type Kind string
-
-// The kinds of file (M4), the audit record and the takes record among them.
-const (
-	Programme Kind = "programme"
-	Brand     Kind = "brand"
-	Theme     Kind = "theme"
-	Series    Kind = "series"
-	Piece     Kind = "piece"
-	Audit     Kind = "audit"
-	Takes     Kind = "takes"
-	Config    Kind = "config" // the machine's configuration, not a workspace file
-)
-
-// Forms lists the visual forms, one visual schema each (M6).
-var Forms = []string{"text", "terminal-static", "terminal-interactive", "vector", "screen-capture", "photograph", "video"}
-
 // Names returns the schema names in the order tudeo schema lists them (D21).
 func Names() []string {
 	out := []string{"programme", "series", "piece", "brand", "theme", "audit", "takes", "findings", "config", "common"}
@@ -129,8 +111,8 @@ func schemaFor(name string) (*jsonschema.Schema, error) {
 	return s, nil
 }
 
-// refersValues returns every `x-tudeo-refers` annotation of the embedded schemas, sorted and without repeats.
-func refersValues() ([]string, error) {
+// annotationValues returns every value of an annotation key in the embedded schemas, sorted and without repeats.
+func annotationValues(key string) ([]string, error) {
 	seen := map[string]bool{}
 	err := fs.WalkDir(schemas.FS, "1", func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || path.Ext(p) != ".yaml" {
@@ -146,7 +128,7 @@ func refersValues() ([]string, error) {
 			switch t := x.(type) {
 			case map[string]any:
 				for k, e := range t {
-					if s, ok := e.(string); ok && k == "x-tudeo-refers" {
+					if s, ok := e.(string); ok && k == key {
 						seen[s] = true
 					}
 					walk(e)

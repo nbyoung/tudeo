@@ -1,0 +1,8 @@
+theme: main
+brand: demo
+background: ink
+text: paper
+terminal:
+  prompt: nothing
+faces:
+  body: sans

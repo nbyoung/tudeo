@@ -1,0 +1,7 @@
+programme: demo
+language: 1
+brand: demo
+sources:
+  - { id: app, url: https://example.org/app }
+  - { id: app, url: https://example.org/other }
+series: [main, second, ghost]

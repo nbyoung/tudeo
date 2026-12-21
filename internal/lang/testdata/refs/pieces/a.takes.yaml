@@ -1,0 +1,4 @@
+piece: a
+scenes:
+  one: { take: two.1.wav }
+  missing: { final: true }
