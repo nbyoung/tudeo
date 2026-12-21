@@ -14,7 +14,7 @@ Legend: `tabloio gates`.
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -37,7 +37,7 @@ Legend: `tabloio gates`.
 | `38b5` | 2026-12-19 | A Go raster renderer draws the text card and list at rendered fidelity with the bold heading, the margin and the bookend lockup; tests and a cut demonstrate it |  |
 | `082b` | 2026-12-19 | VHS 2 draws both terminal forms at rendered fidelity: tests, a function record and a three-scene demonstration cut prove it |  |
 | `0ed2` | 2026-12-19 | A DOT and SVG vector renderer with embedded fonts, theme defaults the source overrides and inlined emoji cuts the gates and authority scenes; unknowns in docs/function/0ed2.md |  |
-| `6ad6` | 2026-12-19 | A headless Chromium-family browser, run once per still with its screenshot flag, takes the 1920x1080 still of a served page; the demonstration cuts two tableaud views |  |
+| `6ad6` | 2026-12-20 | The design in docs/design/6ad6.md awaits review; it asks Q1 to Q2 |  |
 | `d28b` `6e8c` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `043c` | 2026-12-19 | The design in docs/design/043c.md awaits review; it asks Q1 to Q3 |  |
 | `3fac` | 2026-12-20 | The design in docs/design/3fac.md awaits review; it asks Q1 |  |
