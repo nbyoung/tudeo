@@ -140,6 +140,9 @@ func (w Workspace) Series(p *piece.Piece) (Series, []piece.Warning)
 
 ### D3. The series voice and captions (M7, Q9)
 
+> **Amended by the visual motifs' design (a214 D11, 2026-12-20).** The series also supplies the piece's theme:
+> `workspace.Series` gains `File`, `Theme` and `ThemePos`.
+
 > **Superseded by S15 (2026-12-18).** The cut reads no `captions` field; the series file supplies the voice alone.
 
 A piece's series is `<root>/series/<name>.yaml` when the piece states `series: <name>`. Otherwise it is the series

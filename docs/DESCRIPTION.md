@@ -762,3 +762,16 @@ The author ruled the questions that the languages' design ([`docs/design/6d63.md
 | Q2 | When `tudeo migrate` arrives | Its contract stands now (D22); the command and its first migration arrive with language 2. Until then nothing edits the YAML |
 | Q3 | The baseline that drift counts from | The cited commit, always. Each drift line names the last audit and says when that audit read the tip's content; the line persists until the author pastes the citation that `tudeo audit --record` prints |
 | Q4 | Seam amendment S16 | The proxy card's generic row reads `source` only where the form's schema names it; the schemas report unknown fields in `tudeo check` and `tudeo cut` alike, so `scene.Unknown` goes; `Renderer.Check` keeps its signature and feeds the renderers' agreement test (T7) alone. The fcb6 design states S16 |
+
+### Rulings at the visual motifs' design
+
+The author ruled the questions that the visual motifs' design ([`docs/design/a214.md`](design/a214.md)) raised, and one
+that its review raised, on 2026-12-20, each as recommended. Accepting the design accepts its amendments to fcb6 D3
+(D11: a piece's series supplies its theme, and `workspace.Series` gains `File`, `Theme` and `ThemePos`) and to 6d63's
+design (the slot meanings become the theme schema's descriptions, and Go checks the margin's range).
+
+| # | Question | Ruling |
+|---|---|---|
+| Q1 | The swatch demonstration | The `theme-swatch` form and `tudeo theme` go; `tudeo check` reports every pair below the floor, and a cut shows the theme on every form |
+| Q2 | A brand's provenance | No field: a comment in the brand file names the palette it follows, and the series' author follows a change by hand, until a published palette changes under a series that has cut a piece |
+| — | What a brand's paths are relative to | The workspace root, as 6d63 D15 states, for `logo.lockup` and the typefaces' files and licences alike; this replaces the visual motifs' mockup rulings' "relative to the brand file" |
