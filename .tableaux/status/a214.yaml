@@ -1,4 +1,4 @@
 # status/a214.yaml
-gate: design
+gate: implementation
 state: nominal
-note: Q1 and Q2 ruled as recommended, brand paths from the workspace root (3e68276); the owner reviewed the design in 46155b5
+note: internal/theme implements docs/design/a214.md D1 to D17; tests T1 to T24 pass
