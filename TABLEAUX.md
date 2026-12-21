@@ -12,7 +12,7 @@ Legend: `tabloio gates`.
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -35,7 +35,7 @@ Legend: `tabloio gates`.
 | `a214` | 2026-12-20 | internal/theme implements docs/design/a214.md D1 to D17; tests T1 to T24 pass |  |
 | `8f24` | 2026-12-20 | The design in docs/design/8f24.md awaits review; it asks Q1 |  |
 | `38b5` | 2026-12-20 | The design in docs/design/38b5.md awaits review; it asks Q1 and Q2 |  |
-| `082b` | 2026-12-19 | VHS 2 draws both terminal forms at rendered fidelity: tests, a function record and a three-scene demonstration cut prove it |  |
+| `082b` | 2026-12-20 | The design in docs/design/082b.md awaits review; it asks Q1 and Q2 |  |
 | `0ed2` | 2026-12-20 | The design in docs/design/0ed2.md awaits review; it asks Q1 to Q3 |  |
 | `6ad6` | 2026-12-20 | The design in docs/design/6ad6.md awaits review; it asks Q1 to Q2 |  |
 | `d28b` `6e8c` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
