@@ -1,4 +1,4 @@
 # status/082b.yaml
-gate: design
+gate: implementation
 state: nominal
-note: Q1 (a) as S20, Q2 (a) Tudeo Mono (558a201); the owner reviewed the design in 6e07624
+note: internal/terminal and internal/session implement docs/design/082b.md D1 to D15 and 6ad6 D2; T1 to T25 and 6ad6 T6, T7 pass on Debian 13 under WSL2
