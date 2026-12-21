@@ -1,5 +1,4 @@
 # status/3fac.yaml
-gate: function
+gate: design
 state: nominal
-reason: review
-note: The design in docs/design/3fac.md awaits review; it asks Q1
+note: Q1 (b), a dismissal's evidence changes by passage (159e57b); the owner reviewed the design in 41a1b3f
