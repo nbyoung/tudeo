@@ -1,4 +1,4 @@
 # status/043c.yaml
-gate: design
+gate: implementation
 state: nominal
-note: Q1 (a), Q2 (a) as S17, Q3 withdrawn by S18, narration kept in the audit's scope (d5df38e); the owner reviewed the design in 6f721f1
+note: internal/piece, internal/workspace, internal/takes, internal/publish, internal/cut and cmd/tudeo implement docs/design/043c.md D1 to D16 except the audit suggestion that 3fac supplies; T1 to T19 pass on Debian 13 under WSL2
