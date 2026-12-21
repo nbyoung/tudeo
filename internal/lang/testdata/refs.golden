@@ -2,9 +2,9 @@ motifs/demo.brand.yaml:6:18: warning: typefaces.serif.file: no file fonts/serif.
 motifs/demo.brand.yaml:6:44: warning: typefaces.serif.licence: no file fonts/LICENCE; DejaVu stands in
 motifs/lost.theme.yaml:2:8: warning: brand: ghostbrand is not the programme's brand demo; a programme has one brand
 motifs/lost.theme.yaml:2:8: warning: brand: no brand ghostbrand (motifs/ghostbrand.brand.yaml); every slot takes its default
-motifs/main.theme.yaml:4:7: warning: text: no colour paper (motifs/demo.brand.yaml); the slot's default stands
-motifs/main.theme.yaml:6:11: warning: terminal.prompt: no colour nothing (motifs/demo.brand.yaml); the slot's default stands
-motifs/main.theme.yaml:8:9: warning: faces.body: no typeface sans (motifs/demo.brand.yaml); DejaVu stands
+motifs/main.theme.yaml:4:7: warning: text: no colour paper in brand demo (motifs/demo.brand.yaml); the slot's default stands
+motifs/main.theme.yaml:6:11: warning: terminal.prompt: no colour nothing in brand demo (motifs/demo.brand.yaml); the slot's default stands
+motifs/main.theme.yaml:8:9: warning: faces.body: no typeface sans in brand demo (motifs/demo.brand.yaml); DejaVu stands
 motifs/odd.theme.yaml:2:8: warning: brand: other is not the programme's brand demo; a programme has one brand
 motifs/old.yml:1:1: warning: a .yml file is ignored; rename it to .yaml
 motifs/other.brand.yaml:1:8: warning: brand other is not the programme's brand demo; a programme has one brand

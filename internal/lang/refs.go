@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/nbyoung/tudeo/internal/theme"
 	"github.com/nbyoung/tudeo/internal/yamlx"
 	"gopkg.in/yaml.v3"
 )
@@ -88,12 +89,10 @@ var referResolvers = map[string]func(w *wset, f *wfile, a Annot) string{
 		return missing(ok, "source", id, "programme.yaml")
 	},
 	"piece.sources": func(w *wset, f *wfile, a Annot) string { return resolvePieceSources(f, a) },
-	"brand.colours": func(w *wset, f *wfile, a Annot) string {
-		return resolveBrandName(w, f, a, "colours", "colour")
-	},
-	"brand.typefaces": func(w *wset, f *wfile, a Annot) string {
-		return resolveBrandName(w, f, a, "typefaces", "typeface")
-	},
+	// A theme's names of brand colours and typefaces resolve in theme.Resolve, which checkThemes calls once for each
+	// theme file (a214 D10); the annotations stay in the schemas for Describe and for editors.
+	"brand.colours":   func(w *wset, f *wfile, a Annot) string { return "" },
+	"brand.typefaces": func(w *wset, f *wfile, a Annot) string { return "" },
 }
 
 func missing(ok bool, kind, name, looked string) string {
@@ -101,25 +100,6 @@ func missing(ok bool, kind, name, looked string) string {
 		return ""
 	}
 	return fmt.Sprintf("no %s %s (%s)", kind, name, looked)
-}
-
-// resolveBrandName resolves a theme slot's name against the names of its brand.
-func resolveBrandName(w *wset, f *wfile, a Annot, group, what string) string {
-	bn := yamlx.Value(f.doc.Root, "brand")
-	if bn == nil || bn.Kind != yaml.ScalarNode {
-		return ""
-	}
-	bf := w.by[Brand][bn.Value]
-	if bf == nil {
-		return "" // the brand reference reports it
-	}
-	m := yamlx.Value(bf.doc.Root, group)
-	for _, fl := range yamlx.Fields(m) {
-		if fl.Key.Value == a.Node.Value {
-			return ""
-		}
-	}
-	return fmt.Sprintf("no %s %s (%s)", what, a.Node.Value, bf.rel)
 }
 
 // pieceSources returns a piece's own sources: each id with its paths, nil for a source that lists none.
@@ -189,6 +169,7 @@ func (w *wset) checkRefs() {
 			}
 		}
 	}
+	w.checkThemes()
 	w.checkNames()
 	w.checkSources()
 	w.checkLists()
@@ -200,6 +181,24 @@ func effectOf(e string) string {
 		return ""
 	}
 	return "; " + e
+}
+
+// checkThemes resolves each theme file against the brand it names and reports the resolver's findings: a name that
+// the brand lacks, a margin out of range, a lockup the brand does not provide and each pair below the floor (a214 D10).
+// The cut calls the same Resolve, so the two say one thing.
+func (w *wset) checkThemes() {
+	for _, f := range w.sortedFiles(Theme) {
+		var br *yamlx.Doc
+		if n := yamlx.Value(f.doc.Root, "brand"); n != nil && n.Kind == yaml.ScalarNode {
+			if bf := w.by[Brand][n.Value]; bf != nil {
+				br = bf.doc
+			}
+		}
+		_, fs := theme.Resolve(w.root, f.doc, br)
+		for _, x := range fs {
+			w.out = append(w.out, Finding{File: x.File, Line: x.Line, Col: x.Col, Sev: Warning, Msg: x.Msg})
+		}
+	}
 }
 
 // checkNames checks each file's own name against its place (D4).

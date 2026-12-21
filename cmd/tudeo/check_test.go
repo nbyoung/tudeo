@@ -158,11 +158,14 @@ func TestInit(t *testing.T) {
 	if code, out := runIn(t, ws, "check", "--offline"); code != 0 || !strings.Contains(out, "0 errors, 0 warnings, 0 drift, 0 notes") {
 		t.Errorf("the skeleton = %d\n%s", code, out)
 	}
-	th, warns := theme.ForSeries(ws, "main")
+	th, warns := theme.Load(ws, "main", theme.Ref{})
 	if len(warns) != 0 || th == nil {
 		t.Fatalf("theme %v %v", th, warns)
 	}
 	d := theme.Default()
+	if th.Digest != d.Digest { // T18
+		t.Errorf("the skeleton's digest %s differs from the default's %s", th.Digest, d.Digest)
+	}
 	if th.Background != d.Background || th.Text != d.Text || th.Heading != d.Heading || th.Emphasis != d.Emphasis ||
 		th.Muted != d.Muted || th.Panel != d.Panel || th.Rule != d.Rule || th.Terminal.Background != d.Terminal.Background ||
 		th.Terminal.Text != d.Terminal.Text || th.Terminal.Prompt != d.Terminal.Prompt {
