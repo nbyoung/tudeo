@@ -457,7 +457,7 @@ func printReport(w io.Writer, sts []takes.Status) {
 		if len(s.Unused) > 0 {
 			extra = append(extra, "pinned; "+strings.Join(s.Unused, ", ")+" unused")
 		}
-		fmt.Fprintf(w, "%2d  %-*s %-*s %-10s %-12s %s  %s\n", i+1, sw, s.Scene, tw, take, narr, level, words, strings.Join(extra, "; "))
+		fmt.Fprintln(w, strings.TrimRight(fmt.Sprintf("%2d  %-*s %-*s %-10s %-12s %s  %s", i+1, sw, s.Scene, tw, take, narr, level, words, strings.Join(extra, "; ")), " "))
 	}
 	fmt.Fprintf(w, "\nplaced %d of %d narrated scenes; narration final in %d of %d\n", placed, narrated, final, narrated)
 }
