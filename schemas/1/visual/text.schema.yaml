@@ -10,6 +10,12 @@ type: object
 x-tudeo-expect: a mapping
 additionalProperties: false
 properties:
-  heading: { $ref: ../common.schema.json#/$defs/text }
-  subheading: { $ref: ../common.schema.json#/$defs/text }
-  points: { $ref: ../common.schema.json#/$defs/texts }
+  heading:
+    $ref: ../common.schema.json#/$defs/text
+    description: The card's or the list's heading, in the heading face and colour. A line break starts a new line.
+  subheading:
+    $ref: ../common.schema.json#/$defs/text
+    description: A card's second line, beneath the heading, in the emphasis colour; a list draws none.
+  points:
+    $ref: ../common.schema.json#/$defs/texts
+    description: A list's points, each beside a bullet, in the text colour; present with at least one point, they make the scene a list.
