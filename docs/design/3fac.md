@@ -983,6 +983,8 @@ D13. `docs/function/3fac.md` stays as the function gate's record.
 
 ## Questions for review
 
+> **Ruled on 2026-12-21** (the description's rulings at the content audit's design): Q1 (b).
+
 **Q1. The grain at which a dismissal's evidence changes (D10, D13).** M5 binds a dismissal to its claim and evidence,
 and reopens it when the claim is reworded or the source changes; the computed cause names "evidence path changed". The
 first Tableaux pieces cite `README.md` and `SYNTAX.md`, which change often in passages no finding rests on.

@@ -810,3 +810,13 @@ returns; the two compose, and 8f24's implementation makes A4's change.
 |---|---|---|
 | Q1 | How the budget learns the voice's pace | One synthesis of the embedded passage of about 120 words, at the first brief in a voice, timed with `ffprobe` and cached per voice and template under `cuts/.cache/pace/`; where the synthesiser or `ffprobe` is missing or fails, 140 words a minute with a warning |
 
+### Rulings at the content audit's design
+
+The author ruled the question that the content audit's design ([`docs/design/3fac.md`](design/3fac.md)) raised, on
+2026-12-21, as recommended. Accepting the design accepts its amendments to other designs, A1 to A9. Narration stays in
+the audit's scope (the rulings at the narration takes' design).
+
+| # | Question | Ruling |
+|---|---|---|
+| Q1 | The grain at which a dismissal's evidence changes | The passage: evidence has changed when the text of its lines at its commit, trailing whitespace trimmed, no longer occurs as a contiguous run of lines in the file at the new read commit. An edit elsewhere in the file, or a move within it, leaves a dismissal standing; a reworded or deleted passage lapses it. The computed cause and the `--status` flag follow the same rule |
+
