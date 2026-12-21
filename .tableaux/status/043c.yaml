@@ -1,5 +1,4 @@
 # status/043c.yaml
-gate: function
+gate: design
 state: nominal
-reason: review
-note: The design in docs/design/043c.md awaits review; it asks Q1 to Q3
+note: Q1 (a), Q2 (a) as S17, Q3 withdrawn by S18, narration kept in the audit's scope (d5df38e); the owner reviewed the design in 6f721f1
