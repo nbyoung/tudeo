@@ -67,29 +67,39 @@ type seriesFile struct {
 	ThemePos piece.Pos
 }
 
-// Series returns the piece's series: `<root>/series/<name>.yaml` when the piece states `series`, else the series file
-// whose `pieces` list names the piece, the first by file name when two do (D3).
-func (w Workspace) Series(p *piece.Piece) (Series, []piece.Warning) {
+// Place is where a piece's warnings of the series' resolution point: the piece's file, the position of the piece and
+// the position of its `series` value.
+type Place struct {
+	File      string
+	Pos       piece.Pos
+	SeriesPos piece.Pos
+}
+
+// Series returns the series of the piece called name, which states the series `stated` ("" when it states none):
+// `<root>/series/<stated>.yaml` when the piece states one, else the series file whose `pieces` list names the piece,
+// the first by file name when two do (fcb6 D3). It needs no parsed piece, so a stub resolves its series too (8f24 A4);
+// at locates the warnings.
+func (w Workspace) Series(name, stated string, at Place) (Series, []piece.Warning) {
 	var warns []piece.Warning
 	dir := filepath.Join(w.Root, "series")
 	here := func(pos piece.Pos, format string, args ...any) {
-		warns = append(warns, piece.Warning{File: p.File, Pos: pos, Msg: fmt.Sprintf(format, args...)})
+		warns = append(warns, piece.Warning{File: at.File, Pos: pos, Msg: fmt.Sprintf(format, args...)})
 	}
-	if p.Series != "" {
-		if p.Series != filepath.Base(p.Series) || strings.HasPrefix(p.Series, ".") {
-			here(p.SeriesPos, "series %q is not a plain name; the piece has no series voice", p.Series)
-			return Series{Name: p.Series}, warns
+	if stated != "" {
+		if stated != filepath.Base(stated) || strings.HasPrefix(stated, ".") {
+			here(at.SeriesPos, "series %q is not a plain name; the piece has no series voice", stated)
+			return Series{Name: stated}, warns
 		}
-		path := filepath.Join(dir, p.Series+".yaml")
+		path := filepath.Join(dir, stated+".yaml")
 		f, ws, ok := readSeries(path)
 		warns = append(warns, ws...)
 		if !ok && len(ws) == 0 {
-			here(p.SeriesPos, "series file %s does not exist; the piece has no series voice", path)
+			here(at.SeriesPos, "series file %s does not exist; the piece has no series voice", path)
 		}
 		if !ok {
 			path = ""
 		}
-		return f.resolve(p.Series, path), warns
+		return f.resolve(stated, path), warns
 	}
 	entries, _ := os.ReadDir(dir)
 	var names []string
@@ -109,8 +119,8 @@ func (w Workspace) Series(p *piece.Piece) (Series, []piece.Warning) {
 		if !ok {
 			continue
 		}
-		for _, name := range f.Pieces {
-			if name == p.Name {
+		for _, n2 := range f.Pieces {
+			if n2 == name {
 				if len(hits) == 0 {
 					first, firstPath = f, path
 				}
@@ -124,13 +134,13 @@ func (w Workspace) Series(p *piece.Piece) (Series, []piece.Warning) {
 		return Series{}, warns
 	case 1:
 	default:
-		here(p.Pos, "series files %s name the piece; %s applies", strings.Join(hits, " and "), hits[0])
+		here(at.Pos, "series files %s name the piece; %s applies", strings.Join(hits, " and "), hits[0])
 	}
-	name := first.Series
-	if name == "" {
-		name = strings.TrimSuffix(filepath.Base(firstPath), ".yaml")
+	sname := first.Series
+	if sname == "" {
+		sname = strings.TrimSuffix(filepath.Base(firstPath), ".yaml")
 	}
-	return first.resolve(name, firstPath), warns
+	return first.resolve(sname, firstPath), warns
 }
 
 // readSeries reads a series file. A missing file returns ok false with no warning; an unreadable or malformed

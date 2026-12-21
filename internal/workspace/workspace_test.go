@@ -60,7 +60,7 @@ func load(t *testing.T, ws, rel string) (Workspace, *piece.Piece) {
 // of voice resolution.
 func TestSeries(t *testing.T) {
 	w, p := load(t, "../../testdata/workspace", "pieces/nested/p-listed.yaml")
-	s, warns := w.Series(p)
+	s, warns := w.Series(p.Name, p.Series, workspace(p))
 	if s.Name != "alpha" || s.Voice != "alpha-voice" {
 		t.Errorf("listed: %+v", s)
 	}
@@ -73,14 +73,14 @@ func TestSeries(t *testing.T) {
 	}
 
 	w, p = load(t, "../../testdata/workspace", "pieces/nested/p-stated.yaml")
-	s, warns = w.Series(p)
+	s, warns = w.Series(p.Name, p.Series, workspace(p))
 	if s.Name != "gamma" || s.Voice != "gamma-voice" || len(warns) != 0 {
 		t.Errorf("stated: %+v %v", s, warns)
 	}
 
 	// Two series name the piece: the first by file name wins, with a warning.
 	p.Series, p.Name = "", "p-twice"
-	s, warns = w.Series(p)
+	s, warns = w.Series(p.Name, p.Series, workspace(p))
 	var two *piece.Warning
 	for i := range warns {
 		if strings.Contains(warns[i].Msg, "alpha.yaml and beta.yaml") {
@@ -93,28 +93,28 @@ func TestSeries(t *testing.T) {
 
 	// No series names the piece.
 	p.Name = "unlisted"
-	if s, _ = w.Series(p); s.Name != "" || s.Voice != "" {
+	if s, _ = w.Series(p.Name, p.Series, workspace(p)); s.Name != "" || s.Voice != "" {
 		t.Errorf("none: %+v", s)
 	}
 
 	// A stated series without a file, and a stated series with a malformed file.
 	p.Series = "nowhere"
-	s, warns = w.Series(p)
+	s, warns = w.Series(p.Name, p.Series, workspace(p))
 	if s.Name != "nowhere" || s.Voice != "" || len(warns) != 1 || !strings.Contains(warns[0].Msg, "does not exist") {
 		t.Errorf("missing: %+v %v", s, warns)
 	}
 	p.Series = "broken"
-	if s, warns = w.Series(p); s.Voice != "" || len(warns) != 1 {
+	if s, warns = w.Series(p.Name, p.Series, workspace(p)); s.Voice != "" || len(warns) != 1 {
 		t.Errorf("malformed: %+v %v", s, warns)
 	}
 	p.Series = "../x"
-	if _, warns = w.Series(p); len(warns) != 1 {
+	if _, warns = w.Series(p.Name, p.Series, workspace(p)); len(warns) != 1 {
 		t.Errorf("path: %v", warns)
 	}
 
 	// Without series files the default voice applies.
 	bw, bp := load(t, "../../testdata/workspace-bare", "pieces/p.yaml")
-	if s, warns = bw.Series(bp); s != (Series{}) || len(warns) != 0 {
+	if s, warns = bw.Series(bp.Name, bp.Series, workspace(bp)); s != (Series{}) || len(warns) != 0 {
 		t.Errorf("bare: %+v %v", s, warns)
 	}
 	if v := bp.ResolveVoice(bp.Scenes[0], s.Voice, "default"); v != "default" {
@@ -135,7 +135,7 @@ func TestT19SeriesTheme(t *testing.T) {
 	put("series/b.yaml", "series: b\ntheme: [1\n")
 	put("series/c.yaml", "series: c\npieces: [p3]\n")
 	w := Workspace{Root: dir, Programme: true}
-	s, warns := w.Series(&piece.Piece{Name: "p1"})
+	s, warns := w.Series("p1", "", Place{})
 	if s.Name != "a" || s.File != filepath.Join(dir, "series/a.yaml") || s.Theme != "calm" || s.ThemePos != (piece.Pos{Line: 3, Col: 10}) || s.Voice != "v" {
 		t.Errorf("listed: %+v", s)
 	}
@@ -144,15 +144,17 @@ func TestT19SeriesTheme(t *testing.T) {
 			t.Errorf("warning %v", x)
 		}
 	}
-	s, _ = w.Series(&piece.Piece{Name: "p3", Series: "c"})
+	s, _ = w.Series("p3", "c", Place{})
 	if s.Name != "c" || s.Theme != "" || s.File == "" {
 		t.Errorf("no theme: %+v", s)
 	}
-	if s, _ = w.Series(&piece.Piece{Name: "nobody"}); s != (Series{}) {
+	if s, _ = w.Series("nobody", "", Place{}); s != (Series{}) {
 		t.Errorf("no series: %+v", s)
 	}
-	s, warns = w.Series(&piece.Piece{Name: "p2", Series: "b"})
+	s, warns = w.Series("p2", "b", Place{})
 	if s.Theme != "" || s.File != "" || s.Name != "b" || len(warns) != 1 || !strings.Contains(warns[0].Msg, "supplies no voice or theme") {
 		t.Errorf("malformed: %+v %v", s, warns)
 	}
 }
+
+func workspace(p *piece.Piece) Place { return Place{File: p.File, Pos: p.Pos, SeriesPos: p.SeriesPos} }

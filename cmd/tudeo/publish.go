@@ -12,6 +12,7 @@ import (
 	"github.com/nbyoung/tudeo/internal/narrate"
 	"github.com/nbyoung/tudeo/internal/piece"
 	"github.com/nbyoung/tudeo/internal/takes"
+	"github.com/nbyoung/tudeo/internal/workspace"
 )
 
 func runPublish(ctx context.Context, args []string, stdout, stderr io.Writer) error {
@@ -38,7 +39,7 @@ func runPublish(ctx context.Context, args []string, stdout, stderr io.Writer) er
 	if err != nil {
 		return err
 	}
-	series, ws2 := c.ws.Series(c.p)
+	series, ws2 := c.ws.Series(c.p.Name, c.p.Series, workspace.Place{File: c.p.File, Pos: c.p.Pos, SeriesPos: c.p.SeriesPos})
 	printWarnings(stderr, ws2)
 	selector := c.source()
 	cache := filepath.Join(c.out, ".cache", "narration")

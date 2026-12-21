@@ -129,7 +129,7 @@ func Run(ctx context.Context, p *piece.Piece, ws workspace.Workspace, o Options)
 	}
 	// The cut resolves the theme once, before it probes the media tools or any renderer (a214 D12). Its findings belong
 	// to the workspace, not to a scene, and the cut prints them once, whether or not any scene reads the theme.
-	series, ws2 := ws.Series(p)
+	series, ws2 := ws.Series(p.Name, p.Series, workspace.Place{File: p.File, Pos: p.Pos, SeriesPos: p.SeriesPos})
 	r.warns = append(r.warns, ws2...)
 	var tf []theme.Finding
 	r.theme, tf = theme.Load(ws.Root, series.Theme, theme.Ref{File: series.File, Line: series.ThemePos.Line, Col: series.ThemePos.Col})
