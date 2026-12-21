@@ -21,49 +21,81 @@ properties:
     $ref: common.schema.json#/$defs/name
     x-tudeo-refers: brand
     x-tudeo-effect: every slot takes its default
-  background: { $ref: "#/$defs/colourSlot" }
-  text: { $ref: "#/$defs/colourSlot" }
-  heading: { $ref: "#/$defs/colourSlot" }
-  emphasis: { $ref: "#/$defs/colourSlot" }
-  muted: { $ref: "#/$defs/colourSlot" }
-  panel: { $ref: "#/$defs/colourSlot" }
-  rule: { $ref: "#/$defs/colourSlot" }
+  background:
+    description: "The ground of the frame, margin included, wherever a form draws on the theme's ground."
+    $ref: "#/$defs/colourSlot"
+  text:
+    description: "Body text: a list's points, a diagram's labels."
+    $ref: "#/$defs/colourSlot"
+  heading:
+    description: "Headings: a card's heading, a list's heading."
+    $ref: "#/$defs/colourSlot"
+  emphasis:
+    description: "The accent: a card's subheading, a list's bullets."
+    $ref: "#/$defs/colourSlot"
+  muted:
+    description: "Secondary text; no form of language 1's first pieces draws it."
+    $ref: "#/$defs/colourSlot"
+  panel:
+    description: "A filled shape's ground: a diagram's node fill."
+    $ref: "#/$defs/colourSlot"
+  rule:
+    description: "Lines: a diagram's outlines and edges."
+    $ref: "#/$defs/colourSlot"
   contrast:
+    description: "The legibility floor (D5)."
     enum: [low, normal, high]
     x-tudeo-effect: normal stands
   faces:
+    description: "The faces of the theme's text."
     type: object
     x-tudeo-expect: a mapping
     additionalProperties: false
     properties:
       heading: &face
+        description: "The headings' face; DejaVu Sans Bold stands."
         $ref: common.schema.json#/$defs/name
         x-tudeo-refers: brand.typefaces
         x-tudeo-effect: DejaVu stands
-      body: *face
-      mono: *face
+      body:
+        <<: *face
+        description: "Every other face of a card; DejaVu Sans stands."
+      mono:
+        <<: *face
+        description: "The terminal's face; DejaVu Sans Mono stands."
   framing:
+    description: "The frame's margin and logo."
     type: object
     x-tudeo-expect: a mapping
     additionalProperties: false
     properties:
       margin:
+        description: "The share of the stage kept clear on each side (D7); 6% stands."
         type: string
         pattern: '^[0-9]+(\.[0-9]+)?%$'
         x-tudeo-expect: a percentage such as 6%
         x-tudeo-effect: the default margin stands
       logo:
+        description: "Whether title cards carry the brand's lockup (D8); none stands."
         enum: [none, lockup]
         x-tudeo-effect: none stands
   terminal:
+    description: "The terminal's colours."
     type: object
     x-tudeo-expect: a mapping
     additionalProperties: false
     properties:
-      background: { $ref: "#/$defs/colourSlot" }
-      text: { $ref: "#/$defs/colourSlot" }
-      prompt: { $ref: "#/$defs/colourSlot" }
+      background:
+        description: "The terminal's ground, the frame's margin included."
+        $ref: "#/$defs/colourSlot"
+      text:
+        description: "The terminal's text and cursor."
+        $ref: "#/$defs/colourSlot"
+      prompt:
+        description: "The shell prompt's colour."
+        $ref: "#/$defs/colourSlot"
       palette:
+        description: "The sixteen ANSI colours: dark names the stock palette; sixteen brand names in ANSI order replace it."
         x-tudeo-expect: dark, or a list of sixteen brand colours
         x-tudeo-effect: the stock palette stands
         anyOf:
