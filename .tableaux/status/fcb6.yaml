@@ -2,4 +2,4 @@
 gate: unit
 state: nominal
 reason: blocked
-note: Integrate waits for a native Debian 13 host with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2, an environment the design defines (owner, 2026-12-19)
+note: Integrate waits for the native host, Debian 13 or a derivative (Linux Mint 22.3 accepted, owner 2026-12-21), with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2
