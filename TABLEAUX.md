@@ -11,7 +11,7 @@ Legend: `tabloio gates`.
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -34,7 +34,7 @@ Legend: `tabloio gates`.
 | `6d63` | 2026-12-20 | T1 to T27 pass on Debian 13 under WSL2 with ffmpeg, git and dot present; tudeo check of the Tableaux workspace passes online and offline; the takes schema now states D10 |  |
 | `a214` | 2026-12-21 | T1 to T24 pass on Debian 13 under WSL2, none skipped; tudeo check on a fresh clone of tableaux-tudeo exits 0 with no finding |  |
 | `8f24` | 2026-12-21 | Q1 (a), pace measured once per voice (d76aabe); the owner reviewed the design in 4a8aab9 |  |
-| `38b5` | 2026-12-21 | Q1 (a) as S19, Q2 (a) with the series' M4 (ed8dd3b); the owner reviewed the design in 34f9ce0 |  |
+| `38b5` | 2026-12-21 | internal/text, media.SVG and DrawSVG, fonts.Missing and Scene.Bookend implement docs/design/38b5.md D1 to D15 as the vector scenes' rulings amend D11; T1 to T19 pass on Debian 13 under WSL2 |  |
 | `082b` | 2026-12-21 | Q1 (a) as S20, Q2 (a) Tudeo Mono (558a201); the owner reviewed the design in 6e07624 |  |
 | `0ed2` | 2026-12-21 | Q1 to Q3 (a), D9's helper shared with 38b5 (bb05fa7); the owner reviewed the design in 6143aaa |  |
 | `6ad6` | 2026-12-21 | Q1 (a) as a fixed setting, Q2 (a) as S18 (1f172da); the owner reviewed the design in 2378906 |  |
