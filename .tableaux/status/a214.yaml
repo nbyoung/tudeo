@@ -1,4 +1,4 @@
 # status/a214.yaml
-gate: implementation
+gate: unit
 state: nominal
-note: internal/theme implements docs/design/a214.md D1 to D17; tests T1 to T24 pass
+note: T1 to T24 pass on Debian 13 under WSL2, none skipped; tudeo check on a fresh clone of tableaux-tudeo exits 0 with no finding
