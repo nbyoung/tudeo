@@ -1,5 +1,4 @@
 # status/6d63.yaml
-gate: function
+gate: design
 state: nominal
-reason: review
-note: The design in docs/design/6d63.md awaits review; it asks Q1 to Q4
+note: Q1 to Q4 ruled as recommended (b69b170); the owner reviewed the design in 66f1084
