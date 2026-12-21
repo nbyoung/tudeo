@@ -10,7 +10,7 @@ Legend: `tabloio gates`.
 | [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢⛔ | 🤖 | 🤖👀 |  |
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -33,7 +33,7 @@ Legend: `tabloio gates`.
 | `fcb6` | 2026-12-19 | Integrate waits for a native Debian 13 host with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2, an environment the design defines (owner, 2026-12-19) |  |
 | `6d63` | 2026-12-20 | Q1 to Q4 ruled as recommended (b69b170); the owner reviewed the design in 66f1084 |  |
 | `a214` | 2026-12-20 | The design in docs/design/a214.md awaits review; it asks Q1 and Q2 |  |
-| `8f24` | 2026-12-19 | tudeo brief extract composes the prompt extract/1; an agent followed it to a piece that tudeo cut turned into a 2m41s scratch cut; unknowns in docs/function/8f24.md |  |
+| `8f24` | 2026-12-20 | The design in docs/design/8f24.md awaits review; it asks Q1 |  |
 | `38b5` | 2026-12-19 | A Go raster renderer draws the text card and list at rendered fidelity with the bold heading, the margin and the bookend lockup; tests and a cut demonstrate it |  |
 | `082b` | 2026-12-19 | VHS 2 draws both terminal forms at rendered fidelity: tests, a function record and a three-scene demonstration cut prove it |  |
 | `0ed2` | 2026-12-19 | A DOT and SVG vector renderer with embedded fonts, theme defaults the source overrides and inlined emoji cuts the gates and authority scenes; unknowns in docs/function/0ed2.md |  |
