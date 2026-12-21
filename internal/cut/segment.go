@@ -36,6 +36,7 @@ func (r *run) render(ctx context.Context, pl *plan) (renderedVisual bool, err er
 		return false, err
 	}
 	hold := ceil30(max(vis.Duration, narDur) + pl.pad)
+	pl.hold, pl.narDur = hold, narDur
 	seg := r.segPath(pl.key)
 
 	args := []string{"-y"}

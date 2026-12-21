@@ -74,6 +74,7 @@ type Env struct {
 	FFmpeg *media.FFmpeg
 	Work   string       // a scratch directory of this render alone, removed after it
 	Theme  *theme.Theme // the piece's resolved theme; never nil in a cut (M8)
+	Media  string       // the piece's media directory, <media_root>/<media>; "" when none resolves (S11)
 	// Warn reports a problem with the visual that does not stop the render, such as a field of the wrong shape.
 	// The path names a field within the visual block ("" for the block itself); the cut adds the position.
 	// It is nil-safe through Env.Warnf.

@@ -440,8 +440,7 @@ func TestPathAndLock(t *testing.T) {
 
 func TestHeldLock(t *testing.T) {
 	e := newEnv(t)
-	os.MkdirAll(filepath.Join(e.out, ".cache"), 0o755)
-	unlock, err := lock(filepath.Join(e.out, ".cache", "lock"), e.out)
+	unlock, err := Lock(e.out)
 	if err != nil {
 		t.Fatal(err)
 	}

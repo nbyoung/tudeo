@@ -3,6 +3,7 @@ package cut
 import (
 	"context"
 	"errors"
+	"fmt"
 	"image"
 	"image/png"
 	"os"
@@ -25,7 +26,8 @@ type testRenderer struct {
 	probeErr error
 	timed    bool
 	fail     bool
-	warn     [2]string // path and message raised by every Render, when set
+	warn     [2]string     // path and message raised by every Render, when set
+	clip     time.Duration // the visual's length, when set
 
 	mu       sync.Mutex
 	renders  int
@@ -84,7 +86,7 @@ func (r *testRenderer) Render(_ context.Context, s scene.Scene, env scene.Env) (
 		return scene.Output{}, err
 	}
 	defer f.Close()
-	return scene.Output{Path: path}, png.Encode(f, image.NewGray(image.Rect(0, 0, 1920, 1080)))
+	return scene.Output{Path: path, Duration: r.clip}, png.Encode(f, image.NewGray(image.Rect(0, 0, 1920, 1080)))
 }
 
 func (r *testRenderer) count() int { r.mu.Lock(); defer r.mu.Unlock(); return r.renders }
@@ -304,5 +306,59 @@ func TestNarrationEditAndVisualCache(t *testing.T) {
 	}
 	if log := e.logs.String(); !strings.Contains(log, "re-encoded") || strings.Count(log, "rendered") != 1 {
 		t.Errorf("log:\n%s", log)
+	}
+}
+
+// T13: the cut's placements: starts equal the sum of earlier holds; a clip longer than its narration moves the next
+// scene's start; a re-cut with every segment cached gives the same placements; a second Lock fails at once.
+func TestPlacements(t *testing.T) {
+	e := newEnv(t)
+	long := &testRenderer{name: "pl-long/1", known: []string{"alpha"}, clip: 5 * time.Second}
+	short := &testRenderer{name: "pl-short/1", known: []string{"alpha"}}
+	register(t, "zz-long", scene.Sketch, long)
+	register(t, "zz-short", scene.Sketch, short)
+	yaml := "piece: placed\nvoice: v\npad: 0.3s\nscenes:\n"
+	for i, form := range []string{"zz-long", "zz-short", "zz-short"} {
+		yaml += fmt.Sprintf("  - id: s%d\n    form: %s\n    fidelity: sketch\n    visual: { alpha: 1 }\n    narration: %q\n", i, form, narrOf(i))
+	}
+	first := e.must(yaml, Options{})
+	if len(first.Scenes) != 3 {
+		t.Fatalf("placements: %+v", first.Scenes)
+	}
+	var start time.Duration
+	for i, pl := range first.Scenes {
+		if pl.Start != start || pl.ID != fmt.Sprintf("s%d", i) || !pl.Synthetic || pl.Narration <= 0 {
+			t.Errorf("placement %d = %+v, want start %v", i, pl, start)
+		}
+		if pl.Hold < pl.Narration || pl.Hold != ceil30(pl.Hold) {
+			t.Errorf("placement %d hold %v for narration %v", i, pl.Hold, pl.Narration)
+		}
+		start += pl.Hold
+	}
+	if d := first.Duration - start; d > time.Second/10 || d < -time.Second/10 {
+		t.Errorf("duration %v, holds sum to %v", first.Duration, start)
+	}
+	if first.Scenes[0].Hold < 5*time.Second+300*time.Millisecond {
+		t.Errorf("the clip's length leaves hold %v, narration %v", first.Scenes[0].Hold, first.Scenes[0].Narration)
+	}
+	if first.Scenes[1].Start != first.Scenes[0].Hold {
+		t.Errorf("the next scene starts at %v, the clip scene held %v", first.Scenes[1].Start, first.Scenes[0].Hold)
+	}
+	again := e.must(yaml, Options{})
+	if again.Cached != 3 || again.Rendered != 0 {
+		t.Fatalf("re-cut %+v", again)
+	}
+	for i := range first.Scenes {
+		if first.Scenes[i] != again.Scenes[i] {
+			t.Errorf("scene %d: %+v then %+v", i, first.Scenes[i], again.Scenes[i])
+		}
+	}
+	unlock, err := Lock(e.out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer unlock()
+	if _, err := Lock(e.out); err == nil || !strings.Contains(err.Error(), e.out) {
+		t.Errorf("second lock: %v", err)
 	}
 }

@@ -130,6 +130,11 @@ func frames(d time.Duration) int64 {
 // ceil30 rounds d up to a whole frame.
 func ceil30(d time.Duration) time.Duration { return fromFrames(frames(d)) }
 
+// round30 returns d rounded to the nearest whole frame.
+func round30(d time.Duration) time.Duration {
+	return fromFrames((int64(d)*fps + int64(time.Second)/2) / int64(time.Second))
+}
+
 func fromFrames(n int64) time.Duration { return time.Duration(n * int64(time.Second) / fps) }
 
 // secs formats d in seconds, truncated to microseconds, so a time that is a whole frame never rounds past it.

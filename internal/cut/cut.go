@@ -47,6 +47,16 @@ type Result struct {
 	Rendered, Cached int             // segments
 	Synthesised      int             // narrations
 	Warnings         []piece.Warning // rendering's warnings, such as a fallback or a truncated body
+	Scenes           []Placement     // in scene order; set only when the cut succeeds (S17)
+}
+
+// Placement is one scene's place in the assembled cut (S17).
+type Placement struct {
+	ID        string
+	Start     time.Duration // from the cut's start: the sum of the earlier scenes' holds
+	Hold      time.Duration // the segment's length, in whole frames
+	Narration time.Duration // the narration's length; 0 for a silent scene
+	Synthetic bool          // the narration source's Synthetic
 }
 
 // plan is everything a worker needs to render one scene.
@@ -64,8 +74,10 @@ type plan struct {
 	timed    bool   // the renderer reads the scene's Timing (S12)
 	vin      visualInput
 	kin      keyInput
-	vkey     string // the visual's key; for a timed visual, set once the narration's length is known
-	key      string // the segment's key, likewise; a fallback replaces both with the proxy's (S8)
+	vkey     string        // the visual's key; for a timed visual, set once the narration's length is known
+	key      string        // the segment's key, likewise; a fallback replaces both with the proxy's (S8)
+	hold     time.Duration // the segment's length in whole frames, set when the scene is done
+	narDur   time.Duration // the narration's length, set when the scene is done
 }
 
 type run struct {
@@ -75,6 +87,7 @@ type run struct {
 	fonts  *fonts.Set
 	theme  *theme.Theme
 	cache  string
+	media  string // the media directory, or "" (S11)
 	plans  []plan
 	nars   sync.Map // narration key -> *narOnce
 	vlocks sync.Map // visual key -> *sync.Mutex, so that scenes of one visual render it once
@@ -116,7 +129,7 @@ func Run(ctx context.Context, p *piece.Piece, ws workspace.Workspace, o Options)
 			return res, err
 		}
 	}
-	unlock, err := lock(filepath.Join(r.cache, "lock"), out)
+	unlock, err := lockFile(filepath.Join(r.cache, "lock"), out)
 	if err != nil {
 		return res, err
 	}
@@ -131,6 +144,7 @@ func Run(ctx context.Context, p *piece.Piece, ws workspace.Workspace, o Options)
 	// to the workspace, not to a scene, and the cut prints them once, whether or not any scene reads the theme.
 	series, ws2 := ws.Series(p.Name, p.Series, workspace.Place{File: p.File, Pos: p.Pos, SeriesPos: p.SeriesPos})
 	r.warns = append(r.warns, ws2...)
+	r.media, _ = ws.MediaDir(o.Config.MediaRoot, p, series) // "" when none resolves; the takes' loader warns of it
 	var tf []theme.Finding
 	r.theme, tf = theme.Load(ws.Root, series.Theme, theme.Ref{File: series.File, Line: series.ThemePos.Line, Col: series.ThemePos.Col})
 	for _, f := range tf {
@@ -159,6 +173,11 @@ func Run(ctx context.Context, p *piece.Piece, ws workspace.Workspace, o Options)
 		return res, err
 	}
 	res.Path = final
+	var start time.Duration
+	for _, pl := range r.plans {
+		res.Scenes = append(res.Scenes, Placement{ID: pl.sc.ID, Start: start, Hold: pl.hold, Narration: pl.narDur, Synthetic: pl.src.Synthetic()})
+		start += pl.hold
+	}
 	if res.Duration, err = r.ff.Duration(ctx, final); err != nil {
 		return res, err
 	}
@@ -288,7 +307,7 @@ func (r *run) warnUnavailable(sc piece.Scene, want, got scene.Fidelity, seen map
 }
 
 func (r *run) env(work string) scene.Env {
-	return scene.Env{Fonts: r.fonts, FFmpeg: r.ff, Work: work, Theme: r.theme}
+	return scene.Env{Fonts: r.fonts, FFmpeg: r.ff, Work: work, Theme: r.theme, Media: r.media}
 }
 
 func (r *run) segPath(key string) string { return filepath.Join(r.cache, "segments", key+".mp4") }
@@ -371,7 +390,16 @@ func (r *run) doScene(ctx context.Context, pl *plan) (state string, dur time.Dur
 	if _, statErr := os.Stat(seg); statErr == nil && !r.o.Fresh {
 		r.repeat(pl, pl.vkey)
 		dur, err = r.ff.Duration(ctx, seg)
-		return "cached", dur, err
+		if err != nil {
+			return "cached", dur, err
+		}
+		// A cached segment's hold is its length rounded to the nearest frame, and its narration's length comes from
+		// the narration cache, made where it is missing (S17, D11).
+		pl.hold = round30(dur)
+		if _, pl.narDur, err = r.narrationOf(ctx, pl); err != nil {
+			return "", 0, err
+		}
+		return "cached", dur, nil
 	}
 	renderedVisual, err := r.render(ctx, pl)
 	if err != nil {
