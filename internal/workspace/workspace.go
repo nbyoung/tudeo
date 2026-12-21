@@ -2,9 +2,11 @@
 package workspace
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -16,8 +18,15 @@ import (
 // Workspace is a production workspace.
 type Workspace struct {
 	Root      string
-	Programme bool // Root holds programme.yaml
+	Programme bool   // Root holds programme.yaml
+	Name      string // programme.yaml's `programme`; "" without the file or the field
+	Media     string // programme.yaml's `media`; ""
+	// Warnings are the problems Find met in programme.yaml, such as a `media` that is no name (043c D2).
+	Warnings []piece.Warning
 }
+
+// namePattern is the pattern of a name in the schemas (6d63): it names one directory and never climbs out of it.
+var namePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 
 // FindRoot returns the nearest directory, from dir upward, that holds programme.yaml (fcb6 D2). It serves tudeo check,
 // tudeo init and Find.
@@ -45,13 +54,63 @@ func Find(piecePath, cwd string) (Workspace, error) {
 		piecePath = filepath.Join(cwd, piecePath)
 	}
 	if root, ok := FindRoot(filepath.Dir(filepath.Clean(piecePath))); ok {
-		return Workspace{Root: root, Programme: true}, nil
+		return readProgramme(root), nil
 	}
 	return Workspace{Root: cwd}, nil
 }
 
+// readProgramme reads `programme` and `media` from programme.yaml leniently: a malformed file leaves both empty, since
+// tudeo check reports it, and a `media` that is no name warns at its position and leaves it empty (043c D2).
+func readProgramme(root string) Workspace {
+	w := Workspace{Root: root, Programme: true}
+	path := filepath.Join(root, "programme.yaml")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return w
+	}
+	doc, _ := yamlx.Decode(path, data)
+	if doc == nil || doc.Root == nil || doc.Root.Kind != yaml.MappingNode {
+		return w
+	}
+	if v := yamlx.Value(doc.Root, "programme"); v != nil && v.Kind == yaml.ScalarNode {
+		w.Name = v.Value
+	}
+	if v := yamlx.Value(doc.Root, "media"); v != nil && v.Kind == yaml.ScalarNode {
+		if namePattern.MatchString(v.Value) {
+			w.Media = v.Value
+		} else {
+			w.Warnings = append(w.Warnings, piece.Warning{File: path, Pos: piece.Pos{Line: v.Line, Col: v.Column},
+				Msg: fmt.Sprintf("media %q is not a name; the programme's name applies", v.Value)})
+		}
+	}
+	return w
+}
+
+// ErrNoMediaRoot and ErrNoMedia say why no media directory resolves.
+var (
+	ErrNoMediaRoot = errors.New("the configuration states no media_root")
+	ErrNoMedia     = errors.New("no media name: state `media` in the piece, the series or programme.yaml")
+)
+
+// MediaDir returns <mediaRoot>/<media>, the piece's media directory (S6). The name resolves from the piece's `media`,
+// then the series', then the programme's, then the programme's name. It returns ErrNoMediaRoot when mediaRoot is
+// empty and ErrNoMedia when nothing names the directory, as for a piece outside a workspace that states no `media`.
+// It neither creates nor checks the directory.
+func (w Workspace) MediaDir(mediaRoot string, p *piece.Piece, s Series) (string, error) {
+	if mediaRoot == "" {
+		return "", ErrNoMediaRoot
+	}
+	for _, name := range []string{p.Media, s.Media, w.Media, w.Name} {
+		if name != "" {
+			return filepath.Join(mediaRoot, name), nil
+		}
+	}
+	return "", ErrNoMedia
+}
+
 // Series holds what the cut reads of a piece's series (fcb6 D3, as a214 D11 amends it).
 type Series struct {
+	Media    string // the series file's `media`; ""
 	Name     string // "" when the piece has no series
 	File     string // the series file; "" when the piece has no series
 	Voice    string
@@ -60,6 +119,7 @@ type Series struct {
 }
 
 type seriesFile struct {
+	Media    string
 	Series   string
 	Pieces   []string
 	Voice    string
@@ -175,14 +235,23 @@ func readSeries(path string) (seriesFile, []piece.Warning, bool) {
 	if v := yamlx.Value(doc.Root, "theme"); v != nil && v.Kind == yaml.ScalarNode {
 		f.Theme, f.ThemePos = v.Value, piece.Pos{Line: v.Line, Col: v.Column}
 	}
+	var warns []piece.Warning
+	if v := yamlx.Value(doc.Root, "media"); v != nil && v.Kind == yaml.ScalarNode {
+		if namePattern.MatchString(v.Value) {
+			f.Media = v.Value
+		} else {
+			warns = append(warns, piece.Warning{File: path, Pos: piece.Pos{Line: v.Line, Col: v.Column},
+				Msg: fmt.Sprintf("media %q is not a name; the programme's media applies", v.Value)})
+		}
+	}
 	for _, it := range yamlx.Items(yamlx.Value(doc.Root, "pieces")) {
 		if it.Kind == yaml.ScalarNode {
 			f.Pieces = append(f.Pieces, it.Value)
 		}
 	}
-	return f, nil, true
+	return f, warns, true
 }
 
 func (f seriesFile) resolve(name, path string) Series {
-	return Series{Name: name, File: path, Voice: f.Voice, Theme: f.Theme, ThemePos: f.ThemePos}
+	return Series{Name: name, File: path, Voice: f.Voice, Media: f.Media, Theme: f.Theme, ThemePos: f.ThemePos}
 }

@@ -155,20 +155,50 @@ func TestVisualPos(t *testing.T) {
 	}
 }
 
+// T1: Fold and FoldDigest over a table.
 func TestFold(t *testing.T) {
-	for _, c := range []struct{ a, b string }{
+	same := []struct{ a, b string }{
 		{"Hello, world.", "hello world"},
 		{"The plan [[one]] lives\nin Git!", "the plan lives in git"},
 		{"“Quoted” words —", "quoted words"},
-	} {
+		{"the project’s plan", "the project's plan"},
+		{"the project‘s plan", "the project's plan"},
+		{"the projectʼs plan", "the project's plan"},
+		{"one - two", "one two"},
+		{"Wait... what?!", "wait what"},
+		{"  spaced \t out  ", "spaced out"},
+		{"Version 3.", "version 3"},
+	}
+	for _, c := range same {
 		if Fold(c.a) != Fold(c.b) {
 			t.Errorf("Fold(%q) = %q, Fold(%q) = %q", c.a, Fold(c.a), c.b, Fold(c.b))
 		}
+		if FoldDigest(c.a) != FoldDigest(c.b) {
+			t.Errorf("FoldDigest differs for %q and %q", c.a, c.b)
+		}
 	}
-	if Fold("don't") == Fold("dont") {
-		t.Error("Fold changes a word's inner punctuation")
+	for _, c := range []struct{ a, want string }{
+		{"don't", "don't"},
+		{"v0.5.0.", "v0.5.0"},
+		{"The dot-tableaux file", "the dot-tableaux file"},
+		{"— … —", ""},
+		{"one — two", "one two"},
+		{"[[x]] Three", "three"},
+	} {
+		if got := Fold(c.a); got != c.want {
+			t.Errorf("Fold(%q) = %q, want %q", c.a, got, c.want)
+		}
 	}
-	if Fold("one two") == Fold("one three") {
-		t.Error("Fold ignores a changed word")
+	for _, c := range []struct{ a, b string }{
+		{"don't", "dont"},
+		{"one two", "one three"},
+		{"3 apples", "three apples"},
+	} {
+		if Fold(c.a) == Fold(c.b) {
+			t.Errorf("Fold treats %q and %q as one", c.a, c.b)
+		}
+	}
+	if d := FoldDigest("Hello"); len(d) != 8 || d != FoldDigest("hello!") {
+		t.Errorf("FoldDigest = %q", d)
 	}
 }

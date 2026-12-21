@@ -66,6 +66,21 @@ func (f *FFmpeg) Run(ctx context.Context, args ...string) error {
 	return err
 }
 
+// Report runs ffmpeg with the arguments, after `-hide_banner -nostats`, and returns its standard error, where a
+// filter such as loudnorm prints its measurement. A failure returns the tail of the standard error (043c D8).
+func (f *FFmpeg) Report(ctx context.Context, args ...string) (string, error) {
+	var errb bytes.Buffer
+	cmd := exec.CommandContext(ctx, f.ffmpeg, append([]string{"-hide_banner", "-nostats", "-y"}, args...)...)
+	cmd.Stderr = &errb
+	if err := cmd.Run(); err != nil {
+		if ctx.Err() != nil {
+			return "", ctx.Err()
+		}
+		return "", fmt.Errorf("ffmpeg: %v: %s", err, Tail(errb.String()))
+	}
+	return errb.String(), nil
+}
+
 // Duration returns a file's duration, from ffprobe's format section.
 func (f *FFmpeg) Duration(ctx context.Context, path string) (time.Duration, error) {
 	out, err := run(ctx, f.ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path)

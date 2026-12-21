@@ -2,6 +2,7 @@
 package piece
 
 import (
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"os"
@@ -500,18 +501,27 @@ func Speech(narration string) string {
 	return strings.Join(strings.Fields(cueRe.ReplaceAllString(narration, "")), " ")
 }
 
-// Fold returns the narration's spoken words for comparison: Speech, with each word's case folded and the punctuation
-// at its edges removed, and a word left empty dropped (043c M4). The take binding and the audit's hash compare
-// narration through it.
+// Fold returns the narration's spoken words for comparison (043c M4). It takes Speech, maps the typographic
+// apostrophes U+2018, U+2019 and U+02BC to U+0027 (Q1), lower-cases each word with strings.ToLower, strips from both
+// edges of each word every rune that is neither a letter nor a digit (unicode.IsLetter, unicode.IsDigit), drops a
+// word that nothing remains of, and joins the words with single spaces. Inner punctuation stays: "don't", "v0.5.0"
+// and "dot-tableaux" keep theirs. The take binding and the audit's scene digest compare narration through Fold alone.
 func Fold(narration string) string {
+	apostrophes := strings.NewReplacer("\u2018", "'", "\u2019", "'", "\u02bc", "'")
 	var words []string
-	for _, w := range strings.Fields(Speech(narration)) {
+	for _, w := range strings.Fields(apostrophes.Replace(Speech(narration))) {
 		w = strings.TrimFunc(strings.ToLower(w), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
 		if w != "" {
 			words = append(words, w)
 		}
 	}
 	return strings.Join(words, " ")
+}
+
+// FoldDigest returns the first 8 hexadecimal digits of the SHA-256 of Fold(narration): the stamp that the recording
+// script and tudeo voice print beside a scene's words, so the author can match a printed script to its binding.
+func FoldDigest(narration string) string {
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(Fold(narration))))[:8]
 }
 
 // VisualPos returns the position, in the piece file, of a field of the scene's visual block, named by a path such

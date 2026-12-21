@@ -158,3 +158,62 @@ func TestT19SeriesTheme(t *testing.T) {
 }
 
 func workspace(p *piece.Piece) Place { return Place{File: p.File, Pos: p.Pos, SeriesPos: p.SeriesPos} }
+
+// T11: MediaDir resolves the piece's, the series', the programme's media, then the programme's name.
+func TestMediaDir(t *testing.T) {
+	dir := t.TempDir()
+	write := func(rel, text string) {
+		path := filepath.Join(dir, rel)
+		os.MkdirAll(filepath.Dir(path), 0o755)
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("programme.yaml", "programme: prog\nmedia: prog-media\n")
+	write("series/s.yaml", "series: s\nmedia: series-media\npieces: [a]\n")
+	write("pieces/a.yaml", "piece: a\nmedia: piece-media\nscenes: [{id: x, form: text}]\n")
+	write("pieces/b.yaml", "piece: b\nseries: s\nscenes: [{id: x, form: text}]\n")
+	write("pieces/c.yaml", "piece: c\nscenes: [{id: x, form: text}]\n")
+	look := func(name string) (Workspace, *piece.Piece, Series) {
+		p, _, err := piece.Load(filepath.Join(dir, "pieces", name+".yaml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		w, _ := Find(p.File, dir)
+		s, _ := w.Series(p.Name, p.Series, workspace(p))
+		return w, p, s
+	}
+	for _, c := range []struct{ piece, want string }{{"a", "piece-media"}, {"b", "series-media"}, {"c", "prog-media"}} {
+		w, p, s := look(c.piece)
+		if got, err := w.MediaDir("/m", p, s); err != nil || got != "/m/"+c.want {
+			t.Errorf("piece %s: %q, %v; want %s", c.piece, got, err, c.want)
+		}
+	}
+	write("programme.yaml", "programme: prog\n")
+	if w, p, s := look("c"); true {
+		if got, err := w.MediaDir("/m", p, s); err != nil || got != "/m/prog" {
+			t.Errorf("the programme's name: %q, %v", got, err)
+		}
+		if _, err := w.MediaDir("", p, s); err != ErrNoMediaRoot {
+			t.Errorf("no root: %v", err)
+		}
+	}
+	write("programme.yaml", "title: x\n")
+	if w, p, s := look("c"); true {
+		if _, err := w.MediaDir("/m", p, s); err != ErrNoMedia {
+			t.Errorf("no name: %v", err)
+		}
+	}
+	// An invalid media warns at its position and the next level applies.
+	write("programme.yaml", "programme: prog\nmedia: ../up\n")
+	w, p, s := look("c")
+	if got, _ := w.MediaDir("/m", p, s); got != "/m/prog" || len(w.Warnings) != 1 || w.Warnings[0].Line != 2 {
+		t.Errorf("invalid programme media: %q %v", got, w.Warnings)
+	}
+	write("series/s.yaml", "series: s\nmedia: Bad Name\npieces: [a]\n")
+	w, p, s = look("b")
+	_, ws := w.Series(p.Name, p.Series, workspace(p))
+	if got, _ := w.MediaDir("/m", p, s); got != "/m/prog" || len(ws) != 1 || ws[0].Line != 2 {
+		t.Errorf("invalid series media: %q %v", got, ws)
+	}
+}

@@ -118,3 +118,14 @@ func TestConcat(t *testing.T) {
 		t.Errorf("joined %v %v", d, err)
 	}
 }
+
+func TestReport(t *testing.T) {
+	f := probe(t)
+	log, err := f.Report(context.Background(), "-f", "lavfi", "-i", "sine=duration=0.3", "-af", "loudnorm=print_format=json", "-f", "null", "-")
+	if err != nil || !strings.Contains(log, "input_i") {
+		t.Errorf("Report = %q, %v", log, err)
+	}
+	if _, err := f.Report(context.Background(), "-i", filepath.Join(t.TempDir(), "none.wav"), "-f", "null", "-"); err == nil {
+		t.Error("Report of a missing file succeeded")
+	}
+}
