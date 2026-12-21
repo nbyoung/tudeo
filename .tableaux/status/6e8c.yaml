@@ -1,4 +1,4 @@
 # status/6e8c.yaml
-gate: mockup
+gate: function
 state: nominal
-note: The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings
+note: internal/doctor and tudeo doctor implement docs/mockups/6e8c rulings M1 to M5 in a fixed table of tools; their tests pass on Debian 13 under WSL2 with WSLg, where the demonstration ran as found and with PATH narrowed
