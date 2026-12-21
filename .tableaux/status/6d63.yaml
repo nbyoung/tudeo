@@ -1,4 +1,4 @@
 # status/6d63.yaml
-gate: implementation
+gate: unit
 state: nominal
-note: tudeo check, init and schema implement docs/design/6d63.md D1 to D23; tests T1 to T27 pass
+note: T1 to T27 pass on Debian 13 under WSL2 with ffmpeg, git and dot present; tudeo check of the Tableaux workspace passes online and offline; the takes schema now states D10
