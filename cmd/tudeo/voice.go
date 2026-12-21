@@ -409,11 +409,15 @@ func writeFileAtomic(path string, data []byte) error {
 }
 
 func printReport(w io.Writer, sts []takes.Status) {
-	fmt.Fprintf(w, "\n #  %-12s %-18s %-10s %-12s %s\n", "scene", "take", "narration", "level", "words")
+	sw, tw := len("scene"), len("take")
+	for _, s := range sts {
+		sw, tw = max(sw, len(s.Scene)), max(tw, len(s.Take))
+	}
+	fmt.Fprintf(w, "\n #  %-*s %-*s %-10s %-12s %s\n", sw, "scene", tw, "take", "narration", "level", "words")
 	narrated, placed, final := 0, 0, 0
 	for i, s := range sts {
 		if s.State == takes.Silent {
-			fmt.Fprintf(w, "%2d  %-12s %-18s %-10s %-12s -\n", i+1, s.Scene, "-", "silent", "-")
+			fmt.Fprintf(w, "%2d  %-*s %-*s %-10s %-12s -\n", i+1, sw, s.Scene, tw, "-", "silent", "-")
 			continue
 		}
 		narrated++
@@ -453,7 +457,7 @@ func printReport(w io.Writer, sts []takes.Status) {
 		if len(s.Unused) > 0 {
 			extra = append(extra, "pinned; "+strings.Join(s.Unused, ", ")+" unused")
 		}
-		fmt.Fprintf(w, "%2d  %-12s %-18s %-10s %-12s %s  %s\n", i+1, s.Scene, take, narr, level, words, strings.Join(extra, "; "))
+		fmt.Fprintf(w, "%2d  %-*s %-*s %-10s %-12s %s  %s\n", i+1, sw, s.Scene, tw, take, narr, level, words, strings.Join(extra, "; "))
 	}
 	fmt.Fprintf(w, "\nplaced %d of %d narrated scenes; narration final in %d of %d\n", placed, narrated, final, narrated)
 }
