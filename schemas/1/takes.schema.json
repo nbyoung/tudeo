@@ -44,9 +44,6 @@
           }
         },
         "dependentRequired": {
-          "text": [
-            "take"
-          ],
           "pinned": [
             "take"
           ],
@@ -55,6 +52,27 @@
           ]
         },
         "allOf": [
+          {
+            "if": {
+              "required": [
+                "text"
+              ]
+            },
+            "then": {
+              "anyOf": [
+                {
+                  "required": [
+                    "take"
+                  ]
+                },
+                {
+                  "required": [
+                    "final"
+                  ]
+                }
+              ]
+            }
+          },
           {
             "if": {
               "required": [

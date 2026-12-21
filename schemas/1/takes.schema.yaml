@@ -24,10 +24,11 @@ properties:
         final: { type: boolean }
         voice: { $ref: common.schema.json#/$defs/voice }
       dependentRequired:
-        text: [take]
         pinned: [take]
         rebound: [take]
       allOf:
+        - if: { required: [text] }
+          then: { anyOf: [{ required: [take] }, { required: [final] }] }
         - if: { required: [voice] }
           then:
             required: [final]
