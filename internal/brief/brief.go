@@ -1,310 +1,354 @@
-// Package brief composes the extraction brief: the prompt that leads an agent from a subject's artefacts, a series and
-// the author's goals to a piece's YAML (task 8f24).
+// Package brief composes the agent briefs of Tudeo's workflow: the extraction brief here (8f24), and the machinery
+// that the refinement brief shares (1caa).
 package brief
 
 import (
-	"bytes"
-	_ "embed"
+	"context"
 	"errors"
 	"fmt"
-	"math"
+	"io"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
-	"text/template"
 	"time"
 
-	"gopkg.in/yaml.v3"
+	"github.com/nbyoung/tudeo/internal/config"
+	"github.com/nbyoung/tudeo/internal/lang"
+	"github.com/nbyoung/tudeo/internal/mirror"
+	"github.com/nbyoung/tudeo/internal/piece"
+	"github.com/nbyoung/tudeo/internal/workspace"
 )
 
-var cueRe = regexp.MustCompile(`\s*\[\[[^\]]*\]\]`) // the brief quotes narration without cue markers (M7)
-
-// Prompt names the embedded prompt and its version (M8).
-const Prompt = "extract/1"
-
-// WordsPerMinute is the synthetic voice's pace the budget assumes; the prototype does not read it from the voice (M5).
-const WordsPerMinute = 140
-
-//go:embed prompt/extract-1.md
-var promptText string
-
-// ErrHasScenes reports a piece that already holds scenes: extraction starts from a stub.
-var ErrHasScenes = errors.New("the piece already holds scenes; extraction starts from a stub, and the refinement brief revises a piece")
-
-// Goals is the author's `goals` block (M3).
-type Goals struct {
-	Aim       string   `yaml:"aim"`
-	Takeaways []string `yaml:"takeaways"`
-	Show      []string `yaml:"show"`
-	Avoid     []string `yaml:"avoid"`
-	Read      []string `yaml:"read"`
+// Options govern one extraction brief.
+type Options struct {
+	Out     string           // the brief's directory; "" for <root>/cuts/extract/<piece>
+	Offline bool             // fetch nothing: pin from the mirrors as they stand
+	Mirrors string           // the mirrors' directory; "" for mirror.Dir()
+	Config  config.Config    // the synthesiser, the voices and the default voice, for the pace (D9)
+	Tool    string           // tudeo's version, as `tudeo version` prints it (D10)
+	Now     func() time.Time // the clock for the header's date and the mirrors' ages; nil for time.Now
+	Log     io.Writer        // the report (D15)
 }
 
-// Any reports whether the block states anything.
-func (g Goals) Any() bool {
-	return g.Aim != "" || len(g.Takeaways)+len(g.Show)+len(g.Avoid)+len(g.Read) > 0
+// Result is what one run wrote.
+type Result struct {
+	Dir      string // the brief's directory as displayed
+	Brief    []byte // the brief, also written to <Dir>/brief.md
+	Lines    int
+	Pins     []Pin // one per programme source, in programme order
+	Budget   Budget
+	Findings []lang.Finding // every warning the run gave, the stub's own included
 }
 
-type stub struct {
-	Piece    string `yaml:"piece"`
-	Title    string `yaml:"title"`
-	Series   string `yaml:"series"`
-	Estimate string `yaml:"estimate"`
-	Goals    Goals  `yaml:"goals"`
-	Scenes   []any  `yaml:"scenes"`
+// ErrHasScenes reports a piece that already holds scenes (the mockup's ruling "—").
+var ErrHasScenes = errors.New("the piece already holds scenes; extraction starts from a stub, and tudeo brief refine revises a piece")
+
+const briefFirst = "# Extraction brief:"
+
+type runner struct {
+	o        Options
+	res      Result
+	stubFile string
 }
 
-type seriesFile struct {
-	Series   string   `yaml:"series"`
-	Title    string   `yaml:"title"`
-	Audience string   `yaml:"audience"`
-	Thread   string   `yaml:"thread"`
-	Style    string   `yaml:"style"` // a workspace-relative file of house style (M8)
-	Pieces   []string `yaml:"pieces"`
+func (r *runner) logf(format string, args ...any) {
+	if r.o.Log != nil {
+		fmt.Fprintf(r.o.Log, format+"\n", args...)
+	}
 }
 
-type programmeFile struct {
-	Programme string `yaml:"programme"`
-	Sources   []struct {
-		ID  string `yaml:"id"`
-		URL string `yaml:"url"`
-	} `yaml:"sources"`
+// warn records a finding and prints it as it arises (D15).
+func (r *runner) warn(f lang.Finding) {
+	r.res.Findings = append(r.res.Findings, f)
+	if f.File == "" {
+		r.logf("tudeo: %s: %s", f.Sev, f.Msg)
+	} else {
+		r.logf("%s", f)
+	}
 }
 
-// Source is one of the programme's sources, pinned or not.
-type Source struct {
-	ID, URL, Commit string
+func plural(n int, one string) string {
+	if n == 1 {
+		return "1 " + one
+	}
+	return fmt.Sprintf("%d %ss", n, one)
 }
 
-// Neighbour is a row of the series table.
-type Neighbour struct {
-	N                int
-	Name, Title, Aim string
-	This             bool
-}
-
-// Previous is the preceding piece, quoted.
-type Previous struct {
-	Name     string
-	Scenes   []PrevScene
-	Terminal string
-}
-
-// PrevScene is one scene's narration.
-type PrevScene struct{ ID, Narration string }
-
-// Budget is the guidance derived from the estimate (M5).
-type Budget struct{ MinScenes, MaxScenes, Words, WPM int }
-
-// Input is what the command reads before it composes.
-type Input struct {
-	Workspace  string            // the workspace root
-	PieceFile  string            // the stub's path, relative to the workspace root
-	Pins       map[string]string // source id -> commit; absent means unpinned
-	SourcesDir string            // where the exported files sit, as the brief names it
-	Version    string            // tudeo's version
-}
-
-// Data is the template's input.
-type Data struct {
-	Prompt, Version, Piece, Title, PieceFile, SourcesDir, KeepFields  string
-	Series, SeriesTitle, Audience, Thread, Estimate, Style, StyleFile string
-	Goals                                                             Goals
-	Index, Count                                                      int
-	Neighbours                                                        []Neighbour
-	Previous                                                          *Previous
-	Next                                                              *Neighbour
-	Sources                                                           []Source
-	Unpinned                                                          bool
-	Budget                                                            Budget
-	NoMedia                                                           bool
-}
-
-func readYAML(path string, v any) error {
-	b, err := os.ReadFile(path)
+// Run writes the extraction brief of the stub at pieceFile in the workspace at root. It returns an error only for
+// the cases of D16 that leave no brief; every other problem is a finding in Result. pieceFile is a path in the same
+// frame as root, such as "pieces/p.yaml" under root ".".
+func Run(ctx context.Context, root, pieceFile string, o Options) (Result, error) {
+	if o.Now == nil {
+		o.Now = time.Now
+	}
+	r := &runner{o: o}
+	now := o.Now()
+	rel, err := filepath.Rel(root, pieceFile)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return r.res, fmt.Errorf("%s is not a piece of the workspace", pieceFile)
+	}
+	rel = filepath.ToSlash(rel)
+	if k, ok := lang.KindOf(rel); !ok || k != lang.Piece {
+		return r.res, fmt.Errorf("%s is not a piece of the workspace", pieceFile)
+	}
+	disp := func(rel string) string { return filepath.ToSlash(filepath.Clean(filepath.Join(root, rel))) }
+	r.stubFile = disp(rel)
+	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
 	if err != nil {
-		return err
+		return r.res, err
 	}
-	if err := yaml.Unmarshal(b, v); err != nil {
-		return fmt.Errorf("%s: %w", path, err)
-	}
-	return nil
-}
 
-// Load reads the workspace, the stub, the series and the neighbouring pieces. It returns ErrHasScenes for a piece that
-// holds scenes.
-func Load(in Input) (*Data, error) {
-	piecePath := filepath.Join(in.Workspace, in.PieceFile)
-	var st stub
-	if err := readYAML(piecePath, &st); err != nil {
-		return nil, err
-	}
-	if len(st.Scenes) > 0 {
-		return nil, fmt.Errorf("%s holds %d scenes: %w", in.PieceFile, len(st.Scenes), ErrHasScenes)
-	}
-	if st.Piece == "" {
-		base := filepath.Base(in.PieceFile)
-		st.Piece = strings.TrimSuffix(base, filepath.Ext(base))
-	}
-	var prog programmeFile
-	if err := readYAML(filepath.Join(in.Workspace, "programme.yaml"), &prog); err != nil {
-		return nil, fmt.Errorf("the workspace needs a programme.yaml: %w", err)
-	}
-	d := &Data{Prompt: Prompt, Version: in.Version, Piece: st.Piece, Title: st.Title, PieceFile: in.PieceFile,
-		SourcesDir: in.SourcesDir, Estimate: st.Estimate, Goals: st.Goals, Series: st.Series, NoMedia: true}
-	d.KeepFields = keepFields(piecePath)
-	d.Goals.Aim = strings.TrimSpace(d.Goals.Aim)
-	for _, s := range prog.Sources {
-		src := Source{ID: s.ID, URL: s.URL, Commit: in.Pins[s.ID]}
-		if src.Commit == "" {
-			d.Unpinned = true
-		}
-		d.Sources = append(d.Sources, src)
-	}
-	if d.Series != "" {
-		var sf seriesFile
-		if err := readYAML(filepath.Join(in.Workspace, "series", d.Series+".yaml"), &sf); err != nil {
-			return nil, fmt.Errorf("the piece's series: %w", err)
-		}
-		d.SeriesTitle, d.Audience, d.Thread = sf.Title, strings.TrimSpace(sf.Audience), strings.TrimSpace(sf.Thread)
-		if d.SeriesTitle == "" {
-			d.SeriesTitle = d.Series
-		}
-		if sf.Style != "" {
-			b, err := os.ReadFile(filepath.Join(in.Workspace, sf.Style))
-			if err != nil {
-				return nil, fmt.Errorf("the series' style file: %w", err)
+	// Step 1: check the stub, its series file and the programme, offline (D3).
+	st, decoded := readStub(r.stubFile, rel, data)
+	files := []string{r.stubFile, disp("programme.yaml")}
+	var ser workspace.Series
+	var seriesWarns []lang.Finding
+	ws := workspace.Workspace{Root: root, Programme: true}
+	if decoded {
+		var sw []piece.Warning
+		ser, sw = ws.Series(st.Name, st.Series, workspace.Place{File: r.stubFile, Pos: st.Pos, SeriesPos: st.SeriesPos})
+		for _, w := range sw {
+			if strings.Contains(w.Msg, "name the piece") { // the check reports the rest of the series' findings
+				seriesWarns = append(seriesWarns, lang.Finding{File: w.File, Line: w.Line, Col: w.Col, Sev: lang.Warning, Msg: w.Msg})
 			}
-			d.Style, d.StyleFile = strings.TrimSpace(string(b)), sf.Style
 		}
-		d.Count = len(sf.Pieces)
-		files := map[string]string{}
+		if ser.File != "" {
+			files = append(files, filepath.ToSlash(filepath.Clean(ser.File)))
+		}
+	}
+	rep, err := lang.Check(ctx, root, lang.Options{Files: files, Offline: true, Mirrors: o.Mirrors, Now: o.Now})
+	if err != nil {
+		return r.res, err
+	}
+	nerr := 0
+	for _, f := range seriesWarns {
+		r.warn(f)
+	}
+	for _, f := range rep.Findings {
+		if f.Sev == lang.Error || f.Sev == lang.Warning {
+			r.warn(f)
+		}
+		if f.Sev == lang.Error {
+			nerr++
+		}
+	}
+	if nerr > 0 {
+		return r.res, fmt.Errorf("%s: %s; no brief written", r.stubFile, plural(nerr, "error"))
+	}
+	if !decoded {
+		return r.res, fmt.Errorf("%s: the file holds no mapping; no brief written", r.stubFile)
+	}
+
+	// Step 2: a stub holds no scenes (D4).
+	if st.Scenes > 0 {
+		return r.res, fmt.Errorf("%s holds %s: %w", r.stubFile, plural(st.Scenes, "scene"), ErrHasScenes)
+	}
+	if st.SourcesPos != nil {
+		r.warn(lang.Finding{File: r.stubFile, Line: st.SourcesPos.Line, Col: st.SourcesPos.Col, Sev: lang.Warning,
+			Msg: "the stub's sources are replaced; the agent cites the pinned commits"})
+	}
+	if !st.HasGoals {
+		r.warn(lang.Finding{File: r.stubFile, Line: st.Pos.Line, Col: st.Pos.Col, Sev: lang.Warning,
+			Msg: "the piece states no goals; the brief asks the agent to infer the aim from the title and the series"})
+	}
+	dir := Dir(root, "extract", st.Name, o.Out)
+	if err := Replaceable(mustAbs(dir), briefFirst); err != nil {
+		return r.res, err
+	}
+
+	// Step 3: the programme, the series, the previous piece and the house style (D7, D8).
+	prog := readProgramme(root)
+	v := &view{Piece: st.Name, Title: st.Title, StubFile: rel, Programme: prog.Name,
+		Prompt: Extract, Tool: o.Tool, Date: now.Format("2006-01-02"), Keys: st.Keys, Goals: st.Goals, HasGoals: st.HasGoals,
+		Estimate: st.Estimate}
+	for _, k := range st.Keys {
+		switch k {
+		case "open":
+			v.HasOpen = true
+		case "prompt":
+			v.HasPrompt = true
+		}
+	}
+	v.StubSources = st.SourcesPos != nil
+	r.logf("tudeo: workspace %s (programme %s)", root, prog.Name)
+	var sf seriesFile
+	var haveSeries bool
+	if ser.File != "" {
+		sf, haveSeries = readSeriesFile(ser.File)
+	}
+	seriesStyle := ""
+	if haveSeries {
+		seriesStyle = sf.Style
+		sv := &seriesView{Name: ser.Name, Title: sf.Title, Audience: sf.Audience, Thread: sf.Thread, Count: len(sf.Pieces)}
+		if sv.Title == "" {
+			sv.Title = ser.Name
+		}
+		index := lang.Pieces(root)
 		for i, name := range sf.Pieces {
-			n := Neighbour{N: i + 1, Name: name, This: name == d.Piece}
-			if n.This {
-				n.Title, d.Index = st.Title, i+1
-			} else if f, ok := findPiece(in.Workspace, name); ok {
-				var ns stub
-				if err := readYAML(f, &ns); err != nil {
-					return nil, err
-				}
-				n.Title, n.Aim = ns.Title, ns.Goals.Aim
-				files[name] = f
+			if name == st.Name {
+				sv.Listed, sv.Index = true, i+1
+				sv.Rows = append(sv.Rows, Row{N: i + 1, Name: name, Title: st.Title, This: true})
+				continue
 			}
-			d.Neighbours = append(d.Neighbours, n)
+			row, _ := readRow(root, i+1, name, index)
+			sv.Rows = append(sv.Rows, row)
 		}
-		if i := d.Index; i > 1 {
-			if f, ok := files[d.Neighbours[i-2].Name]; ok {
-				prev, err := loadPrevious(f, d.Neighbours[i-2].Name)
-				if err != nil {
-					return nil, err
+		if sv.Listed && sv.Index > 1 {
+			prevName := sf.Pieces[sv.Index-2]
+			prevRel := index[prevName]
+			if prevRel == "" {
+				sv.Previous = &Previous{Name: prevName, Note: "It has no file yet"}
+			} else {
+				pv, fs := readPrevious(root, prevName, prevRel)
+				sv.Previous = pv
+				for _, f := range fs {
+					r.warn(f)
 				}
-				d.Previous = prev
+				if pv.Terminal != "" {
+					sv.PrevFence = Fence(pv.Terminal)
+				}
 			}
 		}
-		if i := d.Index; i > 0 && i < len(d.Neighbours) {
-			n := d.Neighbours[i]
-			d.Next = &n
+		v.Series = sv
+	}
+	if sty, f := HouseStyle(root, seriesStyle, prog.Style); f != nil {
+		r.warn(*f)
+	} else if sty != nil {
+		v.Style, v.StyleFence = sty, Fence(sty.Text)
+	}
+	r.logf("tudeo: %s", r.pieceLine(st, rel, v.Series))
+	r.logf("tudeo: %s", goalsLine(st.Goals))
+	r.logf("tudeo: %s", seriesLine(v, haveSeries))
+
+	// Step 4: pin every source (D5).
+	pins, fs, err := pinAll(ctx, prog.Sources, o.Mirrors, o.Offline, now)
+	for _, f := range fs {
+		if f.Line > 0 {
+			f.File = disp("programme.yaml")
 		}
+		r.warn(f)
 	}
-	d.Budget = BudgetFor(st.Estimate)
-	return d, nil
-}
+	if err != nil {
+		return r.res, err
+	}
+	r.res.Pins = pins
 
-// keepFields names the stub's top-level keys, in order, as the brief tells the agent to keep.
-func keepFields(path string) string {
-	var doc yaml.Node
-	b, _ := os.ReadFile(path)
-	if yaml.Unmarshal(b, &doc) != nil || len(doc.Content) == 0 {
-		return "`piece`, `title`"
+	// Step 5: the pace and the budget (D9).
+	voice := st.Voice
+	if voice == "" {
+		voice = ser.Voice
 	}
-	var ks []string
-	for i := 0; i+1 < len(doc.Content[0].Content); i += 2 {
-		ks = append(ks, "`"+doc.Content[0].Content[i].Value+"`")
+	if voice == "" {
+		voice = o.Config.DefaultVoice
 	}
-	return strings.Join(ks, ", ")
-}
-
-// findPiece looks for pieces/<name>.yaml, in the pieces directory or any subdirectory.
-func findPiece(ws, name string) (string, bool) {
-	var found string
-	_ = filepath.WalkDir(filepath.Join(ws, "pieces"), func(p string, e os.DirEntry, err error) error {
-		if err == nil && !e.IsDir() && e.Name() == name+".yaml" && found == "" {
-			found = p
+	wpm, measured, perr := Pace(ctx, o.Config, voice, filepath.Join(root, "cuts", ".cache", "pace"))
+	if perr != nil {
+		if ctx.Err() != nil {
+			return r.res, ctx.Err()
 		}
-		return nil
-	})
-	return found, found != ""
-}
+		r.warn(lang.Finding{Sev: lang.Warning, Msg: paceWarning(voice, perr)})
+	}
+	est, _ := time.ParseDuration(st.Estimate)
+	pad := piece.DefaultPad
+	if d, err := time.ParseDuration(st.Pad); err == nil && d >= 0 && st.Pad != "" {
+		pad = d
+	}
+	v.Budget = BudgetFor(est, pad, wpm)
+	v.Voice, v.Measured = voice, measured
+	v.EstimateText = st.Estimate
+	basis := "measured"
+	if !measured {
+		basis = "assumed"
+	}
+	r.logf("tudeo: budget: %d to %d scenes, about %d words at %d words a minute (%s, %s)", v.Budget.MinScenes, v.Budget.MaxScenes,
+		v.Budget.Words, wpm, voice, basis)
+	r.res.Budget = v.Budget
 
-func loadPrevious(path, name string) (*Previous, error) {
-	var raw struct {
-		Scenes []struct {
-			ID        string         `yaml:"id"`
-			Form      string         `yaml:"form"`
-			Narration string         `yaml:"narration"`
-			Visual    map[string]any `yaml:"visual"`
-		} `yaml:"scenes"`
+	// Step 6 and 7: export into a fresh directory, compose there, and swap it into place (D6, D12).
+	abs := mustAbs(dir)
+	named := dir
+	if rel, err := filepath.Rel(mustAbs(root), abs); err == nil && !strings.HasPrefix(rel, "..") {
+		named = rel
 	}
-	if err := readYAML(path, &raw); err != nil {
-		return nil, err
-	}
-	if len(raw.Scenes) == 0 {
-		return nil, nil
-	}
-	p := &Previous{Name: name}
-	var term []string
-	for _, s := range raw.Scenes {
-		p.Scenes = append(p.Scenes, PrevScene{s.ID, strings.Join(strings.Fields(cueRe.ReplaceAllString(s.Narration, "")), " ")})
-		switch s.Form {
-		case "terminal-static":
-			if ls, ok := s.Visual["lines"].([]any); ok {
-				for _, l := range ls {
-					term = append(term, fmt.Sprint(l))
-				}
-				term = append(term, "")
+	v.SourcesDir = filepath.ToSlash(filepath.Join(named, "sources"))
+	var briefText []byte
+	bad := map[string]bool{}
+	err = Replace(abs, briefFirst, func(tmp string) error {
+		for i := range pins {
+			p := &pins[i]
+			if p.Commit == "" {
+				continue
 			}
-		case "terminal-interactive":
-			if ls, ok := s.Visual["steps"].([]any); ok {
-				for _, l := range ls {
-					if m, ok := l.(map[string]any); ok {
-						if c, ok := m["type"]; ok {
-							term = append(term, "$ "+fmt.Sprint(c))
-						}
+			var read []string
+			for _, rr := range st.Goals.Read {
+				if rr.ID == p.ID && rr.Path != "" {
+					read = append(read, rr.Path)
+				}
+			}
+			ex, efs, err := ExportSource(ctx, p.m, p.Commit, filepath.Join(tmp, "sources", p.ID), read)
+			if err != nil {
+				return err
+			}
+			p.Export = ex
+			for _, f := range efs {
+				path := f.Loc[0]
+				bad[p.ID+"\x00"+path] = true
+				for _, rr := range st.Goals.Read {
+					if rr.ID == p.ID && rr.Path == path {
+						f.File, f.Line, f.Col = r.stubFile, rr.Line, rr.Col
+						break
 					}
 				}
-				term = append(term, "")
+				f.Loc = nil
+				r.warn(f)
 			}
 		}
-	}
-	p.Terminal = strings.TrimSpace(strings.Join(term, "\n"))
-	return p, nil
-}
-
-// BudgetFor derives the budget from an estimate such as "3m": three to four scenes a minute, and 140 words a minute.
-func BudgetFor(estimate string) Budget {
-	d, err := time.ParseDuration(estimate)
-	if err != nil || d <= 0 {
-		d = 3 * time.Minute
-	}
-	m := d.Minutes()
-	return Budget{MinScenes: int(math.Round(m * 3)), MaxScenes: int(math.Round(m * 4)),
-		Words: int(math.Round(m*WordsPerMinute/10) * 10), WPM: WordsPerMinute}
-}
-
-// Compose renders the brief.
-func Compose(d *Data) ([]byte, error) {
-	t, err := template.New(Prompt).Funcs(template.FuncMap{
-		"inc":  func(i int) int { return i + 1 },
-		"join": strings.Join,
-	}).Parse(promptText)
+		pinned := map[string]*Pin{}
+		for i := range pins {
+			pinned[pins[i].ID] = &pins[i]
+		}
+		for _, rr := range st.Goals.Read {
+			p := pinned[rr.ID]
+			switch {
+			case p == nil || rr.Path == "": // the check warns of a source that the programme lacks
+			case p.Commit == "":
+				r.warn(lang.Finding{File: r.stubFile, Line: rr.Line, Col: rr.Col, Sev: lang.Warning,
+					Msg: fmt.Sprintf("goals.read[%d]: %s is not pinned; %s is not exported", rr.Index, rr.ID, rr.Path)})
+			case !bad[rr.ID+"\x00"+rr.Path]:
+				v.Reads = append(v.Reads, rr)
+			}
+		}
+		for _, p := range pins {
+			sv := srcView{ID: p.ID, URL: mirror.Redact(p.URL), Ref: p.Ref, Commit: p.Commit, Why: p.Why,
+				Dir: filepath.ToSlash(filepath.Join(named, "sources", p.ID)), Files: len(p.Export.Files), LeftOut: p.Export.Skipped,
+				Mirror: ageNote(p.Fetched, p.Age, now, lang.AgeText)}
+			if p.Commit != "" {
+				v.AnyPinned = true
+			}
+			v.Sources = append(v.Sources, sv)
+		}
+		b, err := compose(v, nil)
+		if err != nil {
+			return err
+		}
+		briefText = b
+		return os.WriteFile(filepath.Join(tmp, "brief.md"), b, 0o644)
+	})
 	if err != nil {
-		return nil, err
+		return r.res, err
 	}
-	var b bytes.Buffer
-	if err := t.Execute(&b, d); err != nil {
-		return nil, err
+	r.res.Brief = briefText
+	r.res.Lines = strings.Count(string(briefText), "\n")
+	r.res.Dir = filepath.ToSlash(dir)
+	r.logf("%s", sourcesBlock(pins, o.Offline, now))
+	r.logf("tudeo: brief written to %s: %d lines, prompt %s", filepath.ToSlash(filepath.Join(dir, "brief.md")), r.res.Lines, Extract)
+	return r.res, nil
+}
+
+func mustAbs(p string) string {
+	a, err := filepath.Abs(p)
+	if err != nil {
+		return p
 	}
-	return b.Bytes(), nil
+	return a
 }

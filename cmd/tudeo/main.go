@@ -31,6 +31,7 @@ const usage = `usage: tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [-
        tudeo schema [NAME] [--yaml]
        tudeo voice <piece.yaml> [--use <scene>.<n>]... [--out DIR]
        tudeo publish <piece.yaml> [--out DIR]
+       tudeo brief extract <piece.yaml> [--offline] [--out DIR]
        tudeo audit <piece.yaml> [--no-fetch | --record FILE | --status]
        tudeo doctor
        tudeo version
@@ -72,15 +73,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "audit":
 		return runErr(runAudit(context.Background(), args[1:], stdout, stderr, false), stderr)
 	case "brief":
-		if err := runBrief(args[1:], stdout, stderr); err != nil {
-			fmt.Fprintln(stderr, "tudeo: "+err.Error())
-			var ue usageError
-			if errors.As(err, &ue) {
-				return exitUsage
-			}
-			return exitError
-		}
-		return 0
+		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+		defer stop()
+		return briefExit(runBrief(ctx, args[1:], stdout, stderr), stderr)
 	case "voice":
 		return runTakesCommand(runVoice, args[1:], stdout, stderr)
 	case "publish":

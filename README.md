@@ -27,6 +27,12 @@ language 1 and reports how far the sources that its pieces cite have moved; `tud
 `git`, unless `--offline` stops it. `tudeo schema` prints the schemas, which `schemas/1/` also holds.
 [`docs/design/6d63.md`](docs/design/6d63.md) describes the languages and these commands.
 
+`tudeo brief extract <piece.yaml>` turns a piece's stub into the brief that leads an agent to the piece's scenes: it
+pins every source of the programme from its mirror, exports the files the agent reads under `cuts/extract/<piece>/`,
+and writes `brief.md` beside them. It fetches the sources with `git`, unless `--offline` stops it, and measures the
+pace of the piece's voice once with the synthesiser. [`docs/design/8f24.md`](docs/design/8f24.md) describes the
+command.
+
 ## Contributing
 
 Agents contribute at every gate of the plan, and the owner reviews at the strategic gates. With the Tableaux tools

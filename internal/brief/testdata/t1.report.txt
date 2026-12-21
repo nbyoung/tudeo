@@ -1,0 +1,10 @@
+tudeo: workspace . (programme demo)
+tudeo: piece p2 (pieces/p2.yaml), 2 of 3 in series s
+tudeo: goals: aim, 2 takeaways, 1 to show, 1 to avoid, 3 to read
+tudeo: series: audience, thread, style STYLE.md, previous piece p1 quoted (2 scenes)
+tudeo: budget: 9 to 12 scenes, about 510 words at 175 words a minute (test-voice, measured)
+tudeo: sources: fetched tableaux, tablo, tabloio
+  tableaux  trunk  c06c2df71be5    4 files    1 KB   1 left out
+  tablo     trunk  db02e6aa9033    2 files    1 KB
+  tabloio   trunk  5244309714f5    1 file     1 KB
+tudeo: brief written to cuts/extract/p2/brief.md: 270 lines, prompt extract/2

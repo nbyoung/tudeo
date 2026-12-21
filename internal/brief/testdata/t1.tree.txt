@@ -1,0 +1,8 @@
+brief.md
+sources/tableaux/DESCRIPTION.md
+sources/tableaux/README.md
+sources/tableaux/docs/deep/more.md
+sources/tableaux/docs/gates.md
+sources/tablo/README.md
+sources/tablo/main.go
+sources/tabloio/README.md
