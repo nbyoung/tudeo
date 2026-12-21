@@ -58,7 +58,7 @@ func (Renderer) Check(s scene.Scene) []string {
 
 // bookend reports whether the scene is the piece's first or last and a card.
 func bookend(s scene.Scene) bool {
-	if s.Count == 0 || s.Index != 0 && s.Index != s.Count-1 {
+	if !s.Bookend {
 		return false
 	}
 	_, list := s.Visual["points"]

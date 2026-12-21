@@ -64,8 +64,7 @@ type Scene struct {
 	Fidelity Fidelity       // the fidelity the piece requests
 	Visual   map[string]any // the visual block as YAML decodes it; nil when absent
 	Dir      string         // the piece file's directory, against which a relative source resolves
-	Index    int            // the scene's place in the piece, from 0; with Count, tells a renderer it bookends the piece
-	Count    int            // the piece's scene count; 0 when unknown
+	Bookend  bool           // the scene is the piece's first or last; a one-scene piece's scene is both (S19). Nothing else of its position reaches a renderer
 	Timing   *Timing        // set for Render alone; nil during Check, Key and Timed (S3)
 }
 

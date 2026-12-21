@@ -194,10 +194,10 @@ func TestLockup(t *testing.T) {
 		s    scene.Scene
 		want bool
 	}{
-		{"first card", scene.Scene{Form: "text", Visual: card, Index: 0, Count: 4}, true},
-		{"last card", scene.Scene{Form: "text", Visual: card, Index: 3, Count: 4}, true},
-		{"middle card", scene.Scene{Form: "text", Visual: card, Index: 1, Count: 4}, false},
-		{"first list", scene.Scene{Form: "text", Visual: listV, Index: 0, Count: 4}, false},
+		{"first card", scene.Scene{Form: "text", Visual: card, Bookend: true}, true},
+		{"last card", scene.Scene{Form: "text", Visual: card, Bookend: true}, true},
+		{"middle card", scene.Scene{Form: "text", Visual: card, Bookend: false}, false},
+		{"first list", scene.Scene{Form: "text", Visual: listV, Bookend: true}, false},
 		{"unplaced card", scene.Scene{Form: "text", Visual: card}, false},
 	} {
 		e := newEnv(t, true)
@@ -210,8 +210,8 @@ func TestLockup(t *testing.T) {
 		}
 	}
 	// The key follows the lockup file for a bookend card alone.
-	first := scene.Scene{Form: "text", Visual: card, Index: 0, Count: 4}
-	mid := scene.Scene{Form: "text", Visual: card, Index: 1, Count: 4}
+	first := scene.Scene{Form: "text", Visual: card, Bookend: true}
+	mid := scene.Scene{Form: "text", Visual: card, Bookend: false}
 	k1, _ := Renderer{}.Key(context.Background(), first, scene.Env{})
 	m1, _ := Renderer{}.Key(context.Background(), mid, scene.Env{})
 	os.WriteFile(path, []byte(strings.Replace(mark, "ff0000", "00ff00", 1)), 0o644)
@@ -229,7 +229,7 @@ func TestLockupFails(t *testing.T) {
 	for name, path := range map[string]string{"missing": filepath.Join(t.TempDir(), "none.svg"), "corrupt": bad, "unnamed": ""} {
 		t.Setenv(lockupEnv, path)
 		e := newEnv(t, true)
-		img := render(t, e, scene.Scene{Form: "text", Visual: vis("heading", "Title"), Index: 0, Count: 2})
+		img := render(t, e, scene.Scene{Form: "text", Visual: vis("heading", "Title"), Bookend: true})
 		if ink(img).Empty() {
 			t.Errorf("%s: no card", name)
 		}
