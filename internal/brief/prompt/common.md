@@ -8,7 +8,7 @@ instead. No exported text appears in this brief: the brief names files only.
 {{if .Style -}}
 ## House style
 
-The file `{{.Style.File}}` is the {{.Style.From}}'s house style. It binds every word that you write and every visual's
+The file `{{.Style.File}}` is the {{if eq .Style.From "series"}}series'{{else}}programme's{{end}} house style. It binds every word that you write and every visual's
 description. Where the previous piece's text in the series section breaks it, the style wins: copy no word that it
 forbids. It reads:
 

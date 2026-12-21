@@ -67,10 +67,12 @@ func TestPace(t *testing.T) {
 		t.Errorf("no voice: %d %v %v", wpm, measured, err)
 	}
 	// A missing ffprobe.
-	t.Setenv("PATH", t.TempDir())
-	if wpm, measured, err := Pace(ctx, cfg, "v9", t.TempDir()); wpm != 140 || measured || err == nil {
-		t.Errorf("no ffprobe: %d %v %v", wpm, measured, err)
-	}
+	t.Run("no ffprobe", func(t *testing.T) {
+		t.Setenv("PATH", t.TempDir())
+		if wpm, measured, err := Pace(ctx, cfg, "v9", t.TempDir()); wpm != 140 || measured || err == nil {
+			t.Errorf("no ffprobe: %d %v %v", wpm, measured, err)
+		}
+	})
 	// In a brief, the warning names the voice and the assumed pace.
 	root, _, _ := fixture(t)
 	t.Chdir(root)
