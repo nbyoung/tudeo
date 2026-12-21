@@ -1,5 +1,4 @@
 # status/6ad6.yaml
-gate: function
+gate: design
 state: nominal
-reason: review
-note: The design in docs/design/6ad6.md awaits review; it asks Q1 to Q2
+note: Q1 (a) as a fixed setting, Q2 (a) as S18 (1f172da); the owner reviewed the design in 2378906
