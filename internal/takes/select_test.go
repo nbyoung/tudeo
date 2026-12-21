@@ -69,7 +69,7 @@ func (b *bench) takesDir() string { return filepath.Join(b.media, "demo", "takes
 
 func (b *bench) load() (*Set, []piece.Warning) {
 	b.t.Helper()
-	series, _ := b.ws.Series(b.p)
+	series, _ := b.ws.Series(b.p.Name, b.p.Series, workspace.Place{File: b.p.File, Pos: b.p.Pos, SeriesPos: b.p.SeriesPos})
 	set, w, err := Load(b.cfg, b.ws, b.p, series, filepath.Join(b.out, ".cache", "narration"))
 	if err != nil {
 		b.t.Fatal(err)
