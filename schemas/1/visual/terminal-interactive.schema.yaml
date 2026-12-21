@@ -14,6 +14,7 @@ properties:
   session:
     type: object
     x-tudeo-expect: a mapping
+    description: Where the session runs, in a throwaway directory from an empty environment.
     additionalProperties: false
     properties:
       setup:
@@ -21,15 +22,17 @@ properties:
           - $ref: ../common.schema.json#/$defs/text
           - $ref: ../common.schema.json#/$defs/texts
         x-tudeo-expect: text or a list of text
-        description: Commands that run before the session starts.
+        description: Commands that run, hidden, before the first frame, in the shell that the session records, so a `cd` stays. Each item runs as one group; the first that fails stops the rest, and the scene shows its proxy card.
       env:
         type: object
         x-tudeo-expect: a mapping of environment variables to text
         propertyNames: { $ref: ../common.schema.json#/$defs/envname }
         additionalProperties: { $ref: ../common.schema.json#/$defs/text }
+        description: Variables for the session, such as a sample identity. Values are literal; `setup` may `export` what needs expansion.
   steps:
     type: array
     x-tudeo-expect: a list of steps
+    description: What the viewer sees, in order.
     items:
       type: object
       x-tudeo-expect: a step of exactly one of type and wait
@@ -37,8 +40,10 @@ properties:
       properties:
         type:
           $ref: ../common.schema.json#/$defs/text
-          description: A command line that the session types and enters.
-        wait: { $ref: ../common.schema.json#/$defs/duration }
+          description: A command line that the session types, enters, and waits on until the prompt returns.
+        wait:
+          $ref: ../common.schema.json#/$defs/duration
+          description: A pause in which the picture holds.
       oneOf:
         - required: [type]
         - required: [wait]

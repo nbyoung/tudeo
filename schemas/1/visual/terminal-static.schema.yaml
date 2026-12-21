@@ -14,4 +14,4 @@ properties:
   lines:
     $ref: ../common.schema.json#/$defs/texts
     x-tudeo-effect: the proxy card shows the scene's id
-    description: The lines as the terminal shows them, the prompt included.
+    description: The lines as the terminal shows them, the prompt included. A line that starts with `$ ` draws its `$` in the theme's prompt colour.
