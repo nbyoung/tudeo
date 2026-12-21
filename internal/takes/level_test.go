@@ -82,7 +82,7 @@ func TestLevel(t *testing.T) {
 	// A peaky take, clicks over speech-level noise, reaches its stated level and warns.
 	peaky := filepath.Join(dir, "peaky.wav")
 	if o, err := exec.Command("ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-		"-f", "lavfi", "-i", "anoisesrc=amplitude=0.01:duration=3:sample_rate=48000",
+		"-f", "lavfi", "-i", "anoisesrc=amplitude=0.01:duration=3:sample_rate=48000:seed=42",
 		"-f", "lavfi", "-i", "aevalsrc=0.95*lt(mod(n\\,24000)\\,3):s=48000:d=3",
 		"-filter_complex", "amix=inputs=2:normalize=0", peaky).CombinedOutput(); err != nil {
 		t.Fatalf("%v: %s", err, o)
