@@ -9,7 +9,7 @@ Legend: `tabloio gates`.
 | [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢⛔ | 🤖 | 🤖👀 |  |
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
-| [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -32,7 +32,7 @@ Legend: `tabloio gates`.
 | `2576` | 2026-12-17 | The mockup in docs/mockups/1caa awaits review; MOCKUP.md lists trade-offs M1 to M9 | rolled up from `1caa` Refinement brief |
 | `fcb6` | 2026-12-19 | Integrate waits for a native Debian 13 host with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2, an environment the design defines (owner, 2026-12-19) |  |
 | `6d63` | 2026-12-20 | T1 to T27 pass on Debian 13 under WSL2 with ffmpeg, git and dot present; tudeo check of the Tableaux workspace passes online and offline; the takes schema now states D10 |  |
-| `a214` | 2026-12-20 | Q1 and Q2 ruled as recommended, brand paths from the workspace root (3e68276); the owner reviewed the design in 46155b5 |  |
+| `a214` | 2026-12-20 | internal/theme implements docs/design/a214.md D1 to D17; tests T1 to T24 pass |  |
 | `8f24` | 2026-12-20 | The design in docs/design/8f24.md awaits review; it asks Q1 |  |
 | `38b5` | 2026-12-20 | The design in docs/design/38b5.md awaits review; it asks Q1 and Q2 |  |
 | `082b` | 2026-12-19 | VHS 2 draws both terminal forms at rendered fidelity: tests, a function record and a three-scene demonstration cut prove it |  |
