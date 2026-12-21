@@ -1,2 +1,2 @@
-empty-narration.yaml:5:16: warning: scene "a" has no narration to speak; it is silent and holds for its pad
-empty-narration.yaml:6:5: warning: scene "b" has no narration to speak; it is silent and holds for its pad
+empty-narration.yaml:5:16: warning: scene a: no narration to speak; it is silent and holds for its pad
+empty-narration.yaml:6:5: warning: scene b: no narration to speak; it is silent and holds for its pad

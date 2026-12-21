@@ -5,7 +5,6 @@ import (
 	"context"
 	"fmt"
 	"image"
-	"sort"
 	"sync"
 	"time"
 
@@ -182,26 +181,6 @@ func Renderers(form string) []Renderer {
 	} else if fallback != nil {
 		out = append(out, fallback)
 	}
-	return out
-}
-
-// Unknown returns the fields of the scene's visual that every renderer serving its form reports as unknown, sorted (S1).
-func Unknown(s Scene) []string {
-	var common map[string]bool
-	for _, r := range Renderers(s.Form) {
-		got := map[string]bool{}
-		for _, p := range r.Check(s) {
-			if common == nil || common[p] {
-				got[p] = true
-			}
-		}
-		common = got
-	}
-	out := make([]string, 0, len(common))
-	for p := range common {
-		out = append(out, p)
-	}
-	sort.Strings(out)
 	return out
 }
 

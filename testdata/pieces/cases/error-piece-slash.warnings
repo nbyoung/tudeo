@@ -1,1 +1,2 @@
-error: error-piece-slash.yaml:1:8: the piece name "a/b" holds a path separator or starts with a dot
+error-piece-slash.yaml:1:8: error: the piece name "a/b" holds a path separator or starts with a dot
+error-piece-slash.yaml:3:5: warning: scene a: missing field "form"; the generic proxy card shows the scene

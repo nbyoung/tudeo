@@ -1,1 +1,1 @@
-bad-fidelity.yaml:5:15: warning: fidelity "glossy" is not proxy, sketch, rendered or final; proxy applies
+bad-fidelity.yaml:5:15: warning: scene a: fidelity: "glossy" is not one of proxy, sketch, rendered, final; proxy applies

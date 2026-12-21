@@ -1,2 +1,2 @@
-form-problems.yaml:3:5: warning: scene "a" has no `form`; the generic proxy card shows it
-form-problems.yaml:6:11: warning: scene "b": "hologram" is not a known form; the generic proxy card shows it
+form-problems.yaml:3:5: warning: scene a: missing field "form"; the generic proxy card shows the scene
+form-problems.yaml:6:11: warning: scene b: form: "hologram" is not one of text, terminal-static, terminal-interactive, vector, screen-capture, photograph, video; the generic proxy card shows the scene

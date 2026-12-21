@@ -1,0 +1,13 @@
+piece: Schema_Shapes
+estimate: soon
+sources:
+  - { id: s, commit: 1234567, paths: [/abs] }
+scenes:
+  - id: a
+    form: vector
+    narration: Words.
+    visual: { describe: D, size: big }
+    cites: [s:docs/a.md, nobody:b.md]
+  - id: b
+    form: diagram
+    narration: Words.

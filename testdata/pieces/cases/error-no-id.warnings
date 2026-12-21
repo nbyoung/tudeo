@@ -1,1 +1,1 @@
-error: error-no-id.yaml:3:5: a scene has no `id`
+error-no-id.yaml:3:5: error: a scene has no `id`

@@ -1,52 +1,12 @@
 package piece
 
 import (
-	"flag"
-	"fmt"
-	"os"
-	"path/filepath"
+	"errors"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 )
-
-var update = flag.Bool("update", false, "rewrite the golden .warnings files")
-
-// T1: every row of D12 that the parser owns, with positions and document order.
-func TestCases(t *testing.T) {
-	files, _ := filepath.Glob("../../testdata/pieces/cases/*.yaml")
-	if len(files) < 15 {
-		t.Fatalf("found %d cases", len(files))
-	}
-	for _, f := range files {
-		name := filepath.Base(f)
-		t.Run(name, func(t *testing.T) {
-			data, _ := os.ReadFile(f)
-			_, warns, err := Parse(data, name)
-			var b strings.Builder
-			if err != nil {
-				fmt.Fprintf(&b, "error: %v\n", err)
-			}
-			for _, w := range warns {
-				b.WriteString(w.String() + "\n")
-			}
-			golden := strings.TrimSuffix(f, ".yaml") + ".warnings"
-			if *update {
-				os.WriteFile(golden, []byte(b.String()), 0o644)
-			}
-			want, err := os.ReadFile(golden)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if b.String() != string(want) {
-				t.Errorf("got:\n%s\nwant:\n%s", b.String(), want)
-			}
-			if strings.HasPrefix(name, "error-") != strings.HasPrefix(b.String(), "error:") {
-				t.Errorf("error prefix mismatch: %s", b.String())
-			}
-		})
-	}
-}
 
 const src = `
 piece: x
@@ -88,27 +48,18 @@ func TestPad(t *testing.T) {
 		t.Errorf("default pad %v", d)
 	}
 	// A bad scene pad yields to the piece's, and a bad piece pad to the default.
-	b, w, _ := Parse([]byte("pad: 3s\nscenes:\n  - {id: a, pad: soon, narration: hi}\n"), "b.yaml")
-	if d := b.ResolvePad(b.Scenes[0]); d != 3*time.Second || !hasMsg(w, "pad") {
-		t.Errorf("bad scene pad: %v %v", d, w)
+	b, _, _ := Parse([]byte("pad: 3s\nscenes:\n  - {id: a, pad: soon, narration: hi}\n"), "b.yaml")
+	if d := b.ResolvePad(b.Scenes[0]); d != 3*time.Second || !reflect.DeepEqual(b.Ignored, []string{"/scenes/0/pad"}) {
+		t.Errorf("bad scene pad: %v %v", d, b.Ignored)
 	}
-	c, w, _ := Parse([]byte("pad: -1s\nscenes:\n  - {id: a, narration: hi}\n"), "c.yaml")
-	if d := c.ResolvePad(c.Scenes[0]); d != DefaultPad || !hasMsg(w, "pad") {
-		t.Errorf("bad piece pad: %v %v", d, w)
+	c, _, _ := Parse([]byte("pad: -1s\nscenes:\n  - {id: a, narration: hi}\n"), "c.yaml")
+	if d := c.ResolvePad(c.Scenes[0]); d != DefaultPad || !reflect.DeepEqual(c.Ignored, []string{"/pad"}) {
+		t.Errorf("bad piece pad: %v %v", d, c.Ignored)
 	}
 	z, _, _ := Parse([]byte("pad: 0s\nscenes:\n  - {id: a, narration: hi}\n"), "z.yaml")
 	if d := z.ResolvePad(z.Scenes[0]); d != 0 {
 		t.Errorf("zero pad %v", d)
 	}
-}
-
-func hasMsg(ws []Warning, sub string) bool {
-	for _, w := range ws {
-		if strings.Contains(w.Msg, sub) {
-			return true
-		}
-	}
-	return false
 }
 
 // T4: Speech on cues, whitespace and markers at the edges.
@@ -128,20 +79,42 @@ func TestSpeech(t *testing.T) {
 	}
 }
 
-// S15: a `captions` field is an unknown field, at the piece and the scene level, and the cut ignores it.
+// S15: a `captions` field is an unknown field, at the piece and the scene level, and the cut ignores it. The schemas
+// report it; the decoder only lists its location.
 func TestCaptionsIsUnknown(t *testing.T) {
-	_, w, err := Parse([]byte("captions: on\nscenes:\n  - {id: a, captions: off, narration: hi}\n"), "r.yaml")
-	if err != nil {
-		t.Fatal(err)
+	p, w, err := Parse([]byte("captions: on\nscenes:\n  - {id: a, captions: off, narration: hi}\n"), "r.yaml")
+	if err != nil || len(w) != 0 {
+		t.Fatal(err, w)
 	}
-	n := 0
-	for _, x := range w {
-		if strings.Contains(x.Msg, `unknown field "captions" ignored`) {
-			n++
-		}
+	if want := []string{"/captions", "/scenes/0/captions"}; !reflect.DeepEqual(p.Ignored, want) {
+		t.Errorf("Ignored %v, want %v", p.Ignored, want)
 	}
-	if n != 2 {
-		t.Errorf("warnings %v", w)
+}
+
+// T15 (decoder): every error of a piece, not the first, in document order, and no piece.
+func TestEveryError(t *testing.T) {
+	src := "piece: a/b\nscenes:\n  - form: text\n  - nothing\n  - {id: x, form: text}\n  - {id: x, form: text}\n"
+	p, _, err := Parse([]byte(src), "e.yaml")
+	var es *Errors
+	if p != nil || !errors.As(err, &es) || len(es.List) != 4 {
+		t.Fatalf("piece %v, errors %v", p, err)
+	}
+	want := []string{
+		`e.yaml:1:8: the piece name "a/b" holds a path separator or starts with a dot`,
+		"e.yaml:3:5: a scene has no `id`",
+		"e.yaml:4:5: a scene is not a mapping",
+		`e.yaml:6:10: scene id "x" repeats the scene at e.yaml:5:5`,
+	}
+	if got := strings.Split(err.Error(), "\n"); !reflect.DeepEqual(got, want) {
+		t.Errorf("errors\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+}
+
+// A piece name outside the name pattern falls back to the file's base name, and its location is listed.
+func TestNameFallback(t *testing.T) {
+	p, _, err := Parse([]byte("piece: Upper\nscenes:\n  - {id: a, narration: hi}\n"), "dir/the-file.yaml")
+	if err != nil || p.Name != "the-file" || !reflect.DeepEqual(p.Ignored, []string{"/piece"}) {
+		t.Errorf("name %q ignored %v err %v", p.Name, p.Ignored, err)
 	}
 }
 

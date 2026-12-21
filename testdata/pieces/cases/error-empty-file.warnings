@@ -1,1 +1,1 @@
-error: error-empty-file.yaml:1:1: the file is empty, not a mapping
+error-empty-file.yaml:1:1: error: the file is empty, not a mapping

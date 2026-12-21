@@ -1,0 +1,32 @@
+piece: Warn_Shapes
+title: [not, text]
+series: Upper
+estimate: soon
+voice: ""
+media: A B
+prompt: extract
+x-fine: 1
+goals:
+  aim: [x]
+  takeaways: one
+  show: [a, [b]]
+  read: [good:path.md, bad]
+  mood: calm
+open: {not: a list}
+sources:
+  - { id: Bad, url: [x], commit: main, paths: [/abs, "w/*", ok.md], extra: 1 }
+  - not a mapping
+  - { id: good, commit: 0123abc }
+scenes:
+  - id: Upper
+    form: text
+    narration: [x]
+    voice: 5
+    cites: [good:ok.md, nope, 7]
+    visual: { heading: A }
+  - id: b
+    form: text
+    narration: 12
+    pad: 1
+    mood: calm
+    visual: ~

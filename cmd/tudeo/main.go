@@ -16,6 +16,7 @@ import (
 	_ "github.com/nbyoung/tudeo/internal/capture" // registers the screen-capture renderer
 	"github.com/nbyoung/tudeo/internal/config"
 	"github.com/nbyoung/tudeo/internal/cut"
+	"github.com/nbyoung/tudeo/internal/lang"
 	"github.com/nbyoung/tudeo/internal/piece"
 	_ "github.com/nbyoung/tudeo/internal/proxy"        // registers the proxy renderer of every form
 	_ "github.com/nbyoung/tudeo/internal/terminal"     // registers the terminal forms at rendered fidelity
@@ -169,18 +170,35 @@ func runCut(ctx context.Context, args []string, stdout, stderr io.Writer) error 
 		return fmt.Errorf("configuration %s: %w", config.Path(), err)
 	}
 	printWarnings(stderr, warns)
-	p, warns, err := piece.Load(path)
-	if err != nil {
-		return err
-	}
-	printWarnings(stderr, warns)
 	cwd, err := os.Getwd()
 	if err != nil {
 		return err
 	}
-	ws, err := workspace.Find(p.File, cwd)
+	ws, err := workspace.Find(path, cwd)
 	if err != nil {
 		return err
+	}
+	if ws.Programme { // the workspace's language governs the piece (D22)
+		if _, bad := lang.Language(ws.Root); bad != nil {
+			return errors.New(bad.String())
+		}
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	p, found := lang.ReadPiece(path, data)
+	errs := 0
+	for _, f := range found {
+		if f.Sev == lang.Error || f.Sev == lang.Warning {
+			fmt.Fprintln(stderr, f)
+		}
+		if f.Sev == lang.Error {
+			errs++
+		}
+	}
+	if p == nil {
+		return fmt.Errorf("%s: %s; nothing was cut", path, count(errs, "error"))
 	}
 	src, err := takesSource(ctx, cfg, p, ws)
 	if err != nil {

@@ -45,7 +45,7 @@ func Decode(file string, data []byte) (*Doc, []Issue) {
 		if errors.Is(err, io.EOF) {
 			return nil, []Issue{{Pos{1, 1}, "the file is empty, not a mapping", true}}
 		}
-		return nil, []Issue{{Pos{errLine(err), 1}, strings.TrimPrefix(err.Error(), "yaml: "), true}}
+		return nil, []Issue{{Pos{errLine(err), 1}, errText(err), true}}
 	}
 	root := doc.Content[0]
 	if root.Kind == yaml.AliasNode && root.Alias != nil {
@@ -77,6 +77,13 @@ func Decode(file string, data []byte) (*Doc, []Issue) {
 	}
 	return &Doc{File: file, Root: root, Value: v}, issues
 }
+
+// errText returns yaml.v3's message without its `yaml: ` and `line N: ` prefixes, which the position carries.
+func errText(err error) string {
+	return lineRe.ReplaceAllString(strings.TrimPrefix(err.Error(), "yaml: "), "")
+}
+
+var lineRe = regexp.MustCompile(`^line \d+: `)
 
 func errLine(err error) int {
 	if m := yamlLineRe.FindStringSubmatch(err.Error()); m != nil {

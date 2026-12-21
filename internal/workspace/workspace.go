@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/nbyoung/tudeo/internal/piece"
+	"github.com/nbyoung/tudeo/internal/yamlx"
 	"gopkg.in/yaml.v3"
 )
 
@@ -56,9 +57,9 @@ type Series struct {
 }
 
 type seriesFile struct {
-	Series string   `yaml:"series"`
-	Pieces []string `yaml:"pieces"`
-	Voice  string   `yaml:"voice"`
+	Series string
+	Pieces []string
+	Voice  string
 }
 
 // Series returns the piece's series: `<root>/series/<name>.yaml` when the piece states `series`, else the series file
@@ -137,9 +138,26 @@ func readSeries(path string) (seriesFile, []piece.Warning, bool) {
 	if err != nil {
 		return bad("the series file is unreadable (" + err.Error() + ")")
 	}
+	doc, issues := yamlx.Decode(path, data)
+	if doc == nil {
+		msg := "is empty"
+		if len(issues) > 0 {
+			msg = issues[0].Msg
+		}
+		return bad("the series file is malformed (" + msg + ")")
+	}
 	var f seriesFile
-	if err := yaml.Unmarshal(data, &f); err != nil {
-		return bad("the series file is malformed (" + strings.TrimPrefix(err.Error(), "yaml: ") + ")")
+	// The cut reads only series, pieces and voice (fcb6 D3); tudeo check reports the rest.
+	if v := yamlx.Value(doc.Root, "series"); v != nil && v.Kind == yaml.ScalarNode {
+		f.Series = v.Value
+	}
+	if v := yamlx.Value(doc.Root, "voice"); v != nil && v.Kind == yaml.ScalarNode {
+		f.Voice = v.Value
+	}
+	for _, it := range yamlx.Items(yamlx.Value(doc.Root, "pieces")) {
+		if it.Kind == yaml.ScalarNode {
+			f.Pieces = append(f.Pieces, it.Value)
+		}
 	}
 	return f, nil, true
 }

@@ -5,13 +5,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/nbyoung/tudeo/internal/piece"
 	"github.com/nbyoung/tudeo/internal/yamlx"
 	"gopkg.in/yaml.v3"
 )
@@ -326,53 +324,16 @@ func checkLoose(o Options) Report {
 	return r
 }
 
-var errPosRe = regexp.MustCompile(`^(.*?):(\d+):(\d+): (.*)$`)
-
-// readPiece decodes a piece and returns its findings: the decoder's errors, the schema's findings, the narration that
-// nothing speaks, the stub's note and the references within the piece.
+// readPiece decodes a piece for the check and returns its findings, a stub's error as a note.
 func readPiece(file string, data []byte) (*yamlx.Doc, []Finding) {
-	doc, issues := yamlx.Decode(file, data)
-	var out []Finding
-	for _, is := range issues {
-		sev := Warning
-		if is.Fatal {
-			sev = Error
-		}
-		out = append(out, Finding{File: file, Line: is.Line, Col: is.Col, Sev: sev, Msg: is.Msg})
-	}
-	if doc == nil {
-		return nil, out
-	}
-	cut, _, err := piece.Parse(data, file)
-	if err != nil {
-		if m := errPosRe.FindStringSubmatch(err.Error()); m != nil {
-			line, _ := strconv.Atoi(m[2])
-			col, _ := strconv.Atoi(m[3])
-			f := Finding{File: file, Line: line, Col: col, Sev: Error, Msg: m[4]}
-			if strings.HasPrefix(m[4], "the piece has no `scenes`") || strings.HasPrefix(m[4], "`scenes` is empty") {
-				f.Sev, f.Msg = Note, "a stub: the piece has no scenes yet, so tudeo cut has nothing to cut"
-			}
-			out = append(out, f)
-		} else {
-			out = append(out, Finding{File: file, Line: 1, Col: 1, Sev: Error, Msg: err.Error()})
+	doc, _ := yamlx.Decode(file, data)
+	_, fs := ReadPiece(file, data)
+	for i, f := range fs {
+		if isStub(f) {
+			fs[i].Sev, fs[i].Msg = Note, stubNote
 		}
 	}
-	for _, f := range Validate(file, "piece", doc) {
-		if f.Sev == Error {
-			continue
-		}
-		out = append(out, f)
-	}
-	if cut != nil {
-		for _, s := range cut.Scenes {
-			if len(strings.Fields(piece.Speech(s.Narration))) == 0 {
-				out = append(out, Finding{File: file, Line: s.NarrPos.Line, Col: s.NarrPos.Col, Sev: Warning,
-					Msg: fmt.Sprintf("scene %s has no narration to speak; it is silent and holds for its pad", s.ID)})
-			}
-		}
-	}
-	out = append(out, pieceRefs(file, doc)...)
-	return doc, out
+	return doc, fs
 }
 
 // pieceRefs resolves the references within a piece: each `cites` entry against the piece's own sources.

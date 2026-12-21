@@ -1,0 +1,2 @@
+error-two-errors.yaml:3:5: error: a scene has no `id`
+error-two-errors.yaml:7:9: error: scene id "b" repeats the scene at error-two-errors.yaml:4:5

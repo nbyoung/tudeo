@@ -1,1 +1,1 @@
-error: error-scene-not-mapping.yaml:3:5: a scene is not a mapping
+error-scene-not-mapping.yaml:3:5: error: a scene is not a mapping

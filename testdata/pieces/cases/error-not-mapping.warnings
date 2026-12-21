@@ -1,1 +1,1 @@
-error: error-not-mapping.yaml:1:1: the piece is not a mapping
+error-not-mapping.yaml:1:1: error: the file is not a mapping

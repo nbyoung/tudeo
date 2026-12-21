@@ -1,2 +1,2 @@
-wrong-shape.yaml:2:8: warning: `voice` is not text; it is ignored
-wrong-shape.yaml:6:13: warning: `visual` is not a mapping; it is ignored
+wrong-shape.yaml:2:8: warning: voice: a mapping is not a voice name; it is ignored
+wrong-shape.yaml:6:13: warning: scene a: visual: a list is not a mapping; the visual is ignored

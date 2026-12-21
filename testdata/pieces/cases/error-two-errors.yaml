@@ -1,0 +1,9 @@
+piece: error-two-errors
+scenes:
+  - form: text
+  - id: b
+    form: text
+    narration: Words.
+  - id: b
+    form: text
+    narration: Words.

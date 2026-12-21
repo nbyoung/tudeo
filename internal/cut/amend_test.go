@@ -104,17 +104,6 @@ func hasWarning(r Result, line int, sub string) bool {
 	return false
 }
 
-// T24: an unknown field counts only when no renderer of the form knows it (S1).
-func TestUnknownFieldNeedsEveryRenderer(t *testing.T) {
-	e := newEnv(t)
-	register(t, "zz-uk", scene.Sketch, &testRenderer{name: "uk/1", known: []string{"alpha", "describe"}})
-	// The scene asks for proxy fidelity and states the sketch renderer's field.
-	r := e.must("piece: uk\nvoice: v\nscenes:\n  - id: a\n    form: zz-uk\n    visual: { describe: x, alpha: 1, beta: 2 }\n    narration: Hello there friend.\n", Options{})
-	if len(r.Warnings) != 1 || !strings.Contains(r.Warnings[0].Msg, `"beta"`) {
-		t.Errorf("warnings %v", r.Warnings)
-	}
-}
-
 // T25: a renderer whose probe fails gives way to the next lower fidelity, with one warning per cut (S2).
 func TestProbeFailureLowersFidelity(t *testing.T) {
 	e := newEnv(t)

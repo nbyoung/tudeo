@@ -1,1 +1,1 @@
-error: error-scenes-not-list.yaml:2:9: `scenes` is not a list
+error-scenes-not-list.yaml:2:9: error: `scenes` is not a list

@@ -92,9 +92,6 @@ func TestUnknownFields(t *testing.T) {
 	if got := (Renderer{}).Check(s); !reflect.DeepEqual(got, want) {
 		t.Errorf("Check %v", got)
 	}
-	if got := scene.Unknown(s); !reflect.DeepEqual(got, want) {
-		t.Errorf("Unknown %v", got)
-	}
 }
 
 // M2: rendered alone; a sketch request gets the proxy card.

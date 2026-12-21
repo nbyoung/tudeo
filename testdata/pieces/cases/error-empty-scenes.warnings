@@ -1,1 +1,1 @@
-error: error-empty-scenes.yaml:2:1: `scenes` is empty
+error-empty-scenes.yaml:2:1: error: `scenes` is empty

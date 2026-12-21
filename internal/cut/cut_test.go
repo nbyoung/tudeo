@@ -590,15 +590,3 @@ func TestSilentScene(t *testing.T) {
 		t.Errorf("streams %+v", st)
 	}
 }
-
-func TestUnknownVisualFieldWarns(t *testing.T) {
-	e := newEnv(t)
-	yaml := "piece: uv\nvoice: v\nscenes:\n  - id: a\n    form: terminal-interactive\n    visual:\n      steps:\n        - type: x\n          pause: 1\n    narration: Hi there.\n"
-	r, err := e.cut(yaml, Options{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(r.Warnings) != 1 || r.Warnings[0].Line != 9 || r.Warnings[0].Col != 11 || !strings.Contains(r.Warnings[0].Msg, "steps[0].pause") {
-		t.Errorf("warnings %v", r.Warnings)
-	}
-}

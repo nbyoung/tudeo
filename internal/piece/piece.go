@@ -2,10 +2,8 @@
 package piece
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -15,6 +13,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/nbyoung/tudeo/internal/yamlx"
 	"gopkg.in/yaml.v3"
 )
 
@@ -47,6 +46,10 @@ type Piece struct {
 	Pad       string // a valid duration, or ""
 	Scenes    []Scene
 	Pos       Pos
+	// Ignored lists the instance location, such as "/scenes/2/fidelity", of every field that the decoder does not act on:
+	// an unknown field, and a field of the wrong shape, which the decoder drops or replaces with its default. It serves
+	// the agreement of the decoder with the schemas (D13); a scene's visual block is the schemas' alone.
+	Ignored []string
 }
 
 // Scene is one scene.
@@ -65,20 +68,20 @@ type Scene struct {
 }
 
 var (
-	pieceKnown = set("piece", "title", "series", "estimate", "sources", "voice", "pad", "media", "scenes")
-	sceneKnown = set("id", "form", "visual", "narration", "voice", "pad", "fidelity")
-	forms      = set("text", "terminal-static", "terminal-interactive", "vector", "screen-capture", "photograph", "video")
-	rungs      = set("proxy", "sketch", "rendered", "final")
-	cueRe      = regexp.MustCompile(`\[\[[^\]]*\]\]`)
-)
+	cueRe = regexp.MustCompile(`\[\[[^\]]*\]\]`)
 
-func set(keys ...string) map[string]bool {
-	m := map[string]bool{}
-	for _, k := range keys {
-		m[k] = true
-	}
-	return m
-}
+	// The shapes of the piece schema's definitions (schemas/1/common.schema.yaml); T5 and T6 keep them equal.
+	nameRe     = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
+	durationRe = regexp.MustCompile(`^([0-9]+(\.[0-9]+)?(ms|s|m|h))+$`)
+	commitRe   = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
+	pathRe     = regexp.MustCompile(`^[^/#*?\[][^#*?\[]*$`)
+	citeRe     = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*:[^/#*?\[][^#*?\[]*(#.*)?$`)
+	promptRe   = regexp.MustCompile(`^[a-z]+/[0-9]+$`)
+
+	forms = map[string]bool{"text": true, "terminal-static": true, "terminal-interactive": true, "vector": true,
+		"screen-capture": true, "photograph": true, "video": true}
+	rungs = map[string]bool{"proxy": true, "sketch": true, "rendered": true, "final": true}
+)
 
 // Load reads and parses a piece file.
 func Load(path string) (*Piece, []Warning, error) {
@@ -89,18 +92,49 @@ func Load(path string) (*Piece, []Warning, error) {
 	return Parse(data, path)
 }
 
+// Error is an error of fcb6 D12 at a position: a file that cannot be read as a piece, or a scene that cannot be
+// told apart. Loc is the instance location of the value that the error rejects.
+type Error struct {
+	Pos
+	Msg   string
+	Loc   []string // the instance location, such as ["scenes", "2"]
+	Whole bool     // the error rejects the whole value at Loc, so nothing inside it is reported
+}
+
+// Errors is every error of a piece, in document order. A piece with an error is no piece: the decoder returns none,
+// and the cut prints every error before it stops (D12).
+type Errors struct {
+	File string
+	List []Error
+}
+
+// Error returns one `file:line:col: message` line per error.
+func (e *Errors) Error() string {
+	var lines []string
+	for _, x := range e.List {
+		lines = append(lines, fmt.Sprintf("%s:%d:%d: %s", e.File, x.Line, x.Col, x.Msg))
+	}
+	return strings.Join(lines, "\n")
+}
+
 type parser struct {
-	file  string
-	warns []Warning
+	file    string
+	warns   []Warning
+	errs    []Error
+	ignored []string
 }
 
 func (ps *parser) warn(n *yaml.Node, format string, args ...any) {
 	ps.warns = append(ps.warns, Warning{File: ps.file, Pos: pos(n), Msg: fmt.Sprintf(format, args...)})
 }
 
-func (ps *parser) errorf(n *yaml.Node, format string, args ...any) error {
-	p := pos(n)
-	return fmt.Errorf("%s:%d:%d: %s", ps.file, p.Line, p.Col, fmt.Sprintf(format, args...))
+func (ps *parser) errorf(n *yaml.Node, loc []string, whole bool, format string, args ...any) {
+	ps.errs = append(ps.errs, Error{Pos: pos(n), Msg: fmt.Sprintf(format, args...), Loc: loc, Whole: whole})
+}
+
+// ignore records the location of a field that the decoder does not act on.
+func (ps *parser) ignore(loc []string) {
+	ps.ignored = append(ps.ignored, "/"+strings.Join(loc, "/"))
 }
 
 func pos(n *yaml.Node) Pos {
@@ -110,188 +144,323 @@ func pos(n *yaml.Node) Pos {
 	return Pos{n.Line, n.Column}
 }
 
-// Parse parses piece YAML; file names it in positions. A warning never stops a cut; an error leaves no piece.
+func at(loc []string, more ...string) []string {
+	return append(append([]string(nil), loc...), more...)
+}
+
+// Parse decodes a piece. It returns every error of fcb6 D12 and the warning that no schema can state, and records in
+// Ignored the instance location of every field it does not act on, read without effect or dropped as invalid, for the
+// agreement test (T5). It reads every field the piece schema names, and nothing else (D13).
 func Parse(data []byte, file string) (*Piece, []Warning, error) {
 	ps := &parser{file: file}
-	var doc yaml.Node
-	if err := yaml.NewDecoder(bytes.NewReader(data)).Decode(&doc); err != nil {
-		if errors.Is(err, io.EOF) {
-			return nil, nil, fmt.Errorf("%s:1:1: the file is empty, not a mapping", file)
-		}
-		return nil, nil, fmt.Errorf("%s: %w", file, err)
-	}
-	root := doc.Content[0]
-	if root.Kind != yaml.MappingNode {
-		return nil, nil, ps.errorf(root, "the piece is not a mapping")
-	}
-	p := &Piece{File: file, Pos: pos(root)}
-	fields := mapping(root)
-	var scenesKey, scenesVal *yaml.Node
-	for _, f := range fields {
-		k, v := f.key, f.val
-		if !pieceKnown[k.Value] {
-			ps.warn(k, "unknown field %q ignored", k.Value)
+	doc, issues := yamlx.Decode(file, data)
+	for _, is := range issues {
+		if is.Fatal {
+			ps.errs = append(ps.errs, Error{Pos: Pos(is.Pos), Msg: is.Msg, Whole: true})
 			continue
 		}
+		ps.warns = append(ps.warns, Warning{File: file, Pos: Pos(is.Pos), Msg: is.Msg})
+	}
+	if doc == nil {
+		return nil, ps.warns, &Errors{File: file, List: ps.errs}
+	}
+	root := doc.Root
+	p := &Piece{File: file, Pos: pos(root)}
+	base := filepath.Base(file)
+	p.Name = strings.TrimSuffix(base, filepath.Ext(base))
+	var scenesKey, scenesVal *yaml.Node
+	for _, f := range yamlx.Fields(root) {
+		k, v := f.Key, yamlx.Resolve(f.Value)
+		if k.Kind != yaml.ScalarNode {
+			continue
+		}
+		loc := []string{k.Value}
 		switch k.Value {
 		case "piece":
-			p.Name = ps.text(v, k.Value)
+			switch {
+			case isString(v) && (strings.ContainsAny(v.Value, `/\`) || strings.HasPrefix(v.Value, ".")):
+				ps.errorf(v, loc, false, "the piece name %q holds a path separator or starts with a dot", v.Value)
+				ps.ignore(loc)
+			case ps.name(v, loc):
+				p.Name = v.Value
+			}
 		case "series":
-			p.Series = ps.text(v, k.Value)
-			p.SeriesPos = pos(v)
+			if ps.name(v, loc) {
+				p.Series, p.SeriesPos = v.Value, pos(v)
+			}
 		case "voice":
-			p.Voice = ps.text(v, k.Value)
+			if ps.voice(v, loc) {
+				p.Voice = v.Value
+			}
 		case "media":
-			p.Media = ps.text(v, k.Value)
+			if ps.name(v, loc) {
+				p.Media = v.Value
+			}
 		case "pad":
-			p.Pad = ps.pad(v)
+			if ps.duration(v, loc) {
+				p.Pad = v.Value
+			}
+		case "title":
+			ps.text(v, loc)
+		case "estimate":
+			ps.duration(v, loc)
+		case "prompt":
+			ps.match(v, loc, promptRe)
+		case "goals":
+			ps.goals(v, loc)
+		case "open":
+			ps.texts(v, loc)
+		case "sources":
+			ps.sources(v, loc)
 		case "scenes":
 			scenesKey, scenesVal = k, v
+		default:
+			if !strings.HasPrefix(k.Value, "x-") {
+				ps.ignore(loc)
+			}
 		}
 	}
 	switch {
-	case p.Name == "":
-		base := filepath.Base(file)
-		p.Name = strings.TrimSuffix(base, filepath.Ext(base))
-		ps.warn(root, "the piece has no `piece` name; %q names the cut", p.Name)
-	case strings.ContainsAny(p.Name, `/\`) || strings.HasPrefix(p.Name, "."):
-		return nil, nil, ps.errorf(valueOf(root, "piece"), "the piece name %q holds a path separator or starts with a dot", p.Name)
-	}
-	if scenesVal == nil {
-		return nil, nil, ps.errorf(root, "the piece has no `scenes`")
-	}
-	if scenesVal.Kind != yaml.SequenceNode {
-		return nil, nil, ps.errorf(scenesVal, "`scenes` is not a list")
-	}
-	if len(scenesVal.Content) == 0 {
-		return nil, nil, ps.errorf(scenesKey, "`scenes` is empty")
-	}
-	seen := map[string]Pos{}
-	for _, sn := range scenesVal.Content {
-		s, err := ps.scene(sn)
-		if err != nil {
-			return nil, nil, err
+	case scenesVal == nil:
+		ps.errorf(root, []string{"scenes"}, false, "the piece has no `scenes`")
+	case scenesVal.Kind != yaml.SequenceNode:
+		ps.errorf(scenesVal, []string{"scenes"}, true, "`scenes` is not a list")
+		ps.ignore([]string{"scenes"})
+	case len(scenesVal.Content) == 0:
+		ps.errorf(scenesKey, []string{"scenes"}, false, "`scenes` is empty")
+	default:
+		seen := map[string]Pos{}
+		for i, sn := range scenesVal.Content {
+			s, ok := ps.scene(sn, []string{"scenes", strconv.Itoa(i)})
+			if !ok {
+				continue
+			}
+			if first, dup := seen[s.ID]; dup {
+				idn := yamlx.Value(yamlx.Resolve(sn), "id")
+				ps.errorf(idn, []string{"scenes", strconv.Itoa(i), "id"}, false, "scene id %q repeats the scene at %s:%d:%d", s.ID, file, first.Line, first.Col)
+				continue
+			}
+			seen[s.ID] = s.Pos
+			p.Scenes = append(p.Scenes, s)
 		}
-		if first, dup := seen[s.ID]; dup {
-			return nil, nil, ps.errorf(sn, "scene id %q repeats the scene at %s:%d:%d", s.ID, file, first.Line, first.Col)
-		}
-		seen[s.ID] = s.Pos
-		p.Scenes = append(p.Scenes, s)
 	}
 	sort.SliceStable(ps.warns, func(i, j int) bool {
 		a, b := ps.warns[i], ps.warns[j]
 		return a.Line < b.Line || a.Line == b.Line && a.Col < b.Col
 	})
+	sort.SliceStable(ps.errs, func(i, j int) bool {
+		a, b := ps.errs[i], ps.errs[j]
+		return a.Line < b.Line || a.Line == b.Line && a.Col < b.Col
+	})
+	if len(ps.errs) > 0 {
+		return nil, ps.warns, &Errors{File: file, List: ps.errs}
+	}
+	p.Ignored = ps.ignored
 	return p, ps.warns, nil
 }
 
-type field struct{ key, val *yaml.Node }
-
-func mapping(n *yaml.Node) []field {
-	var fs []field
-	for i := 0; i+1 < len(n.Content); i += 2 {
-		fs = append(fs, field{n.Content[i], n.Content[i+1]})
+// isString reports whether a node is a scalar that YAML reads as text: not a number, a Boolean or null.
+func isString(n *yaml.Node) bool {
+	if n.Kind != yaml.ScalarNode {
+		return false
 	}
-	return fs
+	switch n.ShortTag() {
+	case "!!int", "!!float", "!!bool", "!!null":
+		return false
+	}
+	return true
 }
 
-func valueOf(n *yaml.Node, key string) *yaml.Node {
-	for _, f := range mapping(n) {
-		if f.key.Value == key {
-			return f.val
+// match checks a string against a definition's pattern.
+func (ps *parser) match(n *yaml.Node, loc []string, re *regexp.Regexp) bool {
+	if isString(n) && re.MatchString(n.Value) {
+		return true
+	}
+	ps.ignore(loc)
+	return false
+}
+
+func (ps *parser) name(n *yaml.Node, loc []string) bool { return ps.match(n, loc, nameRe) }
+
+func (ps *parser) duration(n *yaml.Node, loc []string) bool {
+	if !ps.match(n, loc, durationRe) {
+		return false
+	}
+	if _, err := time.ParseDuration(n.Value); err != nil {
+		ps.ignore(loc)
+		return false
+	}
+	return true
+}
+
+func (ps *parser) voice(n *yaml.Node, loc []string) bool {
+	if isString(n) && n.Value != "" {
+		return true
+	}
+	ps.ignore(loc)
+	return false
+}
+
+// text accepts any scalar but null: the cut reads a number or a Boolean as its text (fcb6 D4).
+func (ps *parser) text(n *yaml.Node, loc []string) bool {
+	if n.Kind == yaml.ScalarNode && n.ShortTag() != "!!null" {
+		return true
+	}
+	ps.ignore(loc)
+	return false
+}
+
+func (ps *parser) texts(n *yaml.Node, loc []string) {
+	if n.Kind != yaml.SequenceNode {
+		ps.ignore(loc)
+		return
+	}
+	for i, c := range n.Content {
+		ps.text(yamlx.Resolve(c), at(loc, strconv.Itoa(i)))
+	}
+}
+
+func (ps *parser) goals(n *yaml.Node, loc []string) {
+	if n.Kind != yaml.MappingNode {
+		ps.ignore(loc)
+		return
+	}
+	for _, f := range yamlx.Fields(n) {
+		k, v := f.Key, yamlx.Resolve(f.Value)
+		l := at(loc, k.Value)
+		switch k.Value {
+		case "aim":
+			ps.text(v, l)
+		case "takeaways", "show", "avoid":
+			ps.texts(v, l)
+		case "read":
+			ps.list(v, l, func(c *yaml.Node, cl []string) { ps.match(c, cl, citeRe) })
+		default:
+			ps.ignore(l)
 		}
 	}
-	return n
 }
 
-func (ps *parser) scene(n *yaml.Node) (Scene, error) {
+func (ps *parser) list(n *yaml.Node, loc []string, each func(*yaml.Node, []string)) {
+	if n.Kind != yaml.SequenceNode {
+		ps.ignore(loc)
+		return
+	}
+	for i, c := range n.Content {
+		each(yamlx.Resolve(c), at(loc, strconv.Itoa(i)))
+	}
+}
+
+func (ps *parser) sources(n *yaml.Node, loc []string) {
+	ps.list(n, loc, func(s *yaml.Node, sl []string) {
+		if s.Kind != yaml.MappingNode {
+			ps.ignore(sl)
+			return
+		}
+		for _, f := range yamlx.Fields(s) {
+			k, v := f.Key, yamlx.Resolve(f.Value)
+			l := at(sl, k.Value)
+			switch k.Value {
+			case "id":
+				ps.name(v, l)
+			case "url":
+				if !isString(v) {
+					ps.ignore(l)
+				}
+			case "commit":
+				ps.match(v, l, commitRe)
+			case "paths":
+				ps.list(v, l, func(c *yaml.Node, cl []string) { ps.match(c, cl, pathRe) })
+			default:
+				ps.ignore(l)
+			}
+		}
+	})
+}
+
+// scene reads one scene. A scene that is no mapping, or has no id, is an error and skipped, so that parsing goes on.
+func (ps *parser) scene(n *yaml.Node, loc []string) (Scene, bool) {
+	n = yamlx.Resolve(n)
 	if n.Kind != yaml.MappingNode {
-		return Scene{}, ps.errorf(n, "a scene is not a mapping")
+		ps.errorf(n, loc, true, "a scene is not a mapping")
+		return Scene{}, false
 	}
 	s := Scene{Pos: pos(n), NarrPos: pos(n)}
 	var id *yaml.Node
-	for _, f := range mapping(n) {
-		k, v := f.key, f.val
-		if !sceneKnown[k.Value] {
-			ps.warn(k, "unknown field %q ignored", k.Value)
+	for _, f := range yamlx.Fields(n) {
+		k, v := f.Key, yamlx.Resolve(f.Value)
+		if k.Kind != yaml.ScalarNode {
 			continue
 		}
+		l := at(loc, k.Value)
 		switch k.Value {
 		case "id":
 			id = v
 			if v.Kind == yaml.ScalarNode {
 				s.ID = v.Value
 			}
-		case "form":
-			s.Form = ps.text(v, k.Value)
-		case "fidelity":
-			s.Fidelity = ps.text(v, k.Value)
-			if s.Fidelity != "" && !rungs[s.Fidelity] {
-				ps.warn(v, "fidelity %q is not proxy, sketch, rendered or final; proxy applies", s.Fidelity)
-				s.Fidelity = ""
+			if v.Kind == yaml.ScalarNode && v.Value != "" && !(isString(v) && nameRe.MatchString(v.Value)) {
+				ps.ignore(l)
 			}
-		case "narration":
-			s.Narration = ps.text(v, k.Value)
-			s.NarrPos = pos(v)
-		case "voice":
-			s.Voice = ps.text(v, k.Value)
-		case "pad":
-			s.Pad = ps.pad(v)
-		case "visual":
-			switch {
-			case isNull(v):
-			case v.Kind != yaml.MappingNode:
-				ps.warn(v, "`visual` is not a mapping; it is ignored")
-			default:
-				s.visual = v
-				if err := v.Decode(&s.Visual); err != nil {
-					ps.warn(v, "`visual` does not decode (%v); it is ignored", err)
-					s.visual, s.Visual = nil, nil
+		case "form":
+			if isString(v) && forms[v.Value] {
+				s.Form = v.Value
+			} else {
+				ps.ignore(l)
+				if isString(v) {
+					s.Form = v.Value
 				}
 			}
+		case "fidelity":
+			if isString(v) && rungs[v.Value] {
+				s.Fidelity = v.Value
+			} else {
+				ps.ignore(l)
+			}
+		case "narration":
+			if ps.text(v, l) {
+				s.Narration = v.Value
+				s.NarrPos = pos(v)
+			}
+		case "voice":
+			if ps.voice(v, l) {
+				s.Voice = v.Value
+			}
+		case "pad":
+			if ps.duration(v, l) {
+				s.Pad = v.Value
+			}
+		case "cites":
+			ps.list(v, l, func(c *yaml.Node, cl []string) { ps.match(c, cl, citeRe) })
+		case "visual":
+			if v.Kind != yaml.MappingNode {
+				ps.ignore(l)
+				break
+			}
+			s.visual = v
+			if err := v.Decode(&s.Visual); err != nil {
+				ps.ignore(l)
+				s.visual, s.Visual = nil, nil
+			}
+		default:
+			ps.ignore(l)
 		}
 	}
 	if id == nil || id.Kind != yaml.ScalarNode || id.Value == "" {
-		return s, ps.errorf(n, "a scene has no `id`")
-	}
-	switch {
-	case s.Form == "":
-		ps.warn(n, "scene %q has no `form`; the generic proxy card shows it", s.ID)
-	case !forms[s.Form]:
-		ps.warn(valueOf(n, "form"), "scene %q: %q is not a known form; the generic proxy card shows it", s.ID, s.Form)
+		ps.errorf(n, loc, true, "a scene has no `id`")
+		return s, false
 	}
 	if len(strings.Fields(Speech(s.Narration))) == 0 {
-		ps.warn(narrNode(n), "scene %q has no narration to speak; it is silent and holds for its pad", s.ID)
+		ps.warn(nodeOr(yamlx.Value(n, "narration"), n), "scene %s: no narration to speak; it is silent and holds for its pad", s.ID)
 	}
-	return s, nil
+	return s, true
 }
 
-func narrNode(n *yaml.Node) *yaml.Node { return valueOf(n, "narration") }
-
-func isNull(n *yaml.Node) bool { return n.Kind == yaml.ScalarNode && n.Tag == "!!null" }
-
-// text returns a scalar's text; a mapping or a list warns and reads as empty.
-func (ps *parser) text(n *yaml.Node, name string) string {
-	switch {
-	case isNull(n):
-		return ""
-	case n.Kind != yaml.ScalarNode:
-		ps.warn(n, "`%s` is not text; it is ignored", name)
-		return ""
+func nodeOr(n, def *yaml.Node) *yaml.Node {
+	if n == nil {
+		return def
 	}
-	return n.Value
-}
-
-func (ps *parser) pad(n *yaml.Node) string {
-	s := ps.text(n, "pad")
-	if s == "" {
-		return ""
-	}
-	if _, err := parsePad(s); err != nil {
-		ps.warn(n, "pad %q is not a non-negative duration such as 0.6s; the next level's pad applies", s)
-		return ""
-	}
-	return s
+	return n
 }
 
 func parsePad(s string) (time.Duration, error) {
@@ -403,3 +572,14 @@ func splitPath(path string) []string {
 
 // CueRe returns the expression that matches a `[[cue]]` marker.
 func CueRe() *regexp.Regexp { return cueRe }
+
+type field struct{ key, val *yaml.Node }
+
+// mapping returns a mapping's effective entries, merge keys applied.
+func mapping(n *yaml.Node) []field {
+	var fs []field
+	for _, f := range yamlx.Fields(n) {
+		fs = append(fs, field{f.Key, yamlx.Resolve(f.Value)})
+	}
+	return fs
+}

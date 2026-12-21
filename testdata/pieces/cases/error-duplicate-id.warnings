@@ -1,1 +1,1 @@
-error: error-duplicate-id.yaml:9:5: scene id "a" repeats the scene at error-duplicate-id.yaml:3:5
+error-duplicate-id.yaml:9:9: error: scene id "a" repeats the scene at error-duplicate-id.yaml:3:5

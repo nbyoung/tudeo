@@ -1,2 +1,3 @@
 unknown-fields.yaml:2:1: warning: unknown field "colour" ignored
-unknown-fields.yaml:6:5: warning: unknown field "mood" ignored
+unknown-fields.yaml:6:5: warning: scene a: unknown field "mood" ignored
+unknown-fields.yaml:8:27: warning: scene a: visual: unknown field "nope" ignored

@@ -1,1 +1,1 @@
-error: error-no-scenes.yaml:1:1: the piece has no `scenes`
+error-no-scenes.yaml:1:1: error: the piece has no `scenes`

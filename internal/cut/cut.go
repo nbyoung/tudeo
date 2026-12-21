@@ -224,9 +224,6 @@ func (r *run) plan(ctx context.Context, ws workspace.Workspace, series workspace
 		pl.scene = scene.Scene{ID: sc.ID, Form: sc.Form, Fidelity: fid, Visual: sc.Visual, Dir: pieceDir, Index: i, Count: len(r.p.Scenes)}
 		pl.rend, pl.delivers = scene.Lookup(sc.Form, fid, r.usable)
 		r.warnUnavailable(sc, fid, pl.delivers, unavailable)
-		for _, path := range scene.Unknown(pl.scene) {
-			r.warn(sc.VisualPos(path), "scene %q: unknown field %q in its visual ignored", sc.ID, path)
-		}
 		rendKey, err := pl.rend.Key(ctx, pl.scene, r.env(""))
 		if err != nil {
 			return fmt.Errorf("scene %s: %w", sc.ID, err)

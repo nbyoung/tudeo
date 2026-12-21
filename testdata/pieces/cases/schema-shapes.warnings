@@ -1,0 +1,8 @@
+schema-shapes.yaml:1:8: warning: piece: "Schema_Shapes" is not a name of lower-case letters, digits and hyphens; the file's base name names the cut
+schema-shapes.yaml:2:11: warning: estimate: "soon" is not a duration such as 0.6s; it is ignored
+schema-shapes.yaml:4:22: warning: sources[0].commit: "1234567" is not a commit of 7 to 40 hexadecimal digits; tudeo check measures no drift for it; quote it: '1234567'
+schema-shapes.yaml:4:39: warning: sources[0].paths[0]: "/abs" is not a relative path without wildcards; it is ignored
+schema-shapes.yaml:9:28: warning: scene a: visual: unknown field "size" ignored
+schema-shapes.yaml:10:13: warning: scene a: cites[0]: no path docs/a.md (the paths of source s)
+schema-shapes.yaml:10:26: warning: scene a: cites[1]: no source nobody (the piece's sources)
+schema-shapes.yaml:12:11: warning: scene b: form: "diagram" is not one of text, terminal-static, terminal-interactive, vector, screen-capture, photograph, video; the generic proxy card shows the scene
