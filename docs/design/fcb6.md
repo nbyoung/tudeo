@@ -42,6 +42,9 @@ Every package stays under `internal/`: the form renderers live in this module, s
 
 ### D1. The scene renderer seam
 
+> **Amended by S19 (2026-12-21).** `Scene` gains `Bookend`, true for the first and the last scene of the piece, and
+> holds no other position.
+
 ```go
 // Package scene defines the seam between a cut and the renderers of the visual forms.
 package scene
@@ -839,3 +842,13 @@ no form records capture takes. The owner rules on 2026-12-21:
   since the screen-capture form reads no media. A later recording of a desktop application is a file the scene names
   under the piece's media directory, resolved as d28b resolves a clip (6ad6 M4, M6). The takes directory holds
   narration takes alone.
+
+## Amendment at the text scenes' design (2026-12-21)
+
+The review of 38b5's design finds that the lockup rule needs to know whether a scene opens or closes the piece, and that
+the functional prototype added `Index` and `Count` to `Scene` without a ruling. The owner rules on 2026-12-21:
+
+- **S19, the bookend.** `Scene` gains `Bookend bool`, true for the first and the last scene of the piece, and
+  `Index` and `Count` go. A renderer learns whether its scene ends the piece and nothing more, so, as for the proxy
+  header (Q3), a scene's position reaches no picture and a reordering of the middle scenes changes no renderer's input.
+  The cut sets the field; 38b5's implementation lands the change.

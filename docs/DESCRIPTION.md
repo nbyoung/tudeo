@@ -820,3 +820,14 @@ the audit's scope (the rulings at the narration takes' design).
 |---|---|---|
 | Q1 | The grain at which a dismissal's evidence changes | The passage: evidence has changed when the text of its lines at its commit, trailing whitespace trimmed, no longer occurs as a contiguous run of lines in the file at the new read commit. An edit elsewhere in the file, or a move within it, leaves a dismissal standing; a reworded or deleted passage lapses it. The computed cause and the `--status` flag follow the same rule |
 
+### Rulings at the text scenes' design
+
+The author ruled the questions that the text scenes' design ([`docs/design/38b5.md`](design/38b5.md)) raised, on
+2026-12-21, each as recommended, and with Q2 the Tableaux series' mockup's M4. Accepting the design accepts its
+amendments to other designs, A1 to A5.
+
+| # | Question | Ruling |
+|---|---|---|
+| Q1 | The bookend in the seam | Seam amendment S19: `Scene.Bookend`, true for the first and the last scene, replaces `Index` and `Count`, so a scene's position reaches no picture. The fcb6 design states S19 |
+| Q2 | A lockup's colours on a dark ground | The series commits a lockup drawn for its theme's ground, with a comment naming its source, and `logo.lockup` names it; `tudeo` draws the file as it is, with no rewriting of its CSS and no lockup per ground. The Tableaux series keeps its derived dark lockup until the Tableaux brand publishes one of its own, which the series then copies |
+
