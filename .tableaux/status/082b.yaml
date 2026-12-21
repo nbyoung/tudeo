@@ -1,5 +1,4 @@
 # status/082b.yaml
-gate: function
+gate: design
 state: nominal
-reason: review
-note: The design in docs/design/082b.md awaits review; it asks Q1 and Q2
+note: Q1 (a) as S20, Q2 (a) Tudeo Mono (558a201); the owner reviewed the design in 6e07624
