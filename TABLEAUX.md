@@ -12,7 +12,7 @@ Legend: `tabloio gates`.
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -35,7 +35,7 @@ Legend: `tabloio gates`.
 | `a214` | 2026-12-20 | internal/theme implements docs/design/a214.md D1 to D17; tests T1 to T24 pass |  |
 | `8f24` | 2026-12-21 | Q1 (a), pace measured once per voice (d76aabe); the owner reviewed the design in 4a8aab9 |  |
 | `38b5` | 2026-12-21 | Q1 (a) as S19, Q2 (a) with the series' M4 (ed8dd3b); the owner reviewed the design in 34f9ce0 |  |
-| `082b` | 2026-12-20 | The design in docs/design/082b.md awaits review; it asks Q1 and Q2 |  |
+| `082b` | 2026-12-21 | Q1 (a) as S20, Q2 (a) Tudeo Mono (558a201); the owner reviewed the design in 6e07624 |  |
 | `0ed2` | 2026-12-21 | Q1 to Q3 (a), D9's helper shared with 38b5 (bb05fa7); the owner reviewed the design in 6143aaa |  |
 | `6ad6` | 2026-12-21 | Q1 (a) as a fixed setting, Q2 (a) as S18 (1f172da); the owner reviewed the design in 2378906 |  |
 | `d28b` `6e8c` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
