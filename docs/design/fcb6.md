@@ -452,6 +452,10 @@ visual fields, the error on a bad pad, the serial loop, and the tie between the 
 
 ### Execution environments
 
+> **Amended by the owner (2026-12-21).** The native host may be Debian 13 or a derivative, as platform support's
+> rulings state: the author's native host runs Linux Mint 22.3, whose `ffmpeg` is 6.1.1, the version on which CI's
+> `ubuntu-latest` already runs every test. The integrate gate runs there.
+
 Debian 13 on amd64, natively and under WSL2. The cut needs no display, so WSLg plays no part. Tools: `ffmpeg` as Debian 13 ships
 it, with `libx264` and `libfreetype` (7.1.5 runs the demonstration; earlier versions are untested) and a synthesiser
 reachable by the template (Piper, `piper-tts` 1.9.1, runs the demonstration). Building needs Go 1.27. CI runs the
