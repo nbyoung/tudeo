@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"sort"
 	"strings"
@@ -115,9 +116,10 @@ func sentinelPaths(v any, path string) []string {
 	return out
 }
 
-// T8 (registry): every form that has a renderer is in the one list of forms, the theme swatch's demonstration aside.
+// T8 (registry): every form that has a renderer is in the one list of forms; with a214's T24, the theme swatch is not
+// registered and `tudeo theme` is an unknown command.
 func TestRegistryFormsAreListed(t *testing.T) {
-	listed := map[string]bool{"theme-swatch": true} // `tudeo theme --swatch` draws it; no piece names it
+	listed := map[string]bool{}
 	for _, f := range lang.Forms {
 		listed[f] = true
 	}
@@ -125,5 +127,21 @@ func TestRegistryFormsAreListed(t *testing.T) {
 		if !listed[f] {
 			t.Errorf("a renderer serves %q, which lang.Forms lacks", f)
 		}
+	}
+}
+
+// T24: no `theme-swatch` form is registered, and `tudeo theme` is an unknown command (a214 Q1 (a)).
+func TestT24NoSwatch(t *testing.T) {
+	for _, f := range scene.Forms() {
+		if f == "theme-swatch" {
+			t.Error("the swatch form is registered")
+		}
+	}
+	var out, errb bytes.Buffer
+	if code := run([]string{"theme", "."}, &out, &errb); code != exitUsage || !strings.Contains(errb.String(), `unknown command "theme"`) {
+		t.Errorf("tudeo theme = %d\n%s", code, errb.String())
+	}
+	if strings.Contains(usage, "tudeo theme") {
+		t.Error("the usage names tudeo theme")
 	}
 }
