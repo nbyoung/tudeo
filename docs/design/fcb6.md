@@ -175,6 +175,9 @@ renders nothing (D8, Q3).
 mapping where text belongs, warns and is ignored; a number or a Boolean reads as its text. A text scene without a
 heading and points, or a form with nothing to show, shows its id and warns that the scene has no visual.
 
+> **Amended by S16 (2026-12-20).** The generic row reads `source` only where the form's schema names it, and the
+> schemas, not `Check`, report unknown fields to the author.
+
 ### D5. Fonts and layout
 
 `internal/fonts` embeds DejaVu Sans and DejaVu Sans Mono 2.37 (`go:embed`, 1.1 MB), unmodified, taken from the
@@ -693,7 +696,8 @@ type SourceFunc func(n narrate.Narration, warn func(msg string)) narrate.Source
 - **S1, unknown fields.** The cut warns of a field in the visual block that no renderer serving the form knows: a
   field is unknown when every renderer from `Renderers` returns it from `Check`. A scene at proxy fidelity that already
   states a sketch renderer's fields draws no warning, and no form task extends the proxy renderer's known fields. The
-  per-form schemas of 6d63 replace this rule when they land (A1, 6d63 M6). Settles 082b's and 38b5's request.
+  per-form schemas of 6d63 replace this rule when they land (A1, 6d63 M6). Settles 082b's and 38b5's request. S16 makes
+  that replacement.
 - **S2, availability.** A renderer that implements `Prober` is probed once per cut, before planning. `Lookup` skips a
   renderer whose probe fails, so its scenes go to the next lower fidelity, not straight to proxy, and the cut warns
   once per renderer, naming the form and the fidelity its scenes get. `tudeo doctor` (6e8c) reports from the same
@@ -805,3 +809,10 @@ cut burns in no captions and that every scene has the whole frame:
   captions toggle go; a theme's margin measures from the whole frame. `piece.Speech` still feeds the synthesiser, and
   `tudeo publish` (043c) still writes WebVTT and the transcript. The code change lands with fcb6's next gate, before
   unit; 6d63's schema drops `captions`, and a214's slot list drops the caption slots.
+- **S16, the schemas own the known fields.** The per-form schemas of 6d63 replace S1's rule (6d63 D13, ruled
+  2026-12-20). The schema of each scene's form, inside the piece schema, reports a visual block's unknown fields in
+  `tudeo check` and `tudeo cut` alike; the cut stops calling `scene.Unknown`, which goes. D4's generic row reads
+  `describe` for every form outside text and the terminals, and `source` only where the form's schema names it, so a
+  screen-capture card reads `describe` alone (6ad6 M2). `Renderer.Check` keeps its signature; its result serves only
+  the test that keeps each renderer's fields within its form's schema and the renderers together equal to it (6d63
+  T7), and no longer reaches the cut's output.

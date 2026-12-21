@@ -750,3 +750,15 @@ record.
 | — | The subject's address | A piece's closing card may show the public address of the subject it cites; sample identities govern the demonstration repository and sessions |
 | — | The bold face | Upstream DejaVu Sans Bold 2.37, from the release that supplies the embedded regular and mono faces; a distribution's rebuilt files differ |
 | — | Emoji images through `dot` and `ffmpeg` | Each image file starts with an XML declaration, which `dot` needs; an HTML-like label scales the image in a fixed cell; after layout, each image reference becomes an inline data URI, since `ffmpeg`'s SVG decoder loads no referenced image |
+
+### Rulings at the languages' design
+
+The author ruled the questions that the languages' design ([`docs/design/6d63.md`](design/6d63.md)) raised, on
+2026-12-20, each as the design recommends.
+
+| # | Question | Ruling |
+|---|---|---|
+| Q1 | The schemas' address | Each `$id`, and the URL each modeline names, is the raw file on `main`: `https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/<name>.schema.json`. A later move costs one search-and-replace in each workspace's modelines, which `tudeo migrate` can make with a language's rise |
+| Q2 | When `tudeo migrate` arrives | Its contract stands now (D22); the command and its first migration arrive with language 2. Until then nothing edits the YAML |
+| Q3 | The baseline that drift counts from | The cited commit, always. Each drift line names the last audit and says when that audit read the tip's content; the line persists until the author pastes the citation that `tudeo audit --record` prints |
+| Q4 | Seam amendment S16 | The proxy card's generic row reads `source` only where the form's schema names it; the schemas report unknown fields in `tudeo check` and `tudeo cut` alike, so `scene.Unknown` goes; `Renderer.Check` keeps its signature and feeds the renderers' agreement test (T7) alone. The fcb6 design states S16 |
