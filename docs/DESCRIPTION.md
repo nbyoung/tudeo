@@ -844,3 +844,13 @@ Accepting the design accepts its amendments to other designs, A1 to A6.
 | Q3 | How the contrast floor reaches a source's own colours | The source's author keeps it: the refinement brief asks for literal colours that meet the theme's floor against their ground and labels clear of shading, the series fixes the task tree, and the validate gate measures every label on the still. The renderer measures nothing more |
 | — | The shared SVG helper | 0ed2 D9's: `media.SVG`, `DrawSVG(ctx, s, out)` and `SVGExtent`, which draw the ground inside the document. The text scenes' `SVGBox`, `ReadSVGBox` and `DrawSVG` signature (38b5 D11) yield to it; a lockup draws with `Canvas` the lockup's size and `At` the whole canvas. The first of 38b5 and 0ed2 to reach implementation lands it |
 
+### Rulings at the terminal scenes' design
+
+The author ruled the questions that the terminal scenes' design ([`docs/design/082b.md`](design/082b.md)) raised, on
+2026-12-21, each as recommended. Accepting the design accepts its amendments to other designs, A1 to A5.
+
+| # | Question | Ruling |
+|---|---|---|
+| Q1 | Seam amendment S20 | `Scene.Sources` does not land with 082b: it arrives with the first renderer that reads a cited source, with S5's meaning unchanged. The fcb6 design states S20 |
+| Q2 | How the face is guaranteed | `tudeo` installs a copy of the embedded DejaVu Sans Mono whose name records read `Tudeo Mono`, which no host font bears, with the fonts' licence beside it, and every tape names that family. The copy differs from the upstream file in its name records and checksums alone, as the Bitstream Vera licence's renaming rule allows; the embedded bytes stay upstream's |
+

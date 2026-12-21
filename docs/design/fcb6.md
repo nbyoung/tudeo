@@ -745,7 +745,7 @@ type SourceFunc func(n narrate.Narration, warn func(msg string)) narrate.Source
   `Renderers` and S1's check, S8's key, S9's stored warnings, S10's warning function, and S12's visual cache. The
   rest arrives with the task that defines its content: `Env.Theme` with a214, `Env.Media` and `media_root` with the
   first of 043c, 6ad6 and d28b to reach implementation, `Scene.Sources` with 082b, and `Output.Sound` with d28b. S18
-  takes 6ad6 out of the `Env.Media` clause.
+  takes 6ad6 out of the `Env.Media` clause, and S20 withdraws `Scene.Sources` from 082b.
 - **S12, the visual cache.** The cut caches each rendered visual apart from its segment, under a visual key: the
   scene's form, the visual block, the renderer's name and key, the fidelity it delivers, the fonts' digest, and the
   `Timing` only when the renderer's `Timed` returns true. The segment key holds the visual key in place of those
@@ -852,3 +852,11 @@ the functional prototype added `Index` and `Count` to `Scene` without a ruling. 
   `Index` and `Count` go. A renderer learns whether its scene ends the piece and nothing more, so, as for the proxy
   header (Q3), a scene's position reaches no picture and a reordering of the middle scenes changes no renderer's input.
   The cut sets the field; 38b5's implementation lands the change.
+
+## Amendment at the terminal scenes' design (2026-12-21)
+
+The review of 082b's design finds that no terminal renderer reads a cited source, since the terminal scenes' rulings
+forbid a session cloned at the cited commit and keep commits out of the key. The owner rules on 2026-12-21:
+
+- **S20, `Scene.Sources` waits for a reader.** S11's assignment of `Scene.Sources` to 082b goes. The field arrives with
+  the first renderer that reads a cited source, with S5's meaning unchanged.
