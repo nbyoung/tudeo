@@ -799,3 +799,14 @@ raised, on 2026-12-21, each as recommended. Accepting the design accepts its ame
 | Q1 | The page's colour scheme | A fixed browser setting, not a scheme option: the renderer always passes `--force-dark-mode`, which asks the page for its dark scheme, and no field or theme slot chooses. A page that ignores the request shows its own look, as a recording does, since a capture shows its subject as it is. Following the theme and a scene field are withdrawn, not deferred |
 | Q2 | A recording's place, and the capture takes | No capture takes: seam amendment S18, ruled with the narration takes' design's Q3, which the fcb6 design states |
 
+### Rulings at the extraction brief's design
+
+The author ruled the question that the extraction brief's design ([`docs/design/8f24.md`](design/8f24.md)) raised, on
+2026-12-21, as recommended. Accepting the design accepts its amendments to other designs, A1 to A7. A4 changes what
+`workspace.Series` takes, a piece's name and stated series, where the visual motifs' design (a214 D11) changed what it
+returns; the two compose, and 8f24's implementation makes A4's change.
+
+| # | Question | Ruling |
+|---|---|---|
+| Q1 | How the budget learns the voice's pace | One synthesis of the embedded passage of about 120 words, at the first brief in a voice, timed with `ffprobe` and cached per voice and template under `cuts/.cache/pace/`; where the synthesiser or `ffprobe` is missing or fails, 140 words a minute with a warning |
+
