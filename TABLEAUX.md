@@ -30,7 +30,7 @@ Legend: `tabloio gates`.
 | Rows | Date | Note | From |
 |---|---|---|---|
 | `2576` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings | rolled up from `d28b` Photograph and video scenes |
-| `fcb6` | 2026-12-19 | Integrate waits for a native Debian 13 host with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2, an environment the design defines (owner, 2026-12-19) |  |
+| `fcb6` | 2026-12-21 | Integrate waits for the native host, Debian 13 or a derivative (Linux Mint 22.3 accepted, owner 2026-12-21), with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2 |  |
 | `6d63` | 2026-12-20 | T1 to T27 pass on Debian 13 under WSL2 with ffmpeg, git and dot present; tudeo check of the Tableaux workspace passes online and offline; the takes schema now states D10 |  |
 | `a214` | 2026-12-20 | internal/theme implements docs/design/a214.md D1 to D17; tests T1 to T24 pass |  |
 | `8f24` | 2026-12-21 | Q1 (a), pace measured once per voice (d76aabe); the owner reviewed the design in 4a8aab9 |  |
