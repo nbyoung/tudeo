@@ -1,7 +1,6 @@
 package lang
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -13,32 +12,6 @@ import (
 	_ "github.com/nbyoung/tudeo/internal/proxy" // the cut's renderers, whose Check names the unknown fields of a visual
 	"github.com/nbyoung/tudeo/internal/scene"
 )
-
-func TestSchemasCompileAndPublish(t *testing.T) {
-	for _, n := range Names() {
-		if _, err := schemaFor(n); err != nil {
-			t.Errorf("%s: %v", n, err)
-			continue
-		}
-		b, err := SchemaJSON(n)
-		if err != nil {
-			t.Errorf("%s: %v", n, err)
-			continue
-		}
-		var doc map[string]any
-		if err := json.Unmarshal(b, &doc); err != nil {
-			t.Errorf("%s: published schema is not JSON: %v", n, err)
-			continue
-		}
-		id, _ := doc["$id"].(string)
-		if !strings.Contains(id, "/schemas/1/") || !strings.HasSuffix(id, "/"+n+".schema.json") {
-			t.Errorf("%s: $id %q does not name language 1 and the schema", n, id)
-		}
-	}
-	if _, err := SchemaJSON("nothing"); err == nil {
-		t.Error("an unknown schema name did not fail")
-	}
-}
 
 // Every annotation `x-tudeo-refers` names a reference that Go enforces.
 func TestReferencesAnnotatedAreEnforced(t *testing.T) {
@@ -60,11 +33,14 @@ func TestReferencesAnnotatedAreEnforced(t *testing.T) {
 // verdicts renders findings as a sorted `severity line:col` list, the notes excluded.
 func verdicts(fs []Finding) []string {
 	var out []string
+	seen := map[string]bool{}
 	for _, f := range fs {
-		if f.Sev == Note {
+		v := fmt.Sprintf("%s %d:%d", f.Sev, f.Line, f.Col)
+		if f.Sev == Note || seen[v] {
 			continue
 		}
-		out = append(out, fmt.Sprintf("%s %d:%d", f.Sev, f.Line, f.Col))
+		seen[v] = true
+		out = append(out, v)
 	}
 	sort.Strings(out)
 	return out

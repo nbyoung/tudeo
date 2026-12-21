@@ -1,0 +1,45 @@
+# Tudeo language 1: an audit's findings file, which `tudeo audit --record` reads (3fac M3).
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/findings.schema.json
+title: Tudeo audit findings
+type: object
+required: [piece, brief, model]
+properties:
+  piece: { type: string }
+  brief: { type: string }
+  model: { type: string }
+  sources:
+    type: array
+    items:
+      type: object
+      required: [id, read, paths]
+      properties:
+        id: { $ref: common.schema.json#/$defs/name }
+        cited: { type: string, pattern: '^[0-9a-f]+$', x-tudeo-expect: hexadecimal digits }
+        read: { type: string, pattern: '^[0-9a-f]+$', x-tudeo-expect: hexadecimal digits }
+        paths: { type: array, items: { $ref: common.schema.json#/$defs/path } }
+  findings:
+    type: array
+    items:
+      type: object
+      required: [where, kind, claim]
+      properties:
+        where:
+          anyOf:
+            - $ref: common.schema.json#/$defs/name
+            - { type: array, items: { $ref: common.schema.json#/$defs/name } }
+          x-tudeo-expect: a scene id or a list of scene ids
+        kind: { enum: [contradicted, changed, tip-only, unsupported, uncited, imprecise] }
+        claim: { type: string }
+        evidence:
+          type: array
+          items:
+            type: object
+            properties:
+              source: { type: string }
+              commit: { type: string }
+              path: { type: string }
+              lines: { type: string, pattern: '^[0-9]+-[0-9]+$', x-tudeo-expect: a line range such as 3-9 }
+        note: { type: string }
+        suggestion: { type: string }
+  notes: { type: string }

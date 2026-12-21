@@ -18,21 +18,33 @@ type Workspace struct {
 	Programme bool // Root holds programme.yaml
 }
 
+// FindRoot returns the nearest directory, from dir upward, that holds programme.yaml (fcb6 D2). It serves tudeo check,
+// tudeo init and Find.
+func FindRoot(dir string) (string, bool) {
+	dir, err := filepath.Abs(dir)
+	if err != nil {
+		return "", false
+	}
+	for {
+		if st, err := os.Stat(filepath.Join(dir, "programme.yaml")); err == nil && !st.IsDir() {
+			return dir, true
+		}
+		up := filepath.Dir(dir)
+		if up == dir {
+			return "", false
+		}
+		dir = up
+	}
+}
+
 // Find returns the workspace of the piece at piecePath: the nearest directory, from the piece file's own directory
 // upward, that holds programme.yaml. Without one, cwd is the root (D2).
 func Find(piecePath, cwd string) (Workspace, error) {
 	if !filepath.IsAbs(piecePath) {
 		piecePath = filepath.Join(cwd, piecePath)
 	}
-	for dir := filepath.Dir(filepath.Clean(piecePath)); ; {
-		if st, err := os.Stat(filepath.Join(dir, "programme.yaml")); err == nil && !st.IsDir() {
-			return Workspace{Root: dir, Programme: true}, nil
-		}
-		up := filepath.Dir(dir)
-		if up == dir {
-			break
-		}
-		dir = up
+	if root, ok := FindRoot(filepath.Dir(filepath.Clean(piecePath))); ok {
+		return Workspace{Root: root, Programme: true}, nil
 	}
 	return Workspace{Root: cwd}, nil
 }

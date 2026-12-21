@@ -1,0 +1,17 @@
+# Tudeo language 1: the visual block of a photograph scene.
+#
+# 6d63 writes the first version from the fields the form's rulings and prototype use; d28b extends it by optional fields
+# in the same change as its renderer, and the test of D13 keeps the renderers equal to it (M6). A field that this schema
+# knows never warns, whichever fidelity the scene requests.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/visual/photograph.schema.json
+title: Tudeo photograph visual
+type: object
+x-tudeo-expect: a mapping
+additionalProperties: false
+properties:
+  describe: { $ref: ../common.schema.json#/$defs/text }
+  source:
+    $ref: ../common.schema.json#/$defs/path
+    x-tudeo-file: media
+    description: A file under the media directory.

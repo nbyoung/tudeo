@@ -8,6 +8,7 @@ import (
 
 	"github.com/nbyoung/tudeo/internal/config"
 	"github.com/nbyoung/tudeo/internal/lang"
+	"github.com/nbyoung/tudeo/internal/workspace"
 )
 
 const checkUsage = "usage: tudeo check [--strict] [--offline] [file ...]"
@@ -40,7 +41,7 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		abs, _ := filepath.Abs(files[0])
 		start = filepath.Dir(abs)
 	}
-	root, ok := lang.FindRoot(start)
+	root, ok := workspace.FindRoot(start)
 	var rep lang.Report
 	switch {
 	case ok:

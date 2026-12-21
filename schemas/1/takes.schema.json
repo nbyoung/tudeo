@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/takes.schema.json",
+  "title": "Tudeo takes record",
+  "type": "object",
+  "required": [
+    "piece"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "piece": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "scenes": {
+      "type": "object",
+      "x-tudeo-expect": "a mapping from scene ids to entries",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "x-tudeo-expect": "a takes entry",
+        "additionalProperties": false,
+        "properties": {
+          "take": {
+            "type": "string",
+            "pattern": "^[^/]+\\.[0-9]+\\.[A-Za-z0-9]+$",
+            "x-tudeo-expect": "a take's file name such as intro.1.wav"
+          },
+          "text": {
+            "type": "string"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "rebound": {
+            "type": "boolean"
+          },
+          "final": {
+            "type": "boolean"
+          },
+          "voice": {
+            "$ref": "common.schema.json#/$defs/voice"
+          }
+        },
+        "dependentRequired": {
+          "text": [
+            "take"
+          ],
+          "pinned": [
+            "take"
+          ],
+          "rebound": [
+            "take"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "voice"
+              ]
+            },
+            "then": {
+              "required": [
+                "final"
+              ],
+              "properties": {
+                "final": {
+                  "const": true
+                }
+              },
+              "not": {
+                "required": [
+                  "take"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

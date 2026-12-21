@@ -8,8 +8,6 @@ package lang
 
 import (
 	"bytes"
-	"embed"
-	"encoding/json"
 	"fmt"
 	"io/fs"
 	"path"
@@ -17,15 +15,14 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/nbyoung/tudeo/internal/yamlx"
+	"github.com/nbyoung/tudeo/schemas"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 	"gopkg.in/yaml.v3"
 )
 
 // Version is the language version this build reads (M2).
 const Version = 1
-
-//go:embed schemas/1
-var schemaFS embed.FS
 
 // Kind names a kind of file.
 type Kind string
@@ -45,48 +42,38 @@ const (
 // Forms lists the visual forms, one visual schema each (M6).
 var Forms = []string{"text", "terminal-static", "terminal-interactive", "vector", "screen-capture", "photograph", "video"}
 
-// Names returns the names of the embedded schemas in order: the kinds, then `visual/<form>`.
+// Names returns the schema names in the order tudeo schema lists them (D21).
 func Names() []string {
-	out := []string{"programme", "brand", "theme", "series", "piece", "audit", "takes", "config"}
+	out := []string{"programme", "series", "piece", "brand", "theme", "audit", "takes", "findings", "config", "common"}
 	for _, f := range Forms {
 		out = append(out, "visual/"+f)
 	}
 	return out
 }
 
-// SchemaYAML returns an embedded schema as written, in YAML.
+// SchemaYAML returns a schema as written, in YAML.
 func SchemaYAML(name string) ([]byte, error) {
-	b, err := schemaFS.ReadFile("schemas/1/" + name + ".schema.yaml")
+	b, err := schemas.FS.ReadFile("1/" + name + ".schema.yaml")
 	if err != nil {
 		return nil, fmt.Errorf("no schema %q in language %d", name, Version)
 	}
 	return b, nil
 }
 
-// SchemaJSON returns an embedded schema as published, in indented JSON.
+// SchemaJSON returns a schema as published (D1): indented by two spaces, keys in the order the YAML writes them, with
+// a final newline.
 func SchemaJSON(name string) ([]byte, error) {
 	b, err := SchemaYAML(name)
 	if err != nil {
 		return nil, err
 	}
-	doc, err := toJSONValue(b)
-	if err != nil {
-		return nil, err
-	}
-	return json.MarshalIndent(doc, "", "  ")
-}
-
-func toJSONValue(yamlData []byte) (any, error) {
-	var v any
-	if err := yaml.Unmarshal(yamlData, &v); err != nil {
-		return nil, err
-	}
-	return v, nil
+	return yamlx.JSON(b)
 }
 
 var (
 	compileOnce sync.Once
 	compiled    map[string]*jsonschema.Schema
+	rawDocs     map[string]any // each schema as published, by its $id
 	compileErr  error
 )
 
@@ -112,6 +99,10 @@ func schemaFor(name string) (*jsonschema.Schema, error) {
 				compileErr = fmt.Errorf("schema %s: $id %q does not name language %d", n, id, Version)
 				return
 			}
+			if rawDocs == nil {
+				rawDocs = map[string]any{}
+			}
+			rawDocs[id] = doc
 			if err := c.AddResource(id, doc); err != nil {
 				compileErr = fmt.Errorf("schema %s: %w", n, err)
 				return
@@ -141,11 +132,11 @@ func schemaFor(name string) (*jsonschema.Schema, error) {
 // refersValues returns every `x-tudeo-refers` annotation of the embedded schemas, sorted and without repeats.
 func refersValues() ([]string, error) {
 	seen := map[string]bool{}
-	err := fs.WalkDir(schemaFS, "schemas/1", func(p string, d fs.DirEntry, err error) error {
+	err := fs.WalkDir(schemas.FS, "1", func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || path.Ext(p) != ".yaml" {
 			return err
 		}
-		b, _ := schemaFS.ReadFile(p)
+		b, _ := schemas.FS.ReadFile(p)
 		var v any
 		if err := yaml.Unmarshal(b, &v); err != nil {
 			return err

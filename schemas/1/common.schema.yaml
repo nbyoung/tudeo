@@ -1,0 +1,56 @@
+# Tudeo language 1: the definitions that the other schemas share. It describes no file.
+#
+# `x-tudeo-expect` states what a value must be, as a noun phrase; `x-tudeo-effect` states what the cut does when it
+# is not; `x-tudeo-refers` and `x-tudeo-file` mark a reference to another file and a path to a file (D3). A validator
+# ignores them. Every pattern stays within the syntax that ECMA-262 and Go's RE2 read alike.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/common.schema.json
+title: Tudeo common definitions
+$defs:
+  name:
+    type: string
+    pattern: '^[a-z0-9][a-z0-9-]{0,62}$'
+    x-tudeo-expect: a name of lower-case letters, digits and hyphens
+  text:
+    type: [string, number, boolean]
+    x-tudeo-expect: text
+  texts:
+    type: array
+    items: { $ref: "#/$defs/text" }
+    x-tudeo-expect: a list of text
+  duration:
+    type: string
+    pattern: '^([0-9]+(\.[0-9]+)?(ms|s|m|h))+$'
+    x-tudeo-expect: a duration such as 0.6s
+  commit:
+    type: string
+    pattern: '^[0-9a-f]{7,40}$'
+    x-tudeo-expect: a commit of 7 to 40 hexadecimal digits
+  ref:
+    type: string
+    pattern: '^[^\s~^:?*\[\\]+$'
+    x-tudeo-expect: a branch or tag of the source
+  path:
+    type: string
+    pattern: '^[^/#*?\[][^#*?\[]*$'
+    x-tudeo-expect: a relative path without wildcards
+  cite:
+    type: string
+    pattern: '^[a-z0-9][a-z0-9-]*:[^/#*?\[][^#*?\[]*(#.*)?$'
+    x-tudeo-expect: "<source>:<path>, with an optional #anchor"
+  voice:
+    type: string
+    minLength: 1
+    x-tudeo-expect: a voice name
+  colour:
+    type: string
+    pattern: '^#[0-9A-Fa-f]{6}$'
+    x-tudeo-expect: a colour such as #1E2430
+  prompt:
+    type: string
+    pattern: '^[a-z]+/[0-9]+$'
+    x-tudeo-expect: a prompt version such as extract/1
+  envname:
+    type: string
+    pattern: '^[A-Za-z_][A-Za-z0-9_]*$'
+    x-tudeo-expect: an environment variable's name

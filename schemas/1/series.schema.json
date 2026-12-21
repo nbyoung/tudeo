@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/series.schema.json",
+  "title": "Tudeo series",
+  "type": "object",
+  "required": [
+    "series",
+    "theme"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "series": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "theme": {
+      "$ref": "common.schema.json#/$defs/name",
+      "x-tudeo-refers": "theme",
+      "x-tudeo-effect": "every scene takes the default theme",
+      "description": "The theme of every piece in the series."
+    },
+    "voice": {
+      "$ref": "common.schema.json#/$defs/voice",
+      "description": "The series' voice (M7)."
+    },
+    "audience": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "Whom the series addresses."
+    },
+    "thread": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "The thread through its pieces."
+    },
+    "style": {
+      "$ref": "common.schema.json#/$defs/path",
+      "x-tudeo-file": "workspace",
+      "description": "The series' house style, such as STYLE.md; it replaces the programme's."
+    },
+    "media": {
+      "$ref": "common.schema.json#/$defs/name",
+      "description": "The series' media directory, between the piece's and the programme's."
+    },
+    "pieces": {
+      "type": "array",
+      "x-tudeo-expect": "a list of piece names",
+      "description": "The pieces in viewing order.",
+      "items": {
+        "$ref": "common.schema.json#/$defs/name",
+        "x-tudeo-refers": "piece"
+      }
+    }
+  }
+}

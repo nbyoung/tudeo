@@ -1,0 +1,60 @@
+# Tudeo language 1: a programme, in programme.yaml at the workspace's root.
+#
+# Its presence marks the workspace root (fcb6 D2), and its `language` governs every file of the workspace (M2). Go, not
+# this schema, reports a language it does not read, as an error (D22).
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/programme.schema.json
+title: Tudeo programme
+type: object
+required: [programme, language]
+additionalProperties: false
+patternProperties:
+  "^x-": {}
+properties:
+  programme:
+    $ref: common.schema.json#/$defs/name
+    description: The programme's name; the default media directory (S6).
+  language:
+    const: 1
+    x-tudeo-expect: the language 1
+    description: >
+      The language version of every file in the workspace. Language 1 grows only by optional fields; a field that
+      changes meaning or becomes required raises it.
+  title: { $ref: common.schema.json#/$defs/text }
+  brand:
+    $ref: common.schema.json#/$defs/name
+    x-tudeo-refers: brand
+    x-tudeo-effect: the programme has no brand
+    description: The programme's one brand, in motifs/<brand>.brand.yaml (DESCRIPTION.md § 6).
+  sources:
+    type: array
+    x-tudeo-expect: a list of sources
+    description: The Git repositories the pieces cite.
+    items:
+      type: object
+      required: [id, url]
+      additionalProperties: false
+      properties:
+        id: { $ref: common.schema.json#/$defs/name }
+        url:
+          type: string
+          minLength: 1
+          x-tudeo-expect: a Git remote
+          description: A Git remote that `git fetch` reads under the user's own credentials without prompting.
+        ref:
+          $ref: common.schema.json#/$defs/ref
+          description: The branch or tag from which `tudeo brief extract` pins the source; absent, the trunk.
+  series:
+    type: array
+    x-tudeo-expect: a list of series names
+    description: The programme's series in order; each is series/<name>.yaml.
+    items:
+      $ref: common.schema.json#/$defs/name
+      x-tudeo-refers: series
+  style:
+    $ref: common.schema.json#/$defs/path
+    x-tudeo-file: workspace
+    description: The house style that the extraction and refinement briefs carry, unless a series states its own.
+  media:
+    $ref: common.schema.json#/$defs/name
+    description: The media directory, one directory beneath the machine's media root; absent, the programme's name.

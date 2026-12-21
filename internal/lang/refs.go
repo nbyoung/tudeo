@@ -12,7 +12,7 @@ import (
 // Refers lists the references between files that checkRefs enforces, each named as the schemas' `x-tudeo-refers`
 // annotations name it. A test keeps the list and the annotations equal.
 var Refers = []string{
-	"brand", "series", "theme", "piece", "programme.sources", "piece.sources.paths", "brand.colours", "brand.typefaces",
+	"brand", "series", "theme", "piece", "programme.sources", "piece.sources", "brand.colours", "brand.typefaces",
 }
 
 // Slot lists the theme slots that name a brand's colours and typefaces. A stand-in until a214 owns the slot list (M7).

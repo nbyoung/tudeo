@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/brand.schema.json",
+  "title": "Tudeo brand",
+  "type": "object",
+  "required": [
+    "brand",
+    "colours"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "brand": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "colours": {
+      "type": "object",
+      "minProperties": 1,
+      "x-tudeo-expect": "a mapping of at least one colour",
+      "x-tudeo-effect": "every theme slot takes its default",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/colour"
+      }
+    },
+    "typefaces": {
+      "type": "object",
+      "x-tudeo-expect": "a mapping of typefaces",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "x-tudeo-expect": "a typeface with a file and its licence",
+        "required": [
+          "file",
+          "licence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "$ref": "common.schema.json#/$defs/path",
+            "x-tudeo-file": "workspace",
+            "x-tudeo-effect": "DejaVu stands in",
+            "description": "A font file in the workspace."
+          },
+          "licence": {
+            "$ref": "common.schema.json#/$defs/path",
+            "x-tudeo-file": "workspace",
+            "x-tudeo-effect": "DejaVu stands in",
+            "description": "The font's licence."
+          }
+        }
+      }
+    },
+    "logo": {
+      "type": "object",
+      "x-tudeo-expect": "a mapping",
+      "additionalProperties": false,
+      "properties": {
+        "lockup": {
+          "$ref": "common.schema.json#/$defs/path",
+          "x-tudeo-file": "workspace",
+          "x-tudeo-effect": "the card draws without it",
+          "description": "The lockup; its formats are 38b5's to state."
+        }
+      }
+    }
+  }
+}

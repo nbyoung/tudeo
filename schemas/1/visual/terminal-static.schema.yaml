@@ -1,0 +1,17 @@
+# Tudeo language 1: the visual block of a terminal-static scene.
+#
+# 6d63 writes the first version from the fields the form's rulings and prototype use; 082b extends it by optional fields
+# in the same change as its renderer, and the test of D13 keeps the renderers equal to it (M6). A field that this schema
+# knows never warns, whichever fidelity the scene requests.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/visual/terminal-static.schema.json
+title: Tudeo terminal-static visual
+type: object
+x-tudeo-expect: a mapping
+additionalProperties: false
+required: [lines]
+properties:
+  lines:
+    $ref: ../common.schema.json#/$defs/texts
+    x-tudeo-effect: the proxy card shows the scene's id
+    description: The lines as the terminal shows them, the prompt included.

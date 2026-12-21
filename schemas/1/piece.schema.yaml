@@ -1,0 +1,132 @@
+# Tudeo language 1: a piece, in pieces/<piece>.yaml or a subdirectory of pieces/.
+#
+# JSON Schema 2020-12 authored in YAML (M1); `tudeo schema piece` prints it as JSON. The annotations `x-tudeo-expect`,
+# `x-tudeo-effect`, `x-tudeo-refers` and `x-tudeo-file` are ignored by a validator; `tudeo check` reads them (D3).
+# A stub that an extraction agent has yet to fill holds no `scenes`; `tudeo check` draws a note for it. `captions`
+# and `takes` go (S15, 043c): they warn as unknown. Only the first key's value `piece` names the cut.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/piece.schema.json
+title: Tudeo piece
+description: One video, an ordered list of scenes, each in one visual form under its narration.
+type: object
+required: [piece]
+additionalProperties: false
+patternProperties:
+  "^x-": {}
+properties:
+  piece:
+    $ref: common.schema.json#/$defs/name
+    x-tudeo-effect: the file's base name names the cut
+    description: The piece's name. It names the cut.
+  title: { $ref: common.schema.json#/$defs/text }
+  series:
+    $ref: common.schema.json#/$defs/name
+    x-tudeo-refers: series
+    x-tudeo-effect: the piece has no series voice or theme
+    description: The piece's series, where no series file's `pieces` list names it (fcb6 D3).
+  estimate:
+    $ref: common.schema.json#/$defs/duration
+    description: A guide that never binds (DESCRIPTION.md § 4.1).
+  voice: { $ref: common.schema.json#/$defs/voice }
+  pad:
+    $ref: common.schema.json#/$defs/duration
+    x-tudeo-effect: the default pad of 0.6s applies
+  media:
+    $ref: common.schema.json#/$defs/name
+    description: The piece's media directory beneath the machine's media root.
+  prompt:
+    $ref: common.schema.json#/$defs/prompt
+    description: The version of the extraction prompt that wrote the piece.
+  goals:
+    type: object
+    x-tudeo-expect: a mapping
+    additionalProperties: false
+    description: The author's goals for the piece; the extraction agent completes and keeps them.
+    properties:
+      aim: { $ref: common.schema.json#/$defs/text }
+      takeaways: { $ref: common.schema.json#/$defs/texts }
+      show: { $ref: common.schema.json#/$defs/texts }
+      avoid: { $ref: common.schema.json#/$defs/texts }
+      read:
+        type: array
+        x-tudeo-expect: a list of source paths
+        description: Paths the extraction brief exports.
+        items:
+          $ref: common.schema.json#/$defs/cite
+          x-tudeo-refers: programme.sources
+  open:
+    $ref: common.schema.json#/$defs/texts
+    description: Invented content and open points, which no renderer draws.
+  sources:
+    type: array
+    x-tudeo-expect: a list of sources
+    description: The artefacts the piece draws on, each at one commit (DESCRIPTION.md § 8). The cut ignores them.
+    items:
+      type: object
+      required: [id, commit]
+      additionalProperties: false
+      properties:
+        id:
+          $ref: common.schema.json#/$defs/name
+          x-tudeo-refers: programme.sources
+          description: A source that programme.yaml declares; it supplies the URL and the trunk.
+        url:
+          type: string
+          x-tudeo-expect: a Git remote
+          description: Only for a piece outside a workspace; inside one, it must equal the programme's.
+        commit:
+          $ref: common.schema.json#/$defs/commit
+          x-tudeo-effect: tudeo check measures no drift for it
+          description: A commit. A branch or a tag warns, since drift needs a fixed point.
+        paths:
+          type: array
+          x-tudeo-expect: a list of paths
+          description: Files or directories at that commit; a directory covers its subtree. No globs.
+          items: { $ref: common.schema.json#/$defs/path }
+  scenes:
+    type: array
+    x-tudeo-expect: a list of scenes
+    items:
+      type: object
+      x-tudeo-expect: a mapping
+      required: [id, form]
+      additionalProperties: false
+      properties:
+        id: { $ref: common.schema.json#/$defs/name }
+        form:
+          enum: [text, terminal-static, terminal-interactive, vector, screen-capture, photograph, video]
+          x-tudeo-effect: the generic proxy card shows the scene
+        fidelity:
+          enum: [proxy, sketch, rendered, final]
+          x-tudeo-effect: proxy applies
+        visual:
+          type: object
+          x-tudeo-expect: a mapping
+          x-tudeo-effect: the visual is ignored
+        narration: { $ref: common.schema.json#/$defs/text }
+        voice: { $ref: common.schema.json#/$defs/voice }
+        pad:
+          $ref: common.schema.json#/$defs/duration
+          x-tudeo-effect: the piece's pad applies
+        cites:
+          type: array
+          x-tudeo-expect: a list of source paths
+          description: The paths this scene draws on.
+          items:
+            $ref: common.schema.json#/$defs/cite
+            x-tudeo-refers: piece.sources
+      allOf:
+        - if: { properties: { form: { const: text } }, required: [form] }
+          then: { properties: { visual: { $ref: visual/text.schema.json } } }
+        - if: { properties: { form: { const: terminal-static } }, required: [form] }
+          then: { properties: { visual: { $ref: visual/terminal-static.schema.json } } }
+        - if: { properties: { form: { const: terminal-interactive } }, required: [form] }
+          then: { properties: { visual: { $ref: visual/terminal-interactive.schema.json } } }
+        - if: { properties: { form: { const: vector } }, required: [form] }
+          then: { properties: { visual: { $ref: visual/vector.schema.json } } }
+        - if: { properties: { form: { const: screen-capture } }, required: [form] }
+          then: { properties: { visual: { $ref: visual/screen-capture.schema.json } } }
+        - if: { properties: { form: { const: photograph } }, required: [form] }
+          then: { properties: { visual: { $ref: visual/photograph.schema.json } } }
+        - if: { properties: { form: { const: video } }, required: [form] }
+          then: { properties: { visual: { $ref: visual/video.schema.json } } }

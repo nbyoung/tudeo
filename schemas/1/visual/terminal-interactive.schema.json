@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/visual/terminal-interactive.schema.json",
+  "title": "Tudeo terminal-interactive visual",
+  "type": "object",
+  "x-tudeo-expect": "a mapping",
+  "additionalProperties": false,
+  "required": [
+    "steps"
+  ],
+  "properties": {
+    "session": {
+      "type": "object",
+      "x-tudeo-expect": "a mapping",
+      "additionalProperties": false,
+      "properties": {
+        "setup": {
+          "anyOf": [
+            {
+              "$ref": "../common.schema.json#/$defs/text"
+            },
+            {
+              "$ref": "../common.schema.json#/$defs/texts"
+            }
+          ],
+          "x-tudeo-expect": "text or a list of text",
+          "description": "Commands that run before the session starts."
+        },
+        "env": {
+          "type": "object",
+          "x-tudeo-expect": "a mapping of environment variables to text",
+          "propertyNames": {
+            "$ref": "../common.schema.json#/$defs/envname"
+          },
+          "additionalProperties": {
+            "$ref": "../common.schema.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "x-tudeo-expect": "a list of steps",
+      "items": {
+        "type": "object",
+        "x-tudeo-expect": "a step of exactly one of type and wait",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "$ref": "../common.schema.json#/$defs/text",
+            "description": "A command line that the session types and enters."
+          },
+          "wait": {
+            "$ref": "../common.schema.json#/$defs/duration"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "required": [
+              "wait"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

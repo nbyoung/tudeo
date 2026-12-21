@@ -74,21 +74,6 @@ func KindOf(rel string) (Kind, bool) {
 	return "", false
 }
 
-// FindRoot returns the nearest directory, from dir upward, that holds programme.yaml.
-func FindRoot(dir string) (string, bool) {
-	dir, _ = filepath.Abs(dir)
-	for {
-		if st, err := os.Stat(filepath.Join(dir, "programme.yaml")); err == nil && !st.IsDir() {
-			return dir, true
-		}
-		up := filepath.Dir(dir)
-		if up == dir {
-			return "", false
-		}
-		dir = up
-	}
-}
-
 // Check reads the workspace at root and returns its findings in file and document order. Files, when given, are paths
 // whose findings the report keeps; every file is still read, so that references resolve. display is the path the
 // findings name the root by ("." when the caller stands in the root).

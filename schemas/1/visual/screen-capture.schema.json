@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/visual/screen-capture.schema.json",
+  "title": "Tudeo screen-capture visual",
+  "type": "object",
+  "x-tudeo-expect": "a mapping",
+  "additionalProperties": false,
+  "properties": {
+    "describe": {
+      "$ref": "../common.schema.json#/$defs/text"
+    },
+    "serve": {
+      "$ref": "../common.schema.json#/$defs/text",
+      "description": "A command that serves the page; {port} becomes a free port."
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^(/|[A-Za-z][A-Za-z0-9+.-]*:)",
+      "x-tudeo-expect": "an absolute URL, or a path that starts with /"
+    }
+  }
+}

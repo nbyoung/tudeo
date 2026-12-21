@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/config.schema.json",
+  "title": "Tudeo machine configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "synth": {
+      "type": "string",
+      "pattern": "\\{out\\}",
+      "x-tudeo-expect": "a shell command template that holds {out}",
+      "x-tudeo-effect": "the default stands",
+      "description": "A shell command template that reads text on stdin and writes a WAV to {out}."
+    },
+    "voices_dir": {
+      "type": "string",
+      "minLength": 1,
+      "x-tudeo-expect": "a directory",
+      "x-tudeo-effect": "the default stands",
+      "description": "The voice models' directory; a leading ~ expands."
+    },
+    "default_voice": {
+      "$ref": "common.schema.json#/$defs/voice",
+      "x-tudeo-effect": "the default stands"
+    },
+    "browser": {
+      "type": "string",
+      "minLength": 1,
+      "x-tudeo-expect": "the path of a browser",
+      "x-tudeo-effect": "the first Chromium-family browser on PATH serves"
+    },
+    "media_root": {
+      "type": "string",
+      "pattern": "^(/|~/)",
+      "x-tudeo-expect": "an absolute path or one that starts with ~/",
+      "x-tudeo-effect": "no media root is configured"
+    }
+  }
+}

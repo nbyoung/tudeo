@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/visual/video.schema.json",
+  "title": "Tudeo video visual",
+  "type": "object",
+  "x-tudeo-expect": "a mapping",
+  "additionalProperties": false,
+  "properties": {
+    "describe": {
+      "$ref": "../common.schema.json#/$defs/text"
+    },
+    "source": {
+      "$ref": "../common.schema.json#/$defs/path",
+      "x-tudeo-file": "media",
+      "description": "A file under the media directory."
+    }
+  }
+}

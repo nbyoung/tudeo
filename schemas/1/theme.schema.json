@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/theme.schema.json",
+  "title": "Tudeo theme",
+  "type": "object",
+  "required": [
+    "theme",
+    "brand"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "$defs": {
+    "colourSlot": {
+      "$ref": "common.schema.json#/$defs/name",
+      "x-tudeo-refers": "brand.colours",
+      "x-tudeo-effect": "the slot's default stands"
+    }
+  },
+  "properties": {
+    "theme": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "brand": {
+      "$ref": "common.schema.json#/$defs/name",
+      "x-tudeo-refers": "brand",
+      "x-tudeo-effect": "every slot takes its default"
+    },
+    "background": {
+      "$ref": "#/$defs/colourSlot"
+    },
+    "text": {
+      "$ref": "#/$defs/colourSlot"
+    },
+    "heading": {
+      "$ref": "#/$defs/colourSlot"
+    },
+    "emphasis": {
+      "$ref": "#/$defs/colourSlot"
+    },
+    "muted": {
+      "$ref": "#/$defs/colourSlot"
+    },
+    "panel": {
+      "$ref": "#/$defs/colourSlot"
+    },
+    "rule": {
+      "$ref": "#/$defs/colourSlot"
+    },
+    "contrast": {
+      "enum": [
+        "low",
+        "normal",
+        "high"
+      ],
+      "x-tudeo-effect": "normal stands"
+    },
+    "faces": {
+      "type": "object",
+      "x-tudeo-expect": "a mapping",
+      "additionalProperties": false,
+      "properties": {
+        "heading": {
+          "$ref": "common.schema.json#/$defs/name",
+          "x-tudeo-refers": "brand.typefaces",
+          "x-tudeo-effect": "DejaVu stands"
+        },
+        "body": {
+          "$ref": "common.schema.json#/$defs/name",
+          "x-tudeo-refers": "brand.typefaces",
+          "x-tudeo-effect": "DejaVu stands"
+        },
+        "mono": {
+          "$ref": "common.schema.json#/$defs/name",
+          "x-tudeo-refers": "brand.typefaces",
+          "x-tudeo-effect": "DejaVu stands"
+        }
+      }
+    },
+    "framing": {
+      "type": "object",
+      "x-tudeo-expect": "a mapping",
+      "additionalProperties": false,
+      "properties": {
+        "margin": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?%$",
+          "x-tudeo-expect": "a percentage such as 6%",
+          "x-tudeo-effect": "the default margin stands"
+        },
+        "logo": {
+          "enum": [
+            "none",
+            "lockup"
+          ],
+          "x-tudeo-effect": "none stands"
+        }
+      }
+    },
+    "terminal": {
+      "type": "object",
+      "x-tudeo-expect": "a mapping",
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "$ref": "#/$defs/colourSlot"
+        },
+        "text": {
+          "$ref": "#/$defs/colourSlot"
+        },
+        "prompt": {
+          "$ref": "#/$defs/colourSlot"
+        },
+        "palette": {
+          "x-tudeo-expect": "dark, or a list of sixteen brand colours",
+          "x-tudeo-effect": "the stock palette stands",
+          "anyOf": [
+            {
+              "const": "dark"
+            },
+            {
+              "type": "array",
+              "minItems": 16,
+              "maxItems": 16,
+              "items": {
+                "$ref": "common.schema.json#/$defs/name",
+                "x-tudeo-refers": "brand.colours"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

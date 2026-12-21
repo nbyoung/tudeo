@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/audit.schema.json",
+  "title": "Tudeo audit record",
+  "type": "object",
+  "required": [
+    "piece",
+    "next",
+    "audit"
+  ],
+  "properties": {
+    "piece": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "next": {
+      "type": "integer",
+      "minimum": 1,
+      "x-tudeo-expect": "a whole number from 1"
+    },
+    "audit": {
+      "type": "object",
+      "x-tudeo-expect": "a mapping",
+      "required": [
+        "date",
+        "brief",
+        "recorder",
+        "model"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "x-tudeo-expect": "a date such as 2026-12-21"
+        },
+        "brief": {
+          "type": "string"
+        },
+        "recorder": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "read"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/name"
+              },
+              "url": {
+                "type": "string"
+              },
+              "trunk": {
+                "type": "string"
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/path"
+                }
+              },
+              "cited": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$",
+                "x-tudeo-expect": "a commit of 40 hexadecimal digits"
+              },
+              "read": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$",
+                "x-tudeo-expect": "a commit of 40 hexadecimal digits"
+              }
+            }
+          }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "digest"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/name"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]+$",
+            "x-tudeo-expect": "hexadecimal digits"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "where",
+          "kind",
+          "claim",
+          "disposition"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^F[0-9]+$",
+            "x-tudeo-expect": "a finding's id such as F1"
+          },
+          "where": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/name"
+            }
+          },
+          "kind": {
+            "enum": [
+              "contradicted",
+              "changed",
+              "tip-only",
+              "unsupported",
+              "uncited",
+              "imprecise"
+            ]
+          },
+          "claim": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": "string"
+          },
+          "disposition": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

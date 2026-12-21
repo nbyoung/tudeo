@@ -1,0 +1,21 @@
+# Tudeo language 1: the visual block of a vector scene.
+#
+# 6d63 writes the first version from the fields the form's rulings and prototype use; 0ed2 extends it by optional fields
+# in the same change as its renderer, and the test of D13 keeps the renderers equal to it (M6). A field that this schema
+# knows never warns, whichever fidelity the scene requests.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/visual/vector.schema.json
+title: Tudeo vector visual
+type: object
+x-tudeo-expect: a mapping
+additionalProperties: false
+properties:
+  describe:
+    $ref: ../common.schema.json#/$defs/text
+    description: What the diagram will show; the proxy card prints it.
+  source:
+    $ref: ../common.schema.json#/$defs/path
+    pattern: '\.(dot|svg)$'
+    x-tudeo-expect: a relative path ending .dot or .svg
+    x-tudeo-file: piece
+    description: A Graphviz or SVG file, relative to the piece file.
