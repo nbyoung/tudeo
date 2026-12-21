@@ -788,3 +788,14 @@ amendments to other designs, A1 to A7, except A6, which S18 strikes.
 | Q2 | Seam amendment S17 | `cut.Result` gains `Scenes`, each scene's `Placement` in the cut, and `cut.Lock` offers the cache lock to `tudeo voice`; both are additive. The design names it S16; the fcb6 design states it as S17 |
 | Q3 | Where capture takes live | No capture takes (seam amendment S18, the screen-capture design's Q2): S14's clause on them goes, 6ad6 leaves S11's `Env.Media` clause, and a later recording of a desktop application is a file the scene names under the piece's media directory, resolved as a clip is. A6 goes; `List` still skips every subdirectory |
 | — | The audit's scope | Narration stays in the content audit's scope, hashed through `piece.Fold` as the audit's design states, so the takes and the audit agree on what changes the words |
+
+### Rulings at the screen-capture scenes' design
+
+The author ruled the questions that the screen-capture scenes' design ([`docs/design/6ad6.md`](design/6ad6.md))
+raised, on 2026-12-21, each as recommended. Accepting the design accepts its amendments to other designs, A1 to A6.
+
+| # | Question | Ruling |
+|---|---|---|
+| Q1 | The page's colour scheme | A fixed browser setting, not a scheme option: the renderer always passes `--force-dark-mode`, which asks the page for its dark scheme, and no field or theme slot chooses. A page that ignores the request shows its own look, as a recording does, since a capture shows its subject as it is. Following the theme and a scene field are withdrawn, not deferred |
+| Q2 | A recording's place, and the capture takes | No capture takes: seam amendment S18, ruled with the narration takes' design's Q3, which the fcb6 design states |
+
