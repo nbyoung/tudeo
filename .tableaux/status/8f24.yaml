@@ -1,5 +1,4 @@
 # status/8f24.yaml
-gate: function
+gate: design
 state: nominal
-reason: review
-note: The design in docs/design/8f24.md awaits review; it asks Q1
+note: Q1 (a), pace measured once per voice (d76aabe); the owner reviewed the design in 4a8aab9
