@@ -11,7 +11,7 @@ Legend: `tabloio gates`.
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -34,7 +34,7 @@ Legend: `tabloio gates`.
 | `6d63` | 2026-12-20 | T1 to T27 pass on Debian 13 under WSL2 with ffmpeg, git and dot present; tudeo check of the Tableaux workspace passes online and offline; the takes schema now states D10 |  |
 | `a214` | 2026-12-20 | Q1 and Q2 ruled as recommended, brand paths from the workspace root (3e68276); the owner reviewed the design in 46155b5 |  |
 | `8f24` | 2026-12-20 | The design in docs/design/8f24.md awaits review; it asks Q1 |  |
-| `38b5` | 2026-12-19 | A Go raster renderer draws the text card and list at rendered fidelity with the bold heading, the margin and the bookend lockup; tests and a cut demonstrate it |  |
+| `38b5` | 2026-12-20 | The design in docs/design/38b5.md awaits review; it asks Q1 and Q2 |  |
 | `082b` | 2026-12-19 | VHS 2 draws both terminal forms at rendered fidelity: tests, a function record and a three-scene demonstration cut prove it |  |
 | `0ed2` | 2026-12-19 | A DOT and SVG vector renderer with embedded fonts, theme defaults the source overrides and inlined emoji cuts the gates and authority scenes; unknowns in docs/function/0ed2.md |  |
 | `6ad6` | 2026-12-20 | The design in docs/design/6ad6.md awaits review; it asks Q1 to Q2 |  |
