@@ -124,3 +124,18 @@ func TestNoBreakSpaceKeepsWordsTogether(t *testing.T) {
 		}
 	}
 }
+
+// T11 (38b5): Missing finds the pushpin in a heading and nothing in Latin-1, Greek or Cyrillic text.
+func TestMissing(t *testing.T) {
+	if got := Missing(Bold, "Plan 📌 in 📌 Git ✂"); len(got) == 0 || got[0] != '📌' {
+		t.Errorf("Missing = %U", got)
+	}
+	for _, s := range []string{"Café déjà vu ÿ ¿", "Ελληνικά αβγ", "Кириллица яюэ", "line\nbreak\ttab"} {
+		if got := Missing(Sans, s); len(got) != 0 {
+			t.Errorf("Missing(%q) = %U", s, got)
+		}
+	}
+	if got := Missing(Sans, "📌📌📌"); len(got) != 1 {
+		t.Errorf("distinct runes: %U", got)
+	}
+}

@@ -13,6 +13,7 @@ import (
 
 	xfont "golang.org/x/image/font"
 	"golang.org/x/image/font/opentype"
+	"golang.org/x/image/font/sfnt"
 	"golang.org/x/image/math/fixed"
 )
 
@@ -271,4 +272,23 @@ func wrapChars(p string, adv func(string) fixed.Int26_6, max fixed.Int26_6) []st
 		lines = []string{""}
 	}
 	return lines
+}
+
+// Missing returns the distinct runes of s, in order of first appearance, that the face has no glyph for (38b5 D9).
+// White space and control characters count as present.
+func Missing(f Face, s string) []rune {
+	face(f, 12) // parses the faces
+	var buf sfnt.Buffer
+	seen := map[rune]bool{}
+	var out []rune
+	for _, r := range s {
+		if seen[r] || r == '\n' || r == '\t' || r == '\r' {
+			continue
+		}
+		seen[r] = true
+		if i, err := parsed[f].GlyphIndex(&buf, r); err != nil || i == 0 {
+			out = append(out, r)
+		}
+	}
+	return out
 }
