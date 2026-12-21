@@ -7,7 +7,6 @@ package terminal
 
 import (
 	"context"
-	"crypto/sha256"
 	"fmt"
 	"os"
 	"os/exec"
@@ -20,6 +19,7 @@ import (
 	"time"
 
 	"github.com/nbyoung/tudeo/internal/scene"
+	"github.com/nbyoung/tudeo/internal/session"
 )
 
 // The two forms.
@@ -28,25 +28,27 @@ const (
 	Interactive = "terminal-interactive"
 )
 
+// MinVHS is the oldest VHS the renderers accept (M9). tudeo doctor reports an older one as old (6e8c M2).
+const MinVHS = "2.0.0"
+
 func init() {
 	scene.Register(Static, scene.Rendered, &Renderer{form: Static})
 	scene.Register(Interactive, scene.Rendered, &Renderer{form: Interactive})
 }
 
-// Renderer draws one of the two terminal forms.
+// Renderer draws one of the two forms at rendered fidelity. It implements scene.Renderer and scene.Prober, and not
+// scene.Timer: no visual reads its Timing (M6).
 type Renderer struct {
 	form string
-	vhs  string // the vhs executable; "vhs" on the PATH when empty
-	// theme is the stand-in for a214's Env.Theme; the zero value means standIn().
-	theme Theme
+	vhs  string // the executable; "vhs", found on PATH, when empty; tests set a fake
 
-	once    sync.Once
-	version string
-	verErr  error
+	once sync.Once
+	line string
+	err  error
 }
 
-// Name identifies the renderer and its version in the cache key.
-func (r *Renderer) Name() string { return r.form + "/1" }
+// Name returns "terminal-static/2" or "terminal-interactive/2"; /2 marks this design's rendering.
+func (r *Renderer) Name() string { return r.form + "/2" }
 
 func (r *Renderer) vhsPath() string {
 	if r.vhs != "" {
@@ -55,156 +57,160 @@ func (r *Renderer) vhsPath() string {
 	return "vhs"
 }
 
-func (r *Renderer) th() Theme {
-	if r.theme.Background == "" {
-		return standIn()
-	}
-	return r.theme
-}
-
 var versionRE = regexp.MustCompile(`v?(\d+)\.(\d+)\.(\d+)`)
 
-// vhsVersion returns the first line of `vhs --version`, which carries the version and the commit.
-func (r *Renderer) vhsVersion(ctx context.Context) (string, error) {
-	r.once.Do(func() {
-		path, err := exec.LookPath(r.vhsPath())
-		if err != nil {
-			r.verErr = fmt.Errorf("vhs is not on PATH")
-			return
-		}
-		out, err := exec.CommandContext(ctx, path, "--version").Output()
-		if err != nil {
-			r.verErr = fmt.Errorf("vhs --version: %w", err)
-			return
-		}
-		line, _, _ := strings.Cut(strings.TrimSpace(string(out)), "\n")
-		m := versionRE.FindStringSubmatch(line)
-		if m == nil {
-			r.verErr = fmt.Errorf("vhs reports no version: %q", line)
-			return
-		}
-		if major, _ := strconv.Atoi(m[1]); major < 2 {
-			r.verErr = fmt.Errorf("vhs %s.%s.%s is older than 2.0", m[1], m[2], m[3])
-			return
-		}
-		r.version = line
-	})
-	return r.version, r.verErr
+// VHSVersion runs `vhs --version` and returns its first line and the version it names, such as
+// "vhs version v2.0.0 (dda4e9d)" and 2, 0, 0. tudeo doctor's VHS row reads it (6e8c).
+func VHSVersion(ctx context.Context, path string) (line string, major, minor, patch int, err error) {
+	p, err := exec.LookPath(path)
+	if err != nil {
+		return "", 0, 0, 0, fmt.Errorf("vhs is not on PATH")
+	}
+	out, err := exec.CommandContext(ctx, p, "--version").Output()
+	if err != nil {
+		return "", 0, 0, 0, fmt.Errorf("vhs --version: %w", err)
+	}
+	line, _, _ = strings.Cut(strings.TrimSpace(string(out)), "\n")
+	m := versionRE.FindStringSubmatch(line)
+	if m == nil {
+		return line, 0, 0, 0, fmt.Errorf("vhs reports no version: %q", line)
+	}
+	major, _ = strconv.Atoi(m[1])
+	minor, _ = strconv.Atoi(m[2])
+	patch, _ = strconv.Atoi(m[3])
+	return line, major, minor, patch, nil
 }
 
-// Probe requires VHS 2.0 or later on the PATH (S2, M9). VHS 2 draws the terminal itself and needs no browser or ttyd,
-// only ffmpeg, which the cut probes. A missing emoji font is not fatal.
+func (r *Renderer) version(ctx context.Context) (string, error) {
+	r.once.Do(func() {
+		line, ma, mi, pa, err := VHSVersion(ctx, r.vhsPath())
+		if err != nil {
+			r.err = err
+			return
+		}
+		var wa, wi, wp int
+		fmt.Sscanf(MinVHS, "%d.%d.%d", &wa, &wi, &wp)
+		if less([3]int{ma, mi, pa}, [3]int{wa, wi, wp}) {
+			r.err = fmt.Errorf("vhs %d.%d.%d is older than %s", ma, mi, pa, MinVHS)
+			return
+		}
+		r.line = line
+	})
+	return r.line, r.err
+}
+
+func less(a, b [3]int) bool {
+	for i := range a {
+		if a[i] != b[i] {
+			return a[i] < b[i]
+		}
+	}
+	return false
+}
+
+// Probe requires VHS at MinVHS or later on PATH. VHS 2 draws the terminal itself and needs no browser or ttyd.
 func (r *Renderer) Probe(ctx context.Context, env scene.Env) error {
-	_, err := r.vhsVersion(ctx)
+	_, err := r.version(ctx)
 	return err
 }
 
-// Key returns VHS's version, the emoji font and the theme: what outside the visual block changes the output (M5).
+// Key returns "vhs=<VHSVersion's line> emoji=<file name>:<size>", or "emoji=none" without the font (D11).
 func (r *Renderer) Key(ctx context.Context, s scene.Scene, env scene.Env) (string, error) {
-	v, err := r.vhsVersion(ctx)
+	v, err := r.version(ctx)
 	if err != nil {
 		return "", err
 	}
 	emoji := "none"
-	if p := emojiFont(); p != "" {
+	if p := EmojiFont(); p != "" {
 		if st, err := os.Stat(p); err == nil {
 			emoji = fmt.Sprintf("%s:%d", filepath.Base(p), st.Size())
 		}
 	}
-	th := r.th()
-	keys := make([]string, 0, len(th.Palette))
-	for k := range th.Palette {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	h := sha256.New()
-	fmt.Fprint(h, th.Background, th.Text, th.Prompt, th.Selection)
-	for _, k := range keys {
-		fmt.Fprint(h, k, th.Palette[k])
-	}
-	return fmt.Sprintf("vhs=%s emoji=%s theme=%x", v, emoji, h.Sum(nil)[:8]), nil
+	return fmt.Sprintf("vhs=%s emoji=%s", v, emoji), nil
 }
 
-// visual is a decoded visual block.
+// visual is a decoded visual block; parse skips what the schema reports.
 type visual struct {
-	lines []string
-	setup []string
-	env   map[string]string
+	lines []string          // terminal-static
+	setup []string          // a text setup becomes one item
+	env   map[string]string // session.env
 	steps []step
 }
 
-func asStrings(v any) ([]string, error) {
-	l, ok := v.([]any)
-	if !ok {
-		return nil, fmt.Errorf("is not a list")
+// text reads a scalar as its text (6d63 D2).
+func text(v any) (string, bool) {
+	switch x := v.(type) {
+	case string:
+		return x, true
+	case bool, int, int64, uint64, float64, float32:
+		return fmt.Sprint(x), true
 	}
-	out := make([]string, len(l))
-	for i, x := range l {
-		s, ok := x.(string)
-		if !ok {
-			return nil, fmt.Errorf("[%d] is not text", i)
-		}
-		out[i] = s
-	}
-	return out, nil
+	return "", false
 }
 
-func parse(s scene.Scene) (visual, error) {
-	var v visual
-	if s.Form == Static {
-		raw, ok := s.Visual["lines"]
-		if !ok {
-			return v, fmt.Errorf("scene %q: a terminal-static visual needs lines", s.ID)
-		}
-		var err error
-		if v.lines, err = asStrings(raw); err != nil {
-			return v, fmt.Errorf("scene %q: lines %w", s.ID, err)
-		}
-		return v, nil
-	}
-	if sess, ok := s.Visual["session"].(map[string]any); ok {
-		if raw, ok := sess["setup"]; ok {
-			var err error
-			if v.setup, err = asStrings(raw); err != nil {
-				return v, fmt.Errorf("scene %q: session.setup %w", s.ID, err)
+// texts reads a text or a list of text, skipping an item that is not text.
+func texts(v any) []string {
+	if l, ok := v.([]any); ok {
+		var out []string
+		for _, x := range l {
+			if s, ok := text(x); ok {
+				out = append(out, s)
 			}
 		}
+		return out
+	}
+	if s, ok := text(v); ok {
+		return []string{s}
+	}
+	return nil
+}
+
+// parse decodes s.Visual for the renderer's form.
+func parse(form string, v map[string]any) visual {
+	var out visual
+	if form == Static {
+		if l, ok := v["lines"].([]any); ok {
+			out.lines = texts(l)
+		}
+		return out
+	}
+	if sess, ok := v["session"].(map[string]any); ok {
+		out.setup = texts(sess["setup"])
 		if e, ok := sess["env"].(map[string]any); ok {
-			v.env = map[string]string{}
+			out.env = map[string]string{}
 			for k, x := range e {
-				v.env[k] = fmt.Sprint(x)
+				if s, ok := text(x); ok {
+					out.env[k] = s
+				}
 			}
 		}
 	}
-	raw, ok := s.Visual["steps"].([]any)
-	if !ok {
-		return v, fmt.Errorf("scene %q: a terminal-interactive visual needs steps", s.ID)
-	}
-	for i, x := range raw {
+	steps, _ := v["steps"].([]any)
+	for _, x := range steps {
 		m, ok := x.(map[string]any)
 		if !ok {
-			return v, fmt.Errorf("scene %q: steps[%d] is not a mapping", s.ID, i)
+			continue
 		}
 		t, hasT := m["type"]
 		w, hasW := m["wait"]
 		if hasT == hasW {
-			return v, fmt.Errorf("scene %q: steps[%d] holds exactly one of type and wait", s.ID, i)
-		}
-		if hasT {
-			str, ok := t.(string)
-			if !ok {
-				return v, fmt.Errorf("scene %q: steps[%d].type is not text", s.ID, i)
-			}
-			v.steps = append(v.steps, step{typ: str, isT: true})
 			continue
 		}
-		d, err := time.ParseDuration(fmt.Sprint(w))
-		if err != nil || d < 0 {
-			return v, fmt.Errorf("scene %q: steps[%d].wait %v is not a duration such as 0.6s", s.ID, i, w)
+		if hasT {
+			if s, ok := text(t); ok {
+				out.steps = append(out.steps, step{text: s, isType: true})
+			}
+			continue
 		}
-		v.steps = append(v.steps, step{wait: d})
+		ws, ok := w.(string)
+		if !ok {
+			continue
+		}
+		if d, err := time.ParseDuration(ws); err == nil && d >= 0 {
+			out.steps = append(out.steps, step{wait: d})
+		}
 	}
-	return v, nil
+	return out
 }
 
 // Check returns each field the form does not know.
@@ -238,58 +244,194 @@ func (r *Renderer) Check(s scene.Scene) []string {
 	return out
 }
 
+// reserved names the variables a scene's env may not replace (D10).
+var reserved = []string{"PATH", "HOME", "TUDEO_PIECE_DIR", "WSL_INTEROP", "FONTCONFIG_FILE"}
+
+// sessionExtra returns the extra variables for session.New: the scene's env less the reserved names, each of which
+// warns, then FONTCONFIG_FILE.
+func sessionExtra(env scene.Env, scenes map[string]string, fontconfig string) map[string]string {
+	extra := map[string]string{}
+	var names []string
+	for k := range scenes {
+		names = append(names, k)
+	}
+	sort.Strings(names)
+	for _, k := range names {
+		if isReserved(k) {
+			env.Warnf("session.env."+k, "%s is the session's own; ignored", k)
+			continue
+		}
+		extra[k] = scenes[k]
+	}
+	extra["FONTCONFIG_FILE"] = fontconfig
+	return extra
+}
+
+func isReserved(k string) bool {
+	for _, r := range reserved {
+		if k == r {
+			return true
+		}
+	}
+	return false
+}
+
+// readTail returns the tail of a file, or "(no output)".
+func readTail(path string) string {
+	b, err := os.ReadFile(path)
+	if err != nil || len(strings.TrimSpace(string(b))) == 0 {
+		return "(no output)"
+	}
+	s := strings.TrimSpace(string(b))
+	if len(s) > 400 {
+		s = s[len(s)-400:]
+	}
+	return s
+}
+
+func timeoutOf(s string) time.Duration {
+	d, _ := time.ParseDuration(s)
+	return d
+}
+
+// pad returns the ffmpeg filter that places the box in the frame (D12).
+func pad(env scene.Env) string {
+	in := env.Theme.Inset(scene.Stage)
+	return fmt.Sprintf("pad=%d:%d:%d:%d:color=%s", scene.Stage.Dx(), scene.Stage.Dy(), in.Min.X, in.Min.Y,
+		env.Theme.Terminal.Background.FFmpeg())
+}
+
 // Render runs VHS and writes the stage into env.Work.
 func (r *Renderer) Render(ctx context.Context, s scene.Scene, env scene.Env) (scene.Output, error) {
-	v, err := parse(s)
+	v := parse(r.form, s.Visual)
+	if r.form == Static && len(v.lines) == 0 {
+		return scene.Output{}, fmt.Errorf("a terminal-static visual needs lines")
+	}
+	if r.form == Interactive && len(v.steps) == 0 {
+		return scene.Output{}, fmt.Errorf("a terminal-interactive visual needs at least one step")
+	}
+	th := env.Theme
+	in := th.Inset(scene.Stage)
+	w, h := in.Dx(), in.Dy()
+	tape := filepath.Join(env.Work, "tape")
+	if err := os.MkdirAll(tape, 0o755); err != nil {
+		return scene.Output{}, err
+	}
+	faceDir, err := installFace(env.Fonts)
 	if err != nil {
 		return scene.Output{}, err
 	}
-	th := r.th()
-	sess, err := newSession(env, s.Dir, v.env)
+	fc, err := writeFontsConf(tape, faceDir)
 	if err != nil {
 		return scene.Output{}, err
 	}
-	bg := "0x" + strings.TrimPrefix(th.Background, "#")
-	pad := fmt.Sprintf("pad=%d:%d:%d:%d:color=%s", frameW, frameH, marginX, marginY, bg)
-	if s.Form == Static {
-		px, fits := staticPx(v.lines)
-		if !fits {
-			env.Warnf("lines", "the lines of scene %q need type under %d px; they run past the margin", s.ID, staticMin)
-		}
-		if err := sess.write("lines.ans", listing(th, v.lines)); err != nil {
-			return scene.Output{}, err
-		}
-		if err := sess.write("show.sh", showScript()); err != nil {
-			return scene.Output{}, err
-		}
-		if err := sess.run(ctx, r.vhsPath(), staticTape(th, px)); err != nil {
-			return scene.Output{}, err
-		}
-		out := filepath.Join(env.Work, "stage.png")
-		if err := env.FFmpeg.Run(ctx, "-y", "-i", filepath.Join(sess.dir, "still.png"), "-vf", pad,
-			"-frames:v", "1", out); err != nil {
-			return scene.Output{}, err
-		}
-		return scene.Output{Path: out}, nil
-	}
-	if err := sess.write("setup.sh", setupScript(th, v.setup)); err != nil {
-		return scene.Output{}, err
-	}
-	tape, err := sessionTape(th, v.steps)
-	if err != nil {
-		return scene.Output{}, fmt.Errorf("scene %q: %w", s.ID, err)
-	}
-	if err := sess.run(ctx, r.vhsPath(), tape); err != nil {
-		return scene.Output{}, err
-	}
-	out := filepath.Join(env.Work, "stage.mp4")
-	if err := env.FFmpeg.Run(ctx, "-y", "-i", filepath.Join(sess.dir, "session.mp4"), "-vf",
-		pad+",fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-an", out); err != nil {
-		return scene.Output{}, err
-	}
-	d, err := env.FFmpeg.Duration(ctx, out)
+	sess, err := session.New(env.Work, s.Dir, sessionExtra(env, v.env, fc))
 	if err != nil {
 		return scene.Output{}, err
 	}
-	return scene.Output{Path: out, Duration: d}, nil
+	vhs, err := exec.LookPath(r.vhsPath())
+	if err != nil {
+		return scene.Output{}, fmt.Errorf("vhs is not on PATH")
+	}
+	write := func(name, content string) error {
+		return os.WriteFile(filepath.Join(tape, name), []byte(content), 0o644)
+	}
+	if r.form == Static {
+		return r.renderStatic(ctx, env, sess, vhs, v, w, h, tape, write)
+	}
+	return r.renderSession(ctx, env, sess, vhs, v, w, h, tape, write)
+}
+
+func (r *Renderer) renderStatic(ctx context.Context, env scene.Env, sess *session.Session, vhs string, v visual, w, h int,
+	tape string, write func(string, string) error) (scene.Output, error) {
+	px, fits := staticPx(v.lines, w, h)
+	if !fits {
+		need := 0
+		for _, l := range v.lines {
+			need = max(need, cells(l))
+		}
+		cols, rows := grid(px, w, h)
+		k := max(0, len(v.lines)+1-rows)
+		env.Warnf("lines", "the listing needs %d columns and %d rows, and %d px holds %d×%d inside the theme's margin; "+
+			"long lines wrap and the first %d lines scroll off", need, len(v.lines)+1, px, cols, rows, k)
+	}
+	tp, err := staticTape(env.Theme, w, h, tape, px)
+	if err != nil {
+		return scene.Output{}, err
+	}
+	for name, c := range map[string]string{
+		"lines.ans": listing(env.Theme, v.lines), "show.sh": showScript(env.Theme, tape), "scene.tape": tp,
+	} {
+		if err := write(name, c); err != nil {
+			return scene.Output{}, err
+		}
+	}
+	rctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+	defer cancel()
+	if out, err := sess.Run(rctx, vhs, filepath.Join(tape, "scene.tape")); err != nil {
+		if ctx.Err() != nil {
+			return scene.Output{}, ctx.Err()
+		}
+		if strings.Contains(strings.ToLower(string(out)), "timeout") || strings.Contains(strings.ToLower(string(out)), "timed out") {
+			return scene.Output{}, fmt.Errorf("vhs does not draw the lines within %s", sentinelWait)
+		}
+		return scene.Output{}, err
+	}
+	stage := filepath.Join(env.Work, "stage.png")
+	if err := env.FFmpeg.Run(ctx, "-y", "-i", filepath.Join(tape, "still.png"), "-vf", pad(env), "-frames:v", "1", stage); err != nil {
+		return scene.Output{}, err
+	}
+	return scene.Output{Path: stage}, nil
+}
+
+func (r *Renderer) renderSession(ctx context.Context, env scene.Env, sess *session.Session, vhs string, v visual, w, h int,
+	tape string, write func(string, string) error) (scene.Output, error) {
+	tp, err := sessionTape(env.Theme, w, h, tape, v.steps)
+	if err != nil {
+		return scene.Output{}, err
+	}
+	for name, c := range map[string]string{"setup.sh": setupScript(env.Theme, tape, v.setup), "scene.tape": tp} {
+		if err := write(name, c); err != nil {
+			return scene.Output{}, err
+		}
+	}
+	// 120 s for the setup, 60 s per typed command, every pause and the typing, and 60 s more.
+	budget := timeoutOf(setupTimeout) + 60*time.Second
+	for _, st := range v.steps {
+		if st.isType {
+			budget += timeoutOf(stepTimeout) + time.Duration(len(st.text))*45*time.Millisecond
+		} else {
+			budget += st.wait
+		}
+	}
+	rctx, cancel := context.WithTimeout(ctx, budget)
+	defer cancel()
+	_, runErr := sess.Run(rctx, vhs, filepath.Join(tape, "scene.tape"))
+	if ctx.Err() != nil {
+		return scene.Output{}, ctx.Err()
+	}
+	logPath := filepath.Join(tape, "setup.log")
+	if b, err := os.ReadFile(filepath.Join(tape, "setup.failed")); err == nil {
+		item, status, _ := strings.Cut(strings.TrimSpace(string(b)), " ")
+		return scene.Output{}, fmt.Errorf("session setup item %s exits with status %s: %s", item, status, readTail(logPath))
+	}
+	if _, err := os.Stat(filepath.Join(tape, "setup.done")); err != nil {
+		return scene.Output{}, fmt.Errorf("the session's setup does not finish within %s: %s", setupTimeout, readTail(logPath))
+	}
+	if runErr != nil {
+		if rctx.Err() == nil && (strings.Contains(runErr.Error(), "timeout") || strings.Contains(runErr.Error(), "timed out")) {
+			return scene.Output{}, fmt.Errorf("a typed command does not return to the prompt within %s; vhs: %s", stepTimeout, runErr)
+		}
+		return scene.Output{}, runErr
+	}
+	stage := filepath.Join(env.Work, "stage.mp4")
+	if err := env.FFmpeg.Run(ctx, "-y", "-i", filepath.Join(tape, "session.mp4"), "-vf", pad(env)+",fps=30,format=yuv420p",
+		"-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-an", stage); err != nil {
+		return scene.Output{}, err
+	}
+	d, err := env.FFmpeg.Duration(ctx, stage)
+	if err != nil {
+		return scene.Output{}, err
+	}
+	return scene.Output{Path: stage, Duration: d}, nil
 }

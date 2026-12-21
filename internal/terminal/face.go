@@ -18,14 +18,17 @@ import (
 // Family is the family name of tudeo's installed copy of DejaVu Sans Mono, which no host font bears (D4).
 const Family = "Tudeo Mono"
 
+// emojiPaths are the places a distribution puts the font; a test empties it.
+var emojiPaths = []string{
+	"/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", "/usr/share/fonts/noto/NotoColorEmoji.ttf",
+	"/usr/share/fonts/google-noto-color-emoji-fonts/Noto-COLR.ttf", "/usr/share/fonts/google-noto-emoji/NotoColorEmoji.ttf",
+}
+
 // EmojiFont returns the host's colour emoji font file, or "": Debian's path,
 // /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf, when it exists, else the first file `fc-list` names for
 // "Noto Color Emoji" when fc-list is on PATH.
 func EmojiFont() string {
-	for _, p := range []string{
-		"/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", "/usr/share/fonts/noto/NotoColorEmoji.ttf",
-		"/usr/share/fonts/google-noto-color-emoji-fonts/Noto-COLR.ttf", "/usr/share/fonts/google-noto-emoji/NotoColorEmoji.ttf",
-	} {
+	for _, p := range emojiPaths {
 		if _, err := os.Stat(p); err == nil {
 			return p
 		}

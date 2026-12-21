@@ -3,164 +3,282 @@ package terminal
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
+
+	"golang.org/x/text/width"
+
+	"github.com/nbyoung/tudeo/internal/theme"
 )
 
-// Geometry (the rulings: the theme's 6% margin of the whole 1920×1080 frame, S15).
 const (
-	frameW, frameH = 1920, 1080
-	marginX        = 115 // round(0.06 × 1920)
-	marginY        = 65  // round(0.06 × 1080)
-	boxW           = frameW - 2*marginX
-	boxH           = frameH - 2*marginY
-
 	staticMin, staticMax = 24, 40 // a static scene's type, in px
 	interactivePx        = 24     // an interactive scene's type: the first piece's longest view fits (111 columns)
 	lineHeight           = 1.2
 
 	monoAdvance = 1233.0 / 2048 // DejaVu Sans Mono's advance, in em
-	monoRow     = 1.164         // its ascent plus descent, in em
+	monoRow     = 2384.0 / 2048 // its ascent plus descent, in em
 )
 
-// staticPx returns the largest whole size from 24 to 40 px at which the lines fit the margin box, counting one
-// spare column and the hidden cursor's row. A listing that needs less than 24 px stays at 24 and fits is false.
-func staticPx(lines []string) (px int, fits bool) {
-	cols, rows := 0, len(lines)+1
-	for _, l := range lines {
-		cols = max(cols, cells(l))
+// The waits (D13). Tests shorten them.
+var (
+	stepTimeout   = "60s"
+	setupTimeout  = "120s"
+	sentinelWait  = "10s"
+	sentinelWords = "tudeo-ready"
+)
+
+// vhsTheme returns the `Set Theme` value for a theme's terminal slots (D3).
+func vhsTheme(t *theme.Theme) string {
+	m := map[string]string{
+		"name": "tudeo", "background": t.Terminal.Background.Hex(), "foreground": t.Terminal.Text.Hex(),
+		"cursor": t.Terminal.Text.Hex(), "selection": t.Terminal.ANSI[8].Hex(),
 	}
-	cols++
-	for px = staticMax; px >= staticMin; px-- {
-		if cols*ceil(float64(px)*monoAdvance) <= boxW && rows*ceil(float64(px)*monoRow*lineHeight) <= boxH {
-			return px, true
-		}
+	names := []string{"black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
+		"brightBlack", "brightRed", "brightGreen", "brightYellow", "brightBlue", "brightMagenta", "brightCyan", "brightWhite"}
+	for i, n := range names {
+		m[n] = t.Terminal.ANSI[i].Hex()
 	}
-	return staticMin, false
+	js, _ := json.Marshal(m) // encoding/json sorts the keys, so the tape stays stable
+	return string(js)
 }
 
-func ceil(f float64) int {
-	i := int(f)
-	if float64(i) < f {
-		i++
-	}
-	return i
-}
+// rgb returns a colour as the "r;g;b" of a 24-bit SGR sequence.
+func rgb(c theme.Colour) string { return fmt.Sprintf("%d;%d;%d", c.R, c.G, c.B) }
 
-// cells counts the terminal columns of a line: an emoji or another wide rune takes two.
-func cells(s string) int {
-	n := 0
-	for _, r := range s {
-		if r >= 0x1F000 && r <= 0x1FAFF || r >= 0x2E80 && r <= 0xA4CF || r >= 0xFF00 && r <= 0xFF60 {
-			n += 2
-		} else {
-			n++
-		}
-	}
-	return n
-}
-
-// quote returns s as a VHS string literal. VHS has no escapes, so it picks a quote that the text lacks.
-func quote(s string) (string, error) {
+// quote returns s as a VHS string in a quote it lacks, for a path or a command; ok is false when s holds all three
+// quote characters or a line break. Every path tudeo writes into a tape goes through it.
+func quote(s string) (q string, ok bool) {
 	if strings.ContainsAny(s, "\n\r") {
-		return "", fmt.Errorf("a typed command holds a line break")
+		return "", false
 	}
-	for _, q := range []string{`"`, `'`, "`"} {
-		if !strings.Contains(s, q) {
-			return q + s + q, nil
+	for _, c := range []string{`"`, `'`, "`"} {
+		if !strings.Contains(s, c) {
+			return c + s + c, true
 		}
 	}
-	return "", fmt.Errorf("a typed command holds all three quote characters: %q", s)
+	return "", false
 }
 
-// header returns the tape's settings, which both forms share. The tape records at the margin box's size, so the
-// frame's margin comes from padding it afterwards.
-func header(th Theme, output string, px int) string {
-	theme := map[string]string{
-		"name": "tudeo", "background": th.Background, "foreground": th.Text, "cursor": th.Text, "selection": th.Selection,
+// typeCommands returns the Type commands that type text, or an error for a line break. VHS strings have no escapes,
+// so each run is the longest stretch from the current position that lacks at least one quote character, quoted with
+// that character; consecutive Type commands type as one command line.
+func typeCommands(text string) ([]string, error) {
+	if strings.ContainsAny(text, "\n\r") {
+		return nil, fmt.Errorf("a typed command holds a line break")
 	}
-	for k, v := range th.Palette {
-		theme[k] = v
+	var out []string
+	for pos := 0; pos < len(text); {
+		bestEnd, bestQ := pos, ""
+		for _, q := range []string{`"`, `'`, "`"} {
+			end := len(text)
+			if i := strings.Index(text[pos:], q); i >= 0 {
+				end = pos + i
+			}
+			if end > bestEnd {
+				bestEnd, bestQ = end, q
+			}
+		}
+		out = append(out, "Type "+bestQ+text[pos:bestEnd]+bestQ)
+		pos = bestEnd
 	}
-	js, _ := json.Marshal(theme) // encoding/json sorts the keys, so the tape is stable
+	return out, nil
+}
+
+// header returns the tape's settings that both forms share, from `Output` to `Set Theme` (D6).
+func header(t *theme.Theme, w, h int, tape, output string, px int) (string, error) {
+	out, ok := quote(tape + "/" + output)
+	if !ok {
+		return "", fmt.Errorf("quote cannot write %s into the tape", tape+"/"+output)
+	}
 	return strings.Join([]string{
-		"Output " + output,
+		"Output " + out,
 		`Set Shell "bash"`,
-		fmt.Sprintf("Set Width %d", boxW), fmt.Sprintf("Set Height %d", boxH), "Set Padding 0",
-		`Set FontFamily "DejaVu Sans Mono"`,
+		fmt.Sprintf("Set Width %d", w), fmt.Sprintf("Set Height %d", h), "Set Padding 0",
+		`Set FontFamily "` + Family + `"`,
 		fmt.Sprintf("Set FontSize %d", px), fmt.Sprintf("Set LineHeight %.1f", lineHeight),
-		"Set Framerate 30", "Set TypingSpeed 45ms", "Set WaitTimeout 60s", `Set WaitPattern /\$\s*$/`,
-		"Set Theme " + string(js), "",
-	}, "\n")
+		"Set Framerate 30", "Set Theme " + vhsTheme(t),
+	}, "\n") + "\n", nil
 }
 
-// staticTape prints the lines through a hidden command, then takes the screenshot.
-func staticTape(th Theme, px int) string {
-	return header(th, "discard.mp4", px) + strings.Join([]string{
-		"Hide", `Type "source show.sh"`, "Enter", "Sleep 1.5s", "Show", "Sleep 100ms", "Screenshot still.png", "",
-	}, "\n")
+// shq single-quotes s for the shell.
+func shq(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
+
+// sourceCommand returns the tape's `Type` that sources a script.
+func sourceCommand(path string) (string, error) {
+	q, ok := quote("source " + shq(path))
+	if !ok {
+		return "", fmt.Errorf("quote cannot write %s into the tape", path)
+	}
+	return "Type " + q, nil
 }
 
-// showScript returns the hidden script that prints a static scene: no cursor, a clear screen, then the lines.
-func showScript() string {
-	return "printf '\\033[?25l'; clear; cat lines.ans; sleep 120\n"
+// staticTape returns the tape of a static scene at px in a box of w×h (D6).
+func staticTape(t *theme.Theme, w, h int, tape string, px int) (string, error) {
+	hd, err := header(t, w, h, tape, "discard.mp4", px)
+	if err != nil {
+		return "", err
+	}
+	src, err := sourceCommand(tape + "/show.sh")
+	if err != nil {
+		return "", err
+	}
+	shot, ok := quote(tape + "/still.png")
+	if !ok {
+		return "", fmt.Errorf("quote cannot write %s into the tape", tape+"/still.png")
+	}
+	return hd + strings.Join([]string{
+		"Hide", src, "Enter", "Wait@" + sentinelWait + " /" + sentinelWords + "$/", "Show", "Screenshot " + shot, "",
+	}, "\n"), nil
 }
 
-// listing returns the lines as the terminal prints them; a line that starts with the prompt takes the prompt colour.
-func listing(th Theme, lines []string) string {
+// listing returns the lines as the terminal prints them; a line that starts with `$ ` takes the prompt colour.
+func listing(t *theme.Theme, lines []string) string {
 	var b strings.Builder
 	for _, l := range lines {
 		if rest, ok := strings.CutPrefix(l, "$ "); ok {
-			l = "\x1b[38;2;" + th.promptRGB() + "m$\x1b[0m " + rest
+			l = "\x1b[38;2;" + rgb(t.Terminal.Prompt) + "m$\x1b[0m " + rest
 		}
 		b.WriteString(l + "\n")
 	}
 	return b.String()
 }
 
-// Step is one visible step of an interactive session (M3).
-type step struct {
-	typ  string
-	wait time.Duration
-	isT  bool
+// showScript returns show.sh: no cursor, a clear screen, the lines, then an invisible sentinel prompt on the next row.
+func showScript(t *theme.Theme, tape string) string {
+	return "printf '\\033[?25l\\033[H\\033[2J\\033[3J'\ncat " + shq(tape+"/lines.ans") + "\n" +
+		"PS1='\\[\\e[38;2;" + rgb(t.Terminal.Background) + "m\\]" + sentinelWords + "\\[\\e[0m\\]'\n"
 }
 
-// setupScript returns the hidden script of a session: the prompt, then the scene's setup commands with their output
-// and errors kept in setup.log, then a clear screen. It runs in the shell that the tape records, so a `cd` stays.
-func setupScript(th Theme, setup []string) string {
+// step is one visible step: a typed command, or a pause.
+type step struct {
+	text   string // the command when isType
+	isType bool
+	wait   time.Duration // the pause otherwise
+}
+
+// setupScript returns setup.sh (D8).
+func setupScript(t *theme.Theme, tape string, setup []string) string {
+	log, failed, done := shq(tape+"/setup.log"), shq(tape+"/setup.failed"), shq(tape+"/setup.done")
 	var b strings.Builder
-	fmt.Fprintf(&b, "export PS1='\\[\\e[38;2;%sm\\]$\\[\\e[0m\\] '\n", th.promptRGB())
-	b.WriteString("{\n")
-	for _, c := range setup {
-		b.WriteString(c + "\n")
+	fmt.Fprintf(&b, "export PS1='\\[\\e[38;2;%sm\\]$\\[\\e[0m\\] '\n", rgb(t.Terminal.Prompt))
+	for i, item := range setup {
+		guard := ""
+		if i > 0 {
+			guard = "[ -e " + failed + " ] || "
+		}
+		fmt.Fprintf(&b, "%s{ %s\n} </dev/null >>%s 2>&1 || echo \"%d $?\" >%s\n", guard, item, log, i+1, failed)
 	}
-	b.WriteString("} >setup.log 2>&1\nclear\n")
+	fmt.Fprintf(&b, ": >%s\nprintf '\\033[H\\033[2J\\033[3J'\n", done)
 	return b.String()
 }
 
-// sessionTape returns the tape of an interactive session: hidden setup, then each step, the clip ending at the last.
-func sessionTape(th Theme, steps []step) (string, error) {
-	lines := []string{"Hide", `Type "source setup.sh"`, "Enter", "Wait", "Show"}
-	for _, s := range steps {
-		if s.isT {
-			q, err := quote(s.typ)
-			if err != nil {
-				return "", err
-			}
-			lines = append(lines, "Type "+q, "Enter", "Wait")
-		} else {
-			lines = append(lines, fmt.Sprintf("Sleep %dms", s.wait.Milliseconds()))
-		}
+// sessionTape returns the interactive tape for the steps in a box of w×h (D8).
+func sessionTape(t *theme.Theme, w, h int, tape string, steps []step) (string, error) {
+	hd, err := header(t, w, h, tape, "session.mp4", interactivePx)
+	if err != nil {
+		return "", err
 	}
-	return header(th, "session.mp4", interactivePx) + strings.Join(lines, "\n") + "\n", nil
+	src, err := sourceCommand(tape + "/setup.sh")
+	if err != nil {
+		return "", err
+	}
+	lines := []string{
+		"Set TypingSpeed 45ms", "Set WaitTimeout " + stepTimeout, `Set WaitPattern /^\$\s*$/`,
+		"Hide", src, "Enter", "Wait@" + setupTimeout, "Show",
+	}
+	for i, s := range steps {
+		if !s.isType {
+			lines = append(lines, fmt.Sprintf("Sleep %dms", s.wait.Milliseconds()))
+			continue
+		}
+		cmds, err := typeCommands(s.text)
+		if err != nil {
+			return "", fmt.Errorf("steps[%d].type: %w", i, err)
+		}
+		lines = append(lines, cmds...)
+		lines = append(lines, "Enter", "Wait")
+	}
+	return hd + strings.Join(lines, "\n") + "\n", nil
 }
 
-// longest returns the widest line of the text, for the report.
-func longest(lines []string) int {
-	n := 0
+// grid returns the columns and rows that D7's rule guarantees at px in a box of w×h pixels. It never exceeds the
+// grid VHS 2 makes there (T16).
+func grid(px, w, h int) (cols, rows int) {
+	cw := int(math.Ceil(float64(px) * monoAdvance))
+	rh := math.Ceil(float64(px)*monoRow) * lineHeight
+	return (w-20)/cw - 1, int(math.Floor(float64(h) / rh))
+}
+
+// staticPx returns the size for the lines and whether they fit at it; at 24 px fits may be false.
+func staticPx(lines []string, w, h int) (px int, fits bool) {
+	need := 0
 	for _, l := range lines {
-		n = max(n, utf8.RuneCountInString(l))
+		need = max(need, cells(l))
+	}
+	for px = staticMax; px >= staticMin; px-- {
+		cols, rows := grid(px, w, h)
+		if need < cols && len(lines)+1 <= rows {
+			return px, true
+		}
+	}
+	return staticMin, false
+}
+
+// cells returns the terminal columns a line takes: two for a rune of East Asian width W or F (golang.org/x/text/width),
+// none for a nonspacing or enclosing mark, a zero-width joiner or a variation selector, a tab to the next multiple of
+// eight, one otherwise; escape sequences take none.
+func cells(line string) int {
+	n := 0
+	for i := 0; i < len(line); {
+		r, sz := utf8.DecodeRuneInString(line[i:])
+		if r == 0x1b {
+			i += escLen(line[i:])
+			continue
+		}
+		i += sz
+		switch {
+		case r == '\t':
+			n += 8 - n%8
+		case r == 0x200d, r >= 0xfe00 && r <= 0xfe0f, r >= 0xe0100 && r <= 0xe01ef,
+			unicode.Is(unicode.Mn, r), unicode.Is(unicode.Me, r):
+		default:
+			if k := width.LookupRune(r).Kind(); k == width.EastAsianWide || k == width.EastAsianFullwidth {
+				n += 2
+			} else {
+				n++
+			}
+		}
 	}
 	return n
+}
+
+// escLen returns the byte length of the escape sequence that starts s, which begins with ESC.
+func escLen(s string) int {
+	if len(s) < 2 {
+		return len(s)
+	}
+	switch s[1] {
+	case '[': // CSI: parameters, then a final byte from @ to ~
+		for i := 2; i < len(s); i++ {
+			if s[i] >= 0x40 && s[i] <= 0x7e {
+				return i + 1
+			}
+		}
+		return len(s)
+	case ']': // OSC: up to BEL or ST
+		for i := 2; i < len(s); i++ {
+			if s[i] == 0x07 {
+				return i + 1
+			}
+			if s[i] == 0x1b && i+1 < len(s) && s[i+1] == '\\' {
+				return i + 2
+			}
+		}
+		return len(s)
+	}
+	return 2
 }
