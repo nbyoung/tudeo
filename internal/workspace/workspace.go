@@ -50,16 +50,21 @@ func Find(piecePath, cwd string) (Workspace, error) {
 	return Workspace{Root: cwd}, nil
 }
 
-// Series holds what the cut reads of a piece's series (D3).
+// Series holds what the cut reads of a piece's series (fcb6 D3, as a214 D11 amends it).
 type Series struct {
-	Name  string // "" when the piece has no series
-	Voice string
+	Name     string // "" when the piece has no series
+	File     string // the series file; "" when the piece has no series
+	Voice    string
+	Theme    string    // the series' `theme`; "" when absent
+	ThemePos piece.Pos // the position of the `theme` value, for theme.Ref
 }
 
 type seriesFile struct {
-	Series string
-	Pieces []string
-	Voice  string
+	Series   string
+	Pieces   []string
+	Voice    string
+	Theme    string
+	ThemePos piece.Pos
 }
 
 // Series returns the piece's series: `<root>/series/<name>.yaml` when the piece states `series`, else the series file
@@ -81,7 +86,10 @@ func (w Workspace) Series(p *piece.Piece) (Series, []piece.Warning) {
 		if !ok && len(ws) == 0 {
 			here(p.SeriesPos, "series file %s does not exist; the piece has no series voice", path)
 		}
-		return f.resolve(p.Series), warns
+		if !ok {
+			path = ""
+		}
+		return f.resolve(p.Series, path), warns
 	}
 	entries, _ := os.ReadDir(dir)
 	var names []string
@@ -122,7 +130,7 @@ func (w Workspace) Series(p *piece.Piece) (Series, []piece.Warning) {
 	if name == "" {
 		name = strings.TrimSuffix(filepath.Base(firstPath), ".yaml")
 	}
-	return first.resolve(name), warns
+	return first.resolve(name, firstPath), warns
 }
 
 // readSeries reads a series file. A missing file returns ok false with no warning; an unreadable or malformed
@@ -133,7 +141,7 @@ func readSeries(path string) (seriesFile, []piece.Warning, bool) {
 		return seriesFile{}, nil, false
 	}
 	bad := func(msg string) (seriesFile, []piece.Warning, bool) {
-		return seriesFile{}, []piece.Warning{{File: path, Pos: piece.Pos{Line: 1, Col: 1}, Msg: msg + "; it supplies no voice"}}, false
+		return seriesFile{}, []piece.Warning{{File: path, Pos: piece.Pos{Line: 1, Col: 1}, Msg: msg + "; it supplies no voice or theme"}}, false
 	}
 	if err != nil {
 		return bad("the series file is unreadable (" + err.Error() + ")")
@@ -154,6 +162,9 @@ func readSeries(path string) (seriesFile, []piece.Warning, bool) {
 	if v := yamlx.Value(doc.Root, "voice"); v != nil && v.Kind == yaml.ScalarNode {
 		f.Voice = v.Value
 	}
+	if v := yamlx.Value(doc.Root, "theme"); v != nil && v.Kind == yaml.ScalarNode {
+		f.Theme, f.ThemePos = v.Value, piece.Pos{Line: v.Line, Col: v.Column}
+	}
 	for _, it := range yamlx.Items(yamlx.Value(doc.Root, "pieces")) {
 		if it.Kind == yaml.ScalarNode {
 			f.Pieces = append(f.Pieces, it.Value)
@@ -162,6 +173,6 @@ func readSeries(path string) (seriesFile, []piece.Warning, bool) {
 	return f, nil, true
 }
 
-func (f seriesFile) resolve(name string) Series {
-	return Series{Name: name, Voice: f.Voice}
+func (f seriesFile) resolve(name, path string) Series {
+	return Series{Name: name, File: path, Voice: f.Voice, Theme: f.Theme, ThemePos: f.ThemePos}
 }

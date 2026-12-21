@@ -121,3 +121,38 @@ func TestSeries(t *testing.T) {
 		t.Errorf("default voice %q", v)
 	}
 }
+
+// T19: Series returns the series file, its `theme` and the theme's position; a piece in no series returns ""; a
+// malformed series supplies no theme (a214 D11).
+func TestT19SeriesTheme(t *testing.T) {
+	dir := t.TempDir()
+	put := func(rel, body string) {
+		os.MkdirAll(filepath.Dir(filepath.Join(dir, rel)), 0o755)
+		os.WriteFile(filepath.Join(dir, rel), []byte(body), 0o644)
+	}
+	put("programme.yaml", "programme: x\nlanguage: 1\n")
+	put("series/a.yaml", "series: a\nvoice: v\ntheme:   calm\npieces: [p1]\n")
+	put("series/b.yaml", "series: b\ntheme: [1\n")
+	put("series/c.yaml", "series: c\npieces: [p3]\n")
+	w := Workspace{Root: dir, Programme: true}
+	s, warns := w.Series(&piece.Piece{Name: "p1"})
+	if s.Name != "a" || s.File != filepath.Join(dir, "series/a.yaml") || s.Theme != "calm" || s.ThemePos != (piece.Pos{Line: 3, Col: 10}) || s.Voice != "v" {
+		t.Errorf("listed: %+v", s)
+	}
+	for _, x := range warns {
+		if !strings.Contains(x.File, "b.yaml") {
+			t.Errorf("warning %v", x)
+		}
+	}
+	s, _ = w.Series(&piece.Piece{Name: "p3", Series: "c"})
+	if s.Name != "c" || s.Theme != "" || s.File == "" {
+		t.Errorf("no theme: %+v", s)
+	}
+	if s, _ = w.Series(&piece.Piece{Name: "nobody"}); s != (Series{}) {
+		t.Errorf("no series: %+v", s)
+	}
+	s, warns = w.Series(&piece.Piece{Name: "p2", Series: "b"})
+	if s.Theme != "" || s.File != "" || s.Name != "b" || len(warns) != 1 || !strings.Contains(warns[0].Msg, "supplies no voice or theme") {
+		t.Errorf("malformed: %+v %v", s, warns)
+	}
+}

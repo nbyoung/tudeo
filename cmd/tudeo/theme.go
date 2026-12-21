@@ -12,6 +12,8 @@ import (
 	"github.com/nbyoung/tudeo/internal/media"
 	"github.com/nbyoung/tudeo/internal/theme"
 	"github.com/nbyoung/tudeo/internal/theme/swatch"
+	"github.com/nbyoung/tudeo/internal/yamlx"
+	"gopkg.in/yaml.v3"
 )
 
 // runTheme resolves a workspace's theme, prints its slots and checked pairs, and with --swatch draws them.
@@ -38,7 +40,7 @@ func runTheme(ctx context.Context, args []string, stdout, stderr io.Writer) erro
 		return usageError{"no workspace given"}
 	}
 	if *name == "" {
-		*name = theme.ThemeOfSeries(root, *series)
+		*name = seriesTheme(root, *series)
 	}
 	t, ws := theme.Load(root, *name, theme.Ref{File: root, Line: 1, Col: 1})
 	for _, w := range ws {
@@ -81,4 +83,23 @@ func runTheme(ctx context.Context, args []string, stdout, stderr io.Writer) erro
 		return err
 	}
 	return swatch.Draw(ctx, ff, f, t, "Theme swatch", tmp, abs)
+}
+
+// seriesTheme returns the `theme` of series/<series>.yaml, or "" (a helper of the command that step 5 of a214 removes).
+func seriesTheme(root, series string) string {
+	if series == "" || series != filepath.Base(series) {
+		return ""
+	}
+	data, err := os.ReadFile(filepath.Join(root, "series", series+".yaml"))
+	if err != nil {
+		return ""
+	}
+	d, _ := yamlx.Decode("", data)
+	if d == nil {
+		return ""
+	}
+	if v := yamlx.Value(d.Root, "theme"); v != nil && v.Kind == yaml.ScalarNode {
+		return v.Value
+	}
+	return ""
 }

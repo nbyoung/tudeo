@@ -127,18 +127,20 @@ func Run(ctx context.Context, p *piece.Piece, ws workspace.Workspace, o Options)
 	if err := os.MkdirAll(work, 0o755); err != nil {
 		return res, err
 	}
+	// The cut resolves the theme once, before it probes the media tools or any renderer (a214 D12). Its findings belong
+	// to the workspace, not to a scene, and the cut prints them once, whether or not any scene reads the theme.
+	series, ws2 := ws.Series(p)
+	r.warns = append(r.warns, ws2...)
+	var tf []theme.Finding
+	r.theme, tf = theme.Load(ws.Root, series.Theme, theme.Ref{File: series.File, Line: series.ThemePos.Line, Col: series.ThemePos.Col})
+	for _, f := range tf {
+		r.warns = append(r.warns, piece.Warning{File: f.File, Pos: piece.Pos{Line: f.Line, Col: f.Col}, Msg: f.Msg})
+	}
 	if r.ff, err = media.Probe(ctx); err != nil {
 		return res, err
 	}
 	if r.fonts, err = fonts.Install(filepath.Join(r.cache, "fonts")); err != nil {
 		return res, err
-	}
-	series, ws2 := ws.Series(p)
-	r.warns = append(r.warns, ws2...)
-	var tw []theme.Warning
-	r.theme, tw = theme.ForSeries(ws.Root, series.Name)
-	for _, w := range tw {
-		r.warns = append(r.warns, piece.Warning{File: filepath.Join(ws.Root, w.File), Pos: piece.Pos{Line: 1, Col: 1}, Msg: w.Msg})
 	}
 	if err := r.plan(ctx, ws, series); err != nil {
 		return res, err
