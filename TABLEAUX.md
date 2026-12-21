@@ -17,7 +17,7 @@ Legend: `tabloio gates`.
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series |  | ⚪ | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |  |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -40,7 +40,7 @@ Legend: `tabloio gates`.
 | `6ad6` | 2026-12-21 | Q1 (a) as a fixed setting, Q2 (a) as S18 (1f172da); the owner reviewed the design in 2378906 |  |
 | `d28b` `6e8c` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `043c` | 2026-12-21 | Q1 (a), Q2 (a) as S17, Q3 withdrawn by S18, narration kept in the audit's scope (d5df38e); the owner reviewed the design in 6f721f1 |  |
-| `3fac` | 2026-12-20 | The design in docs/design/3fac.md awaits review; it asks Q1 |  |
+| `3fac` | 2026-12-21 | Q1 (b), a dismissal's evidence changes by passage (159e57b); the owner reviewed the design in 41a1b3f |  |
 | `cd86` | 2026-12-19 |  | `b3e7` Tableaux series in `https://github.com/nbyoung/tableaux-tudeo.git` at `757682b`, at ❔ undefined |
 | `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
 | `1caa` | 2026-12-19 | The mockup in docs/mockups/1caa awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
