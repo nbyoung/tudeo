@@ -32,6 +32,7 @@ const usage = `usage: tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [-
        tudeo voice <piece.yaml> [--use <scene>.<n>]... [--out DIR]
        tudeo publish <piece.yaml> [--out DIR]
        tudeo audit <piece.yaml> [--no-fetch | --record FILE | --status]
+       tudeo doctor
        tudeo version
        tudeo help`
 
@@ -60,6 +61,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "version":
 		fmt.Fprintln(stdout, "tudeo "+version())
 		return 0
+	case "doctor":
+		return runDoctor(args[1:], stdout, stderr)
 	case "check":
 		return runCheck(args[1:], stdout, stderr)
 	case "init":
