@@ -1,4 +1,4 @@
 # status/6d63.yaml
-gate: design
+gate: implementation
 state: nominal
-note: Q1 to Q4 ruled as recommended (b69b170); the owner reviewed the design in 66f1084
+note: tudeo check, init and schema implement docs/design/6d63.md D1 to D23; tests T1 to T27 pass
