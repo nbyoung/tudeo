@@ -40,9 +40,9 @@ func runTheme(ctx context.Context, args []string, stdout, stderr io.Writer) erro
 	if *name == "" {
 		*name = theme.ThemeOfSeries(root, *series)
 	}
-	t, ws := theme.Load(root, *name)
+	t, ws := theme.Load(root, *name, theme.Ref{File: root, Line: 1, Col: 1})
 	for _, w := range ws {
-		fmt.Fprintln(stderr, "warning: "+w.String())
+		fmt.Fprintln(stderr, w)
 	}
 	fmt.Fprintf(stdout, "theme %s (brand %s) digest %s contrast %s margin %g%% logo %s\n", t.Name, t.Brand, t.Digest, t.Contrast, t.Margin*100, t.Logo)
 	for _, s := range []struct {
