@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/nbyoung/tudeo/internal/lang"
 )
 
 func write(t *testing.T, body string) string {
@@ -16,7 +18,7 @@ func write(t *testing.T, body string) string {
 	return p
 }
 
-// T6: the three paths, ~ expansion, an unknown key, a malformed file.
+// T23 (with TestLoad): the three paths, ~ expansion, an unknown key, a malformed file.
 func TestPath(t *testing.T) {
 	t.Setenv("HOME", "/h")
 	t.Setenv("XDG_CONFIG_HOME", "")
@@ -34,6 +36,7 @@ func TestPath(t *testing.T) {
 	}
 }
 
+// T23: every key, an unknown key, synth without {out}, a relative media_root, an x- key, a malformed file.
 func TestLoad(t *testing.T) {
 	t.Setenv("HOME", "/h")
 	t.Run("missing file gives the defaults", func(t *testing.T) {
@@ -59,17 +62,45 @@ func TestLoad(t *testing.T) {
 		}
 	})
 	t.Run("an unknown key warns with its position", func(t *testing.T) {
-		p := write(t, "synth: x\nvoice_dir: y\n")
+		p := write(t, "synth: x {out}\nvoice_dir: y\n")
 		t.Setenv("TUDEO_CONFIG", p)
 		c, w, err := Load()
 		if err != nil || len(w) != 1 || w[0].Line != 2 || w[0].Col != 1 || !strings.Contains(w[0].Msg, "voice_dir") {
 			t.Fatal(err, w)
 		}
-		if c.Synth != "x" {
+		if c.Synth != "x {out}" {
 			t.Error(c)
 		}
 		if !strings.HasPrefix(w[0].String(), p+":2:1: warning:") {
 			t.Error(w[0])
+		}
+	})
+	t.Run("a synth without {out} warns and the default applies", func(t *testing.T) {
+		t.Setenv("TUDEO_CONFIG", write(t, "synth: say\n"))
+		c, w, err := Load()
+		if err != nil || len(w) != 1 || w[0].Sev != lang.Warning || c.Synth != Defaults().Synth {
+			t.Fatal(err, w, c.Synth)
+		}
+	})
+	t.Run("a relative media_root warns and none is configured", func(t *testing.T) {
+		t.Setenv("TUDEO_CONFIG", write(t, "media_root: media\n"))
+		c, w, err := Load()
+		if err != nil || len(w) != 1 || c.MediaRoot != "" {
+			t.Fatal(err, w, c.MediaRoot)
+		}
+	})
+	t.Run("media_root and browser load", func(t *testing.T) {
+		t.Setenv("TUDEO_CONFIG", write(t, "media_root: ~/m\nbrowser: /b\n"))
+		c, w, err := Load()
+		if err != nil || len(w) != 0 || c.MediaRoot != "/h/m" || c.Browser != "/b" {
+			t.Fatal(err, w, c)
+		}
+	})
+	t.Run("an x- key warns, as the configuration accepts no extension", func(t *testing.T) {
+		t.Setenv("TUDEO_CONFIG", write(t, "x-note: 1\n"))
+		_, w, err := Load()
+		if err != nil || len(w) != 1 {
+			t.Fatal(err, w)
 		}
 	})
 	t.Run("a malformed file is an error", func(t *testing.T) {

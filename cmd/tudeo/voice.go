@@ -36,11 +36,11 @@ type takesContext struct {
 }
 
 func loadTakes(ctx context.Context, path, out string, stderr io.Writer) (*takesContext, error) {
-	cfg, warns, err := config.Load()
+	cfg, cfgFindings, err := config.Load()
 	if err != nil {
 		return nil, fmt.Errorf("configuration %s: %w", config.Path(), err)
 	}
-	printWarnings(stderr, warns)
+	printFindings(stderr, cfgFindings)
 	p, warns, err := piece.Load(path)
 	if err != nil {
 		return nil, err

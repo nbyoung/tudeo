@@ -165,11 +165,11 @@ func runCut(ctx context.Context, args []string, stdout, stderr io.Writer) error 
 		return usageError{"--jobs is negative"}
 	}
 	start := time.Now()
-	cfg, warns, err := config.Load()
+	cfg, cfgFindings, err := config.Load()
 	if err != nil {
 		return fmt.Errorf("configuration %s: %w", config.Path(), err)
 	}
-	printWarnings(stderr, warns)
+	printFindings(stderr, cfgFindings)
 	cwd, err := os.Getwd()
 	if err != nil {
 		return err
@@ -211,6 +211,12 @@ func runCut(ctx context.Context, args []string, stdout, stderr io.Writer) error 
 			res.Rendered, res.Cached, res.Synthesised, time.Since(start).Seconds())
 	}
 	return err
+}
+
+func printFindings(w io.Writer, fs []lang.Finding) {
+	for _, f := range fs {
+		fmt.Fprintln(w, f.String())
+	}
 }
 
 func printWarnings(w io.Writer, ws []piece.Warning) {

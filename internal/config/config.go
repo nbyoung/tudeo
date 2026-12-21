@@ -5,12 +5,15 @@
 package config
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 
-	"github.com/nbyoung/tudeo/internal/piece"
+	"github.com/nbyoung/tudeo/internal/lang"
+	"github.com/nbyoung/tudeo/internal/yamlx"
 	"gopkg.in/yaml.v3"
 )
 
@@ -18,15 +21,15 @@ import (
 type Config struct {
 	// Synth is a shell command template. It reads the text on stdin and writes a WAV to {out}.
 	// Placeholders: {voice} the voice name, {voices_dir} the voices directory, {out} the WAV path.
-	Synth string `yaml:"synth"`
+	Synth string
 	// VoicesDir holds the voice models; a leading ~ expands to the home directory.
-	VoicesDir string `yaml:"voices_dir"`
+	VoicesDir string
 	// DefaultVoice is the last resort in a voice's resolution (M7).
-	DefaultVoice string `yaml:"default_voice"`
+	DefaultVoice string
 	// Browser is the path of a Chromium-family browser for the screen-capture form; empty means search PATH (M1).
-	Browser string `yaml:"browser"`
+	Browser string
 	// MediaRoot holds the media directories, one beneath it for each programme (S6); a leading ~ expands.
-	MediaRoot string `yaml:"media_root"`
+	MediaRoot string
 }
 
 // Defaults are Piper's, so nothing needs configuring when piper is on PATH.
@@ -50,40 +53,66 @@ func Path() string {
 	return filepath.Join(home, ".config", "tudeo", "config.yaml")
 }
 
-// Load reads the configuration over the defaults. An unknown key warns with its position; a malformed file is an error.
-func Load() (Config, []piece.Warning, error) {
+// Load reads the configuration over the defaults, through yamlx, and validates it against the config schema (D11). A
+// key that is unknown, a `synth` without {out}, and a value that is the wrong kind of text warn, and the default
+// applies; a file that is not YAML, no mapping, or holds a key that is no text is an error.
+func Load() (Config, []lang.Finding, error) {
 	c := Defaults()
 	path := Path()
 	data, err := os.ReadFile(path)
-	var warns []piece.Warning
 	switch {
 	case err == nil:
-		var doc yaml.Node
-		if err := yaml.Unmarshal(data, &doc); err != nil {
-			return c, nil, err
-		}
-		if len(doc.Content) > 0 {
-			root := doc.Content[0]
-			if root.Kind != yaml.MappingNode {
-				return c, nil, fmt.Errorf("the file is not a mapping")
-			}
-			for i := 0; i+1 < len(root.Content); i += 2 {
-				k := root.Content[i]
-				if !known[k.Value] {
-					warns = append(warns, piece.Warning{File: path, Pos: piece.Pos{Line: k.Line, Col: k.Column},
-						Msg: fmt.Sprintf("unknown key %q ignored", k.Value)})
-				}
-			}
-			if err := root.Decode(&c); err != nil {
-				return c, nil, err
-			}
-		}
-	case !os.IsNotExist(err):
+	case os.IsNotExist(err):
+		return finish(c), nil, nil
+	default:
 		return c, nil, err
 	}
+	disp := filepath.ToSlash(path)
+	doc, issues := yamlx.Decode(disp, data)
+	if doc == nil && len(bytes.TrimSpace(data)) == 0 { // an empty file holds no key
+		return finish(c), nil, nil
+	}
+	for _, is := range issues {
+		if is.Fatal {
+			return c, nil, errors.New(is.Msg)
+		}
+	}
+	if doc.Root.Kind != yaml.MappingNode {
+		return c, nil, errors.New("the file is not a mapping")
+	}
+	flagged := map[string]bool{}
+	fs := lang.ConfigFindings(path)
+	for _, f := range fs {
+		if len(f.Loc) > 0 {
+			flagged[f.Loc[0]] = true
+		}
+	}
+	for _, f := range fs {
+		if f.Sev == lang.Error {
+			return c, nil, errors.New(f.Msg)
+		}
+	}
+	values := map[string]*string{"synth": &c.Synth, "voices_dir": &c.VoicesDir, "default_voice": &c.DefaultVoice,
+		"browser": &c.Browser, "media_root": &c.MediaRoot}
+	for key, dst := range values {
+		n := yamlx.Value(doc.Root, key)
+		if n == nil {
+			continue
+		}
+		if n.Kind != yaml.ScalarNode {
+			return c, nil, fmt.Errorf("%s is not text", key)
+		}
+		if !flagged[key] {
+			*dst = n.Value
+		}
+	}
+	return finish(c), fs, nil
+}
+
+func finish(c Config) Config {
 	c.VoicesDir = expandHome(c.VoicesDir)
 	c.MediaRoot = expandHome(c.MediaRoot)
-	return c, warns, nil
+	return c
 }
 
 func expandHome(p string) string {
@@ -93,5 +122,3 @@ func expandHome(p string) string {
 	}
 	return p
 }
-
-var known = map[string]bool{"synth": true, "voices_dir": true, "default_voice": true, "browser": true, "media_root": true}
