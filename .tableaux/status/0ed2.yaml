@@ -1,5 +1,4 @@
 # status/0ed2.yaml
-gate: function
+gate: design
 state: nominal
-reason: review
-note: The design in docs/design/0ed2.md awaits review; it asks Q1 to Q3
+note: Q1 to Q3 (a), D9's helper shared with 38b5 (bb05fa7); the owner reviewed the design in 6143aaa
