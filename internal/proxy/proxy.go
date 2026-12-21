@@ -36,10 +36,13 @@ func (Renderer) Name() string { return "proxy/1" }
 // Key returns "": nothing outside the visual block changes a card.
 func (Renderer) Key(context.Context, scene.Scene, scene.Env) (string, error) { return "", nil }
 
+// known lists the fields that the proxy card reads, by form. Every other form reads `describe` and, where the form's
+// schema names it, `source` (fcb6 D4 as S16 amends it): a screen capture's schema names no `source`.
 var known = map[string][]string{
 	"text":                 {"heading", "subheading", "points"},
 	"terminal-static":      {"lines"},
 	"terminal-interactive": {"steps"},
+	"screen-capture":       {"describe"},
 }
 
 var knownStep = []string{"type", "wait"}
@@ -209,8 +212,10 @@ func Body(env scene.Env, s scene.Scene) (paras []string, face fonts.Face, size i
 	if d := text(env, v, "describe"); d != "" {
 		return []string{d}, fonts.Sans, 52
 	}
-	if src := text(env, v, "source"); src != "" {
-		return []string{"source: " + src}, fonts.Sans, 52
+	if s.Form != "screen-capture" { // its schema names no source (S16)
+		if src := text(env, v, "source"); src != "" {
+			return []string{"source: " + src}, fonts.Sans, 52
+		}
 	}
 	noVisual()
 	return []string{s.ID}, fonts.Sans, 52

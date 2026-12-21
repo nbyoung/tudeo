@@ -81,72 +81,12 @@ func TestSchemasAndDecoderAgree(t *testing.T) {
 	}
 }
 
-// example returns a valid value for the schema at url, with every property present.
-func example(t *testing.T, s map[string]any, base string) any {
-	t.Helper()
-	if ref, ok := s["$ref"].(string); ok {
-		full := resolveRef(base, ref)
-		b, _, _ := strings.Cut(full, "#")
-		t2, _ := schemaAt(full).(map[string]any)
-		if t2 == nil {
-			t.Fatalf("no schema at %s", full)
-		}
-		if strings.HasSuffix(b, "/common.schema.json") {
-			name := full[strings.Index(full, "#/$defs/")+len("#/$defs/"):]
-			if v, ok := commonExamples[name]; ok {
-				var c any
-				b, _ := json.Marshal(v)
-				json.Unmarshal(b, &c)
-				return c
-			}
-		}
-		return example(t, t2, b)
-	}
-	if e, ok := s["enum"].([]any); ok {
-		return e[0]
-	}
-	switch s["type"] {
-	case "array":
-		it, _ := s["items"].(map[string]any)
-		return []any{example(t, it, base)}
-	case "object":
-		out := map[string]any{}
-		props, _ := s["properties"].(map[string]any)
-		for k, v := range props {
-			out[k] = example(t, v.(map[string]any), base)
-		}
-		return out
-	case "string":
-		return "text"
-	}
-	t.Fatalf("no example for %v", s)
-	return nil
-}
-
-var commonExamples = map[string]any{
-	"name": "example", "text": "text", "texts": []any{"text"}, "duration": "1s", "commit": "abc1234", "path": "docs/a.md",
-	"cite": "src:docs/a.md", "voice": "v", "prompt": "extract/1", "colour": "#102030",
-}
-
-func resolveRef(base, ref string) string {
-	if strings.HasPrefix(ref, "#") {
-		b, _, _ := strings.Cut(base, "#")
-		return b + ref
-	}
-	dir := base[:strings.LastIndex(base, "/")+1]
-	for strings.HasPrefix(ref, "../") {
-		ref = ref[3:]
-		dir = dir[:strings.LastIndex(dir[:len(dir)-1], "/")+1]
-	}
-	return dir + ref
-}
-
 // pieceExample builds a valid piece holding every property of the piece schema.
 func pieceExample(t *testing.T) map[string]any {
 	root := rawDocs[idPrefix+"piece.schema.json"].(map[string]any)
 	doc := map[string]any{}
 	for k, v := range root["properties"].(map[string]any) {
-		doc[k] = example(t, v.(map[string]any), idPrefix+"piece.schema.json")
+		doc[k] = Example(v.(map[string]any), idPrefix+"piece.schema.json")
 	}
 	doc["piece"] = "example"
 	src := doc["sources"].([]any)[0].(map[string]any)

@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"image"
+	"sort"
 	"sync"
 	"time"
 
@@ -181,6 +182,22 @@ func Renderers(form string) []Renderer {
 	} else if fallback != nil {
 		out = append(out, fallback)
 	}
+	return out
+}
+
+// Forms returns the forms for which a renderer is registered, sorted; the proxy renderer's Anyform is not among them.
+func Forms() []string {
+	mu.RLock()
+	defer mu.RUnlock()
+	seen := map[string]bool{}
+	var out []string
+	for k := range registry {
+		if k.form != Anyform && !seen[k.form] {
+			seen[k.form] = true
+			out = append(out, k.form)
+		}
+	}
+	sort.Strings(out)
 	return out
 }
 

@@ -94,6 +94,7 @@ func annotation(url, key string) string {
 
 // schemaAt returns the schema value at `<$id>#<json pointer>`.
 func schemaAt(url string) any {
+	schemaFor("common") // compiles the schemas once, which fills rawDocs
 	base, ptr, _ := strings.Cut(url, "#")
 	v := rawDocs[base]
 	for _, seg := range strings.Split(ptr, "/") {

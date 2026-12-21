@@ -32,6 +32,9 @@ func TestCheck(t *testing.T) {
 		{sc("vector", map[string]any{"describe": "d", "source": "s"}), nil},
 		{sc("hologram", map[string]any{"describe": "d", "points": 1}), []string{"points"}},
 		{sc("text", nil), nil},
+		// S16: a screen capture's schema names no source, so the proxy card reads describe alone.
+		{sc("screen-capture", map[string]any{"describe": "d", "source": "s"}), []string{"source"}},
+		{sc("photograph", map[string]any{"describe": "d", "source": "s"}), nil},
 	}
 	for _, c := range cases {
 		if got := (Renderer{}).Check(c.s); !reflect.DeepEqual(got, c.want) {
@@ -87,6 +90,23 @@ func TestBody(t *testing.T) {
 	Body(w.env(), sc("text", map[string]any{"heading": []any{"x"}, "points": "no"}))
 	if len(w.msgs) < 2 || !strings.HasPrefix(w.msgs[0], "heading:") {
 		t.Errorf("shape warnings %q", w.msgs)
+	}
+}
+
+// S16: the generic card of a screen capture shows its description, and never a source.
+func TestBodyOfScreenCapture(t *testing.T) {
+	var w warned
+	paras, _, _ := Body(w.env(), sc("screen-capture", map[string]any{"describe": "A page", "source": "x.png"}))
+	if !reflect.DeepEqual(paras, []string{"A page"}) {
+		t.Errorf("paras %v", paras)
+	}
+	paras, _, _ = Body(w.env(), sc("screen-capture", map[string]any{"source": "x.png"}))
+	if !reflect.DeepEqual(paras, []string{"s1"}) {
+		t.Errorf("a source alone shows %v, want the scene's id", paras)
+	}
+	paras, _, _ = Body(w.env(), sc("photograph", map[string]any{"source": "x.png"}))
+	if !reflect.DeepEqual(paras, []string{"source: x.png"}) {
+		t.Errorf("a photograph's source shows %v", paras)
 	}
 }
 
