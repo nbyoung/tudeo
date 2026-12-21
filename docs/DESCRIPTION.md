@@ -831,3 +831,16 @@ amendments to other designs, A1 to A5.
 | Q1 | The bookend in the seam | Seam amendment S19: `Scene.Bookend`, true for the first and the last scene, replaces `Index` and `Count`, so a scene's position reaches no picture. The fcb6 design states S19 |
 | Q2 | A lockup's colours on a dark ground | The series commits a lockup drawn for its theme's ground, with a comment naming its source, and `logo.lockup` names it; `tudeo` draws the file as it is, with no rewriting of its CSS and no lockup per ground. The Tableaux series keeps its derived dark lockup until the Tableaux brand publishes one of its own, which the series then copies |
 
+### Rulings at the vector scenes' design
+
+The author ruled the questions that the vector scenes' design ([`docs/design/0ed2.md`](design/0ed2.md)) raised, on
+2026-12-21, each as recommended, with Q1 the Tableaux series' mockup's M8, and one point that its review raised.
+Accepting the design accepts its amendments to other designs, A1 to A6.
+
+| # | Question | Ruling |
+|---|---|---|
+| Q1 | Where a drawing's images may lie | Anywhere inside the workspace: an image resolves against the piece's directory and must lie within the workspace root, the bound 6d63 D8 sets for `source`. A drawing names its brand's images where they lie, with no copy beside the pieces, and no brand field names an image directory |
+| Q2 | What "never enlarges" means | Fill: the drawing scales up or down to the largest size that fits the box inside the margin, and rasterises once at that size; no raster is enlarged |
+| Q3 | How the contrast floor reaches a source's own colours | The source's author keeps it: the refinement brief asks for literal colours that meet the theme's floor against their ground and labels clear of shading, the series fixes the task tree, and the validate gate measures every label on the still. The renderer measures nothing more |
+| — | The shared SVG helper | 0ed2 D9's: `media.SVG`, `DrawSVG(ctx, s, out)` and `SVGExtent`, which draw the ground inside the document. The text scenes' `SVGBox`, `ReadSVGBox` and `DrawSVG` signature (38b5 D11) yield to it; a lockup draws with `Canvas` the lockup's size and `At` the whole canvas. The first of 38b5 and 0ed2 to reach implementation lands it |
+
