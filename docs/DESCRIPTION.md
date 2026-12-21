@@ -854,3 +854,21 @@ The author ruled the questions that the terminal scenes' design ([`docs/design/0
 | Q1 | Seam amendment S20 | `Scene.Sources` does not land with 082b: it arrives with the first renderer that reads a cited source, with S5's meaning unchanged. The fcb6 design states S20 |
 | Q2 | How the face is guaranteed | `tudeo` installs a copy of the embedded DejaVu Sans Mono whose name records read `Tudeo Mono`, which no host font bears, with the fonts' licence beside it, and every tape names that family. The copy differs from the upstream file in its name records and checksums alone, as the Bitstream Vera licence's renaming rule allows; the embedded bytes stay upstream's |
 
+### Rulings at the refinement brief's mockup
+
+The author ruled these trade-offs, which the refinement brief's mockup
+([`docs/mockups/1caa/MOCKUP.md`](mockups/1caa/MOCKUP.md)) raised, on 2026-12-21, each as recommended. The brief raises
+chosen scenes of a piece to rendered fidelity and keeps the producer's words.
+
+| # | Trade-off | Ruling |
+|---|---|---|
+| M1 | How the producer chooses the scenes | Scene ids on the command line; without any, the command lists each scene with the fidelity it can reach and what it needs, and stops. The agent writes `fidelity` into the piece with the fields that serve it |
+| M2 | Where the producer's directions go | An optional, repeatable `--direct SCENE=TEXT`, which the brief quotes as binding for that scene. A direction serves one round and is stored nowhere; what lasts belongs in the producer's `describe` |
+| M3 | How much the agent may invent in a visual block | Only what `describe` and the narration state; layout, sizes, line breaks, routes and the brand's colours are free, and anything more is asked for in `open`. The cited paths' export joins when a refined diagram must mirror a source's data |
+| M4 | A real run that disagrees with the piece's words | The agent stages the session's hidden `setup` with the subject's own commands, so the run starts where the narration starts, keeps every word and static line, and lists each staging step and each disagreement in `open` |
+| M5 | Cue markers | A cue only where a field the agent writes names it, so none until a form times an event; the prompt names the timed fields as the forms gain them |
+| M6 | Which conventions the brief carries | The sections of the chosen scenes' forms, the house style and the brand's colours; the field tables come from the schemas (6d63 D21) |
+| M7 | What the agent does before it hands back | It cuts and clears the warnings, then writes a still from the middle of each raised scene to `cuts/refine/<piece>/<scene>.png` and checks it against its `describe`, the type floor, the frame's shape and the margin. Its reply names the cut, each file it wrote, the fidelity each scene delivered, and what it added to `open`. The stills are the agent's own check; the producer watches the cut, as before |
+| M8 | How the brief meets the audit | It reads no audit record: a raised scene's visual digest changes, so the content audit counts it changed and the next audit reads it. Quoting open findings joins when a series refines pieces after their audit |
+| M9 | How the prompt records its version | Each raised scene gains `prompt: refine/1`, an optional scene field of the existing `prompt` type, and the piece's `prompt` keeps naming the extraction. `refine-1.md` sits embedded beside `extract-1.md`, the two versioned apart |
+
