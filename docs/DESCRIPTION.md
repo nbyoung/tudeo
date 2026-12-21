@@ -775,3 +775,16 @@ design (the slot meanings become the theme schema's descriptions, and Go checks 
 | Q1 | The swatch demonstration | The `theme-swatch` form and `tudeo theme` go; `tudeo check` reports every pair below the floor, and a cut shows the theme on every form |
 | Q2 | A brand's provenance | No field: a comment in the brand file names the palette it follows, and the series' author follows a change by hand, until a published palette changes under a series that has cut a piece |
 | — | What a brand's paths are relative to | The workspace root, as 6d63 D15 states, for `logo.lockup` and the typefaces' files and licences alike; this replaces the visual motifs' mockup rulings' "relative to the brand file" |
+
+### Rulings at the narration takes' design
+
+The author ruled the questions that the narration takes' design ([`docs/design/043c.md`](design/043c.md)) raised, on
+2026-12-21, each as recommended, and with Q3 ruled the screen-capture design's Q2. Accepting the design accepts its
+amendments to other designs, A1 to A7, except A6, which S18 strikes.
+
+| # | Question | Ruling |
+|---|---|---|
+| Q1 | Typographic apostrophes | `piece.Fold` maps U+2018, U+2019 and U+02BC to U+0027 before it folds, so an editor's curled apostrophe leaves a take fitting and a scene audited (D1, A3) |
+| Q2 | Seam amendment S17 | `cut.Result` gains `Scenes`, each scene's `Placement` in the cut, and `cut.Lock` offers the cache lock to `tudeo voice`; both are additive. The design names it S16; the fcb6 design states it as S17 |
+| Q3 | Where capture takes live | No capture takes (seam amendment S18, the screen-capture design's Q2): S14's clause on them goes, 6ad6 leaves S11's `Env.Media` clause, and a later recording of a desktop application is a file the scene names under the piece's media directory, resolved as a clip is. A6 goes; `List` still skips every subdirectory |
+| — | The audit's scope | Narration stays in the content audit's scope, hashed through `piece.Fold` as the audit's design states, so the takes and the audit agree on what changes the words |

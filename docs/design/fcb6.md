@@ -280,6 +280,8 @@ hashed; `--fresh` re-renders after replacing a model in place.
 
 ### D8. The segment cache
 
+> **Amended by S17 (2026-12-21).** `cut.Lock` offers this cache's lock to `tudeo voice`.
+
 A key is the first 16 hexadecimal digits of the SHA-256 of a canonical JSON document, its object keys sorted:
 
 ```json
@@ -313,6 +315,8 @@ Every scene's narration comes from `Synth` here. The cut asks a `func(Narration)
 replaces that function to choose a take where one exists.
 
 ### D10. The cut
+
+> **Amended by S17 (2026-12-21).** `Result` gains `Scenes`, and the package gains `Lock`.
 
 ```go
 // Package cut renders a piece's scenes and assembles a scratch cut.
@@ -737,7 +741,8 @@ type SourceFunc func(n narrate.Narration, warn func(msg string)) narrate.Source
   task's types, before unit and integrate: `Stage`, `Timing` and its filling, `Prober` with the new `Lookup`,
   `Renderers` and S1's check, S8's key, S9's stored warnings, S10's warning function, and S12's visual cache. The
   rest arrives with the task that defines its content: `Env.Theme` with a214, `Env.Media` and `media_root` with the
-  first of 043c, 6ad6 and d28b to reach implementation, `Scene.Sources` with 082b, and `Output.Sound` with d28b.
+  first of 043c, 6ad6 and d28b to reach implementation, `Scene.Sources` with 082b, and `Output.Sound` with d28b. S18
+  takes 6ad6 out of the `Env.Media` clause.
 - **S12, the visual cache.** The cut caches each rendered visual apart from its segment, under a visual key: the
   scene's form, the visual block, the renderer's name and key, the fidelity it delivers, the fonts' digest, and the
   `Timing` only when the renderer's `Timed` returns true. The segment key holds the visual key in place of those
@@ -798,7 +803,7 @@ d28b share. The owner rules on 2026-12-16:
 
 - **S14, the takes layout.** A piece's takes live in `<media_root>/<media>/takes/<piece>/`; piece names are unique
   within a workspace (6d63 M4), so no two pieces share a directory. 043c's design names the files within it, and
-  6ad6's capture takes follow the same naming.
+  6ad6's capture takes follow the same naming. S18 strikes the capture takes.
 
 ## Amendment at the composite mock cut (2026-12-18)
 
@@ -819,3 +824,18 @@ cut burns in no captions and that every scene has the whole frame:
   screen-capture card reads `describe` alone (6ad6 M2). `Renderer.Check` keeps its signature; its result serves only
   the test that keeps each renderer's fields within its form's schema and the renderers together equal to it (6d63
   T7), and no longer reaches the cut's output.
+
+## Amendments at the narration takes' design (2026-12-21)
+
+The review of 043c's design finds that publishing needs the cut's placements and recording needs its lock, and that
+no form records capture takes. The owner rules on 2026-12-21:
+
+- **S17, the cut's placements and lock.** `Result` gains `Scenes []Placement`, set in scene order only when the cut
+  succeeds; a `Placement` holds the scene's `ID`, its `Start` from the cut's start, its `Hold` in whole frames, its
+  `Narration` length (0 for a silent scene) and whether that narration is `Synthetic`. `Lock(out)` takes the lock of
+  the cache under `out` as a cut takes it (D8) and returns its release, failing at once, naming the directory, when
+  another command holds it. Both are additive (043c D11); 043c's implementation lands them with their test.
+- **S18, no capture takes.** S14's clause on 6ad6's capture takes goes, and 6ad6 leaves S11's `Env.Media` clause,
+  since the screen-capture form reads no media. A later recording of a desktop application is a file the scene names
+  under the piece's media directory, resolved as d28b resolves a clip (6ad6 M4, M6). The takes directory holds
+  narration takes alone.
