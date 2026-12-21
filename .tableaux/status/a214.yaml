@@ -1,4 +1,5 @@
 # status/a214.yaml
 gate: function
 state: nominal
-note: Theme resolution, contrast floor and the theme digest in the visual key run on neutral fixtures and a Tableaux theme; a cut re-renders exactly the themed scenes
+reason: review
+note: The design in docs/design/a214.md awaits review; it asks Q1 and Q2
