@@ -188,17 +188,7 @@ func sourcesLine(rep lang.Report, offline bool, now time.Time) string {
 }
 
 // ageText renders a duration in minutes, hours or days.
-func ageText(d time.Duration) string {
-	switch {
-	case d < time.Minute:
-		return "under a minute"
-	case d < time.Hour:
-		return plural(int(d/time.Minute), "minute")
-	case d < 48*time.Hour:
-		return plural(int(d/time.Hour), "hour")
-	}
-	return plural(int(d/(24*time.Hour)), "day")
-}
+func ageText(d time.Duration) string { return lang.AgeText(d) }
 
 func plural(n int, w string) string {
 	if n == 1 {

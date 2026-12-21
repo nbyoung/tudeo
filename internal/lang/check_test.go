@@ -20,6 +20,10 @@ func lines(fs []Finding) string {
 
 func checkDir(t *testing.T, dir string, o Options) Report {
 	t.Helper()
+	o.Offline = true // no test reaches the network or the user's mirrors
+	if o.Mirrors == "" {
+		o.Mirrors = t.TempDir()
+	}
 	t.Chdir(dir)
 	rep, err := Check(context.Background(), ".", o)
 	if err != nil {

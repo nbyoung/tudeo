@@ -390,7 +390,7 @@ func TestLanguage(t *testing.T) {
 		}
 	}
 	// An unknown language stops the check after its error.
-	rep, err := Check(context.Background(), ".", Options{})
+	rep, err := Check(context.Background(), ".", Options{Offline: true, Mirrors: t.TempDir()})
 	if err != nil || len(rep.Findings) != 1 || rep.Findings[0].Sev != Error {
 		t.Errorf("check = %+v, %v", rep.Findings, err)
 	}

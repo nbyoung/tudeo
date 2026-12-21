@@ -16,11 +16,12 @@ import (
 
 // Options govern a check.
 type Options struct {
-	Files   []string         // the files whose findings to report; nil for all
-	Offline bool             // fetch nothing
-	Mirrors string           // the mirrors' directory; "" for mirror.Dir()
-	Config  string           // the configuration file to report on; "" for none
-	Now     func() time.Time // the clock for ages; nil for time.Now
+	Files   []string                // the files whose findings to report; nil for all
+	Offline bool                    // fetch nothing
+	Mirrors string                  // the mirrors' directory; "" for mirror.Dir()
+	Config  string                  // the configuration file to report on; "" for none
+	Open    func(url string) Mirror // opens a source's mirror; nil for the mirror under Mirrors
+	Now     func() time.Time        // the clock for ages; nil for time.Now
 }
 
 // SourceState is one source's line in the report.
@@ -40,6 +41,8 @@ type Report struct {
 	Files     int // files read
 	Findings  []Finding
 	Sources   []SourceState
+
+	pieces []citingPiece // the pieces whose citations the check measures
 }
 
 // Count returns the number of findings of a severity.
@@ -152,6 +155,9 @@ func Check(ctx context.Context, root string, o Options) (Report, error) {
 		if r, err = checkWorkspace(ctx, root, o); err != nil {
 			return r, err
 		}
+	}
+	if err := r.measure(ctx, o, r.pieces); err != nil {
+		return r, err
 	}
 	if o.Config != "" {
 		r.Findings = append(r.Findings, ConfigFindings(o.Config)...)
@@ -284,6 +290,23 @@ func checkWorkspace(ctx context.Context, root string, o Options) (Report, error)
 	w.checkRefs()
 	w.checkFiles(mediaRootOf(o.Config))
 	r.Findings = w.out
+	inScope := map[string]bool{}
+	for _, f := range o.Files {
+		inScope[filepath.ToSlash(filepath.Clean(f))] = true
+	}
+	for _, f := range w.files {
+		if f.kind != Piece || f.doc == nil || len(inScope) > 0 && !inScope[f.path] {
+			continue
+		}
+		cp := citingPiece{file: f.path, doc: f.doc, urls: w.sources}
+		auditRel := strings.TrimSuffix(f.rel, ".yaml") + ".audit.yaml"
+		for _, a := range w.files {
+			if a.rel == auditRel {
+				cp.audit = a.doc
+			}
+		}
+		r.pieces = append(r.pieces, cp)
+	}
 	if w.prog != nil {
 		if n := yamlx.Value(w.prog.doc.Root, "programme"); n != nil {
 			r.Programme = n.Value
@@ -310,6 +333,7 @@ func checkLoose(o Options) Report {
 	if doc == nil {
 		return r
 	}
+	r.pieces = []citingPiece{{file: disp, doc: doc}}
 	if s := yamlx.Value(doc.Root, "series"); s != nil && s.Kind == yaml.ScalarNode {
 		r.Findings = append(r.Findings, Finding{File: disp, Line: s.Line, Col: s.Column, Sev: Warning, Loc: []string{"series"},
 			Msg: fmt.Sprintf("series: no workspace holds series %s", s.Value)})

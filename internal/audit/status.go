@@ -52,13 +52,13 @@ func Status(ctx context.Context, o Options) (string, error) {
 			return "", err
 		}
 		fetched := "never fetched"
-		if t, ok := m.LastFetched(); ok {
+		if t, ok := m.Fetched(); ok {
 			fetched = "mirror fetched " + t.UTC().Format(time.RFC3339)
 		}
 		w("source %s: read %s, tip %s (%s)\n", s.ID, short(s.Read), short(tip), fetched)
 		var moved, same []string
 		for _, pth := range s.Paths {
-			if m.BlobID(ctx, s.Read, pth) != m.BlobID(ctx, tip, pth) {
+			if objectID(ctx, m, s.Read, pth) != objectID(ctx, m, tip, pth) {
 				moved = append(moved, pth)
 			} else {
 				same = append(same, pth)

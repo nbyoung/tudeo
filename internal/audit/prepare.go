@@ -33,7 +33,7 @@ func (o Options) cache() (string, error) {
 	if o.Cache != "" {
 		return o.Cache, nil
 	}
-	return mirror.CacheDir()
+	return mirror.Dir(), nil
 }
 
 func (o Options) stem() string {
@@ -61,15 +61,15 @@ func (o Options) sync(ctx context.Context, m *mirror.Mirror) error {
 		if err == nil {
 			return nil
 		}
-		if _, ok := m.LastFetched(); !ok {
+		if _, ok := m.Fetched(); !ok {
 			return fmt.Errorf("fetch %s: %w", m.URL, err)
 		}
 		o.warn("cannot fetch %s (%v); reading the mirror as last fetched", m.URL, firstLine(err))
 	}
-	if _, ok := m.LastFetched(); !ok {
+	if _, ok := m.Fetched(); !ok {
 		return fmt.Errorf("no mirror of %s yet; run without --no-fetch", m.URL)
 	}
-	if t, ok := m.LastFetched(); ok && o.NoFetch {
+	if t, ok := m.Fetched(); ok && o.NoFetch {
 		o.warn("%s: mirror last fetched %s", m.URL, t.UTC().Format(time.RFC3339))
 	}
 	return nil
@@ -132,12 +132,12 @@ func Prepare(ctx context.Context, o Options) (brief []byte, err error) {
 		if err != nil {
 			return nil, err
 		}
-		r := Resolved{ID: s.ID, URL: s.URL, Trunk: m.Trunk(ctx), Read: tip, Paths: p.paths(s.ID, s.Paths)}
+		r := Resolved{ID: s.ID, URL: s.URL, Trunk: trunkOf(m), Read: tip, Paths: p.paths(s.ID, s.Paths)}
 		switch {
 		case s.Commit == "":
 			r.Cited, r.Branch = tip, true
 			o.warn("source %s cites no commit; the audit reads the tip of %s and has nothing earlier to compare", s.ID, r.Trunk)
-		case m.IsBranch(ctx, s.Commit):
+		case isBranch(ctx, m, s.Commit):
 			r.Cited, err = m.Resolve(ctx, "refs/heads/"+s.Commit)
 			r.Branch = true
 			o.warn("source %s cites the branch %s; the audit reads its tip and has nothing earlier to compare", s.ID, s.Commit)
@@ -188,7 +188,7 @@ func Prepare(ctx context.Context, o Options) (brief []byte, err error) {
 			if fi.CitedLines < 0 && fi.TipLines < 0 {
 				return nil, fmt.Errorf("source %s: %s exists at neither %s nor %s", s.ID, pth, r.Cited[:7], r.Read[:7])
 			}
-			if r.Cited != r.Read && m.BlobID(ctx, r.Cited, pth) != m.BlobID(ctx, r.Read, pth) {
+			if r.Cited != r.Read && objectID(ctx, m, r.Cited, pth) != objectID(ctx, m, r.Read, pth) {
 				d, err := m.Diff(ctx, r.Cited, r.Read, pth)
 				if err != nil {
 					return nil, err
@@ -372,4 +372,27 @@ func template(st *State) string {
 	w("    note: <why the claim falls under the kind>\n    suggestion: <a repair, optional>\n")
 	w("notes: <anything that fits no kind, optional>\n")
 	return b.String()
+}
+
+// trunkOf returns the name of the mirror's trunk, or "" when its source's HEAD named no branch.
+func trunkOf(m *mirror.Mirror) string {
+	t, _ := m.Trunk()
+	return t
+}
+
+// isBranch reports whether name is a branch of the mirror.
+func isBranch(ctx context.Context, m *mirror.Mirror, name string) bool {
+	refs, _ := m.RefsNamed(ctx, name)
+	for _, r := range refs {
+		if r == "refs/heads/"+name {
+			return true
+		}
+	}
+	return false
+}
+
+// objectID returns the object id of path at commit, or "" when the commit holds none. Equal ids mean equal content.
+func objectID(ctx context.Context, m *mirror.Mirror, commit, path string) string {
+	id, _, _ := m.Object(ctx, commit, path)
+	return id
 }

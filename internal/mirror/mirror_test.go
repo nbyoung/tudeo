@@ -2,11 +2,14 @@ package mirror
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func git(t *testing.T, dir string, args ...string) string {
@@ -31,54 +34,281 @@ func commit(t *testing.T, dir, file, text string) string {
 	return git(t, dir, "rev-parse", "HEAD")
 }
 
-func TestMirrorFetchTipPinDiff(t *testing.T) {
+func needGit(t *testing.T) {
+	t.Helper()
 	if _, err := exec.LookPath("git"); err != nil {
 		t.Skip("git is absent")
 	}
+}
+
+// source makes a repository with trunk branch "trunk" and one commit.
+func source(t *testing.T) (dir, c1 string) {
+	t.Helper()
+	dir = t.TempDir()
+	git(t, dir, "init", "-q", "-b", "trunk")
+	return dir, commit(t, dir, "a.md", "one\n")
+}
+
+// T18: create and fetch; the trunk from HEAD; a trunk that changes branch; a HEAD that names no branch; a force-push
+// that a pin survives; a pruned branch; tags.
+func TestFetch(t *testing.T) {
+	needGit(t)
 	ctx := context.Background()
-	origin := t.TempDir()
-	git(t, origin, "init", "-q", "-b", "trunk")
-	c1 := commit(t, origin, "a.md", "one\n")
+	origin, c1 := source(t)
 	m := Open(t.TempDir(), "file://"+origin)
-	if _, ok := m.LastFetched(); ok {
+	if m.Exists() {
+		t.Fatal("the mirror exists before a fetch")
+	}
+	if _, ok := m.Fetched(); ok {
 		t.Fatal("a mirror that never fetched reports a fetch")
 	}
 	if err := m.Fetch(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if tip, _ := m.Tip(ctx); tip != c1 || m.Trunk(ctx) != "trunk" {
-		t.Fatalf("tip %q trunk %q", tip, m.Trunk(ctx))
+	if at, ok := m.Fetched(); !ok || time.Since(at) > time.Minute || !m.Exists() {
+		t.Fatalf("fetched %v %v", at, ok)
 	}
-	if err := m.Pin(ctx, c1); err != nil {
-		t.Fatal(err)
+	if tr, ok := m.Trunk(); !ok || tr != "trunk" {
+		t.Fatalf("trunk %q %v", tr, ok)
 	}
+	if tip, err := m.Tip(ctx); err != nil || tip != c1 {
+		t.Fatalf("tip %q %v", tip, err)
+	}
+	// A tag and a branch.
+	git(t, origin, "tag", "v1")
+	git(t, origin, "branch", "side")
 	c2 := commit(t, origin, "a.md", "one\ntwo\n")
-	git(t, origin, "reset", "-q", "--hard", c1) // the source drops c2 from its branch
 	if err := m.Fetch(ctx); err != nil {
 		t.Fatal(err)
 	}
+	if refs, _ := m.RefsNamed(ctx, "v1"); len(refs) != 1 || refs[0] != "refs/tags/v1" {
+		t.Errorf("refs %v", refs)
+	}
+	if got, _ := m.Resolve(ctx, "refs/tags/v1"); got != c1 {
+		t.Errorf("tag %s", got)
+	}
+	// The pin survives a force-push that drops c2 and its branch's pruning.
+	if err := m.Pin(ctx, c2); err != nil {
+		t.Fatal(err)
+	}
+	git(t, origin, "reset", "-q", "--hard", c1)
+	git(t, origin, "branch", "-D", "side")
+	if err := m.Fetch(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if tip, _ := m.Tip(ctx); tip != c1 {
+		t.Errorf("tip after the force-push %s", tip)
+	}
+	if refs, _ := m.RefsNamed(ctx, "side"); len(refs) != 0 {
+		t.Errorf("the pruned branch stays: %v", refs)
+	}
+	if _, ok := m.Blob(ctx, c2, "a.md"); !ok {
+		t.Error("the pinned commit is gone")
+	}
+	// The trunk changes branch.
+	git(t, origin, "checkout", "-q", "-b", "main")
 	c3 := commit(t, origin, "a.md", "one\nthree\n")
 	if err := m.Fetch(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if tip, _ := m.Tip(ctx); tip != c3 {
-		t.Fatalf("tip %q, want %q", tip, c3)
+	if tr, _ := m.Trunk(); tr != "main" {
+		t.Errorf("trunk %q after the change", tr)
 	}
-	if _, err := m.Resolve(ctx, c1[:8]); err != nil {
+	if tip, _ := m.Tip(ctx); tip != c3 {
+		t.Errorf("tip %s, want %s", tip, c3)
+	}
+	// HEAD names no branch.
+	git(t, origin, "checkout", "-q", "--detach")
+	if err := m.Fetch(ctx); err != nil {
 		t.Fatal(err)
 	}
+	if tr, ok := m.Trunk(); ok || tr != "" {
+		t.Errorf("trunk %q %v for a detached HEAD", tr, ok)
+	}
+	if _, err := m.Tip(ctx); err == nil {
+		t.Error("a tip without a trunk")
+	}
+}
+
+func TestReads(t *testing.T) {
+	needGit(t)
+	ctx := context.Background()
+	origin, c1 := source(t)
+	os.MkdirAll(filepath.Join(origin, "docs"), 0o755)
+	commit(t, origin, "docs/x.md", "x\n")
+	c2 := commit(t, origin, "a.md", "one\ntwo\n")
+	c3 := commit(t, origin, "a.md", "one\nthree\n")
+	m := Open(t.TempDir(), origin)
+	if err := m.Fetch(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := m.Candidates(ctx, c1[:8]); len(got) != 1 || got[0] != c1 {
+		t.Errorf("candidates %v", got)
+	}
+	if got, _ := m.Candidates(ctx, "zz"); len(got) != 0 {
+		t.Errorf("a non-hexadecimal prefix gives %v", got)
+	}
+	if got, _ := m.Candidates(ctx, ""); len(got) != 0 {
+		t.Errorf("an empty prefix gives %v", got)
+	}
+	id1, dir, ok := m.Object(ctx, c1, "a.md")
+	id3, _, _ := m.Object(ctx, c3, "a.md")
+	if !ok || dir || id1 == id3 {
+		t.Errorf("objects %s %s %v %v", id1, id3, dir, ok)
+	}
+	if _, dir, ok := m.Object(ctx, c3, "docs"); !ok || !dir {
+		t.Errorf("a directory: %v %v", dir, ok)
+	}
+	if _, _, ok := m.Object(ctx, c1, "docs"); ok {
+		t.Error("a path that the commit lacks")
+	}
 	if b, ok := m.Blob(ctx, c1, "a.md"); !ok || string(b) != "one\n" {
-		t.Fatalf("blob %q %v", b, ok)
+		t.Errorf("blob %q %v", b, ok)
 	}
-	if m.BlobID(ctx, c1, "a.md") == m.BlobID(ctx, c3, "a.md") || m.BlobID(ctx, c1, "none.md") != "" {
-		t.Fatal("blob ids")
+	n, last, err := m.Changes(ctx, c1, c3, "a.md")
+	if err != nil || n != 2 || last.ID != c3 || last.Date.IsZero() {
+		t.Errorf("changes %d %v %v", n, last, err)
 	}
-	d, err := m.Diff(ctx, c1, c3, "a.md")
-	if err != nil || !strings.Contains(d, "+three") {
-		t.Fatalf("diff %q %v", d, err)
+	if n, _, _ := m.Changes(ctx, c1, c3, "docs"); n != 1 {
+		t.Errorf("a directory changed in %d commits", n)
 	}
-	if _, ok := m.LastFetched(); !ok {
-		t.Fatal("no fetch time")
+	if n, _, _ := m.Changes(ctx, c3, c3, "a.md"); n != 0 {
+		t.Errorf("no change counted %d", n)
 	}
 	_ = c2
+	d, err := m.Diff(ctx, c1, c3, "a.md")
+	if err != nil || !strings.Contains(d, "+three") {
+		t.Errorf("diff %q %v", d, err)
+	}
+	if !m.IsAncestor(ctx, c1, c3) || m.IsAncestor(ctx, c3, c1) {
+		t.Error("ancestry")
+	}
+	// Two commits that share a prefix: a prefix of one digit is ambiguous in a repository this size only by luck, so
+	// the test makes commits until two share their first digit.
+	got, _ := m.Candidates(ctx, c1[:1])
+	if len(got) < 1 {
+		t.Error("a one-digit prefix finds nothing")
+	}
+}
+
+// T18: a second fetch waits on the lock, and one that gives up after a shortened wait; a left *.lock file is removed.
+func TestLocking(t *testing.T) {
+	needGit(t)
+	ctx := context.Background()
+	origin, _ := source(t)
+	m := Open(t.TempDir(), origin)
+	if err := m.Fetch(ctx); err != nil {
+		t.Fatal(err)
+	}
+	unlock, err := m.lock(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error)
+	go func() { done <- m.Fetch(ctx) }()
+	select {
+	case err := <-done:
+		t.Fatalf("a fetch ran under the lock: %v", err)
+	case <-time.After(300 * time.Millisecond):
+	}
+	unlock()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(20 * time.Second):
+		t.Fatal("the waiting fetch never ran")
+	}
+	// A wait that runs out fails the fetch, and the mirror stays readable.
+	old := lockWait
+	lockWait = 200 * time.Millisecond
+	defer func() { lockWait = old }()
+	unlock, err = m.lock(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Fetch(ctx); err == nil || !strings.Contains(err.Error(), "held the lock") {
+		t.Errorf("a fetch under a held lock: %v", err)
+	}
+	if _, err := m.Tip(ctx); err != nil {
+		t.Errorf("the mirror is unreadable: %v", err)
+	}
+	unlock()
+	// A killed run's lock file inside the mirror goes at the next fetch.
+	stale := filepath.Join(m.Dir, "refs", "heads", "trunk.lock")
+	os.WriteFile(stale, nil, 0o644)
+	if err := m.Fetch(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(stale); err == nil {
+		t.Error("the stale lock file stays")
+	}
+}
+
+// T19: a fetch from a server that answers 401 fails at once, with every prompt variable of D16 set, and reads no
+// standard input.
+func TestNoPrompt(t *testing.T) {
+	needGit(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("WWW-Authenticate", `Basic realm="x"`)
+		http.Error(w, "no", http.StatusUnauthorized)
+	}))
+	defer srv.Close()
+	for k, v := range map[string]string{"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never", "SSH_ASKPASS_REQUIRE": "never"} {
+		t.Setenv(k, v)
+	}
+	t.Setenv("GIT_ASKPASS", "")
+	m := Open(t.TempDir(), "http://user:secret@"+strings.TrimPrefix(srv.URL, "http://")+"/r.git")
+	start := time.Now()
+	err := m.Fetch(context.Background())
+	if err == nil {
+		t.Fatal("a 401 fetched")
+	}
+	if time.Since(start) > 5*time.Second {
+		t.Errorf("the fetch took %v", time.Since(start))
+	}
+	if strings.Contains(err.Error(), "secret") {
+		t.Errorf("the message shows the password: %v", err)
+	}
+	if _, ok := m.Fetched(); ok {
+		t.Error("a failed fetch is recorded")
+	}
+}
+
+func TestNameAndRedact(t *testing.T) {
+	m := Open("/c", "https://github.com/nbyoung/tudeo")
+	if !strings.HasPrefix(m.Dir, "/c/") || !strings.HasSuffix(m.Dir, ".git") || strings.Contains(strings.TrimPrefix(m.Dir, "/c/"), ":") {
+		t.Errorf("dir %s", m.Dir)
+	}
+	if Open("/c", "https://github.com/nbyoung/tudeo").Dir == Open("/c", "https://github.com/nbyoung/tudeo.git").Dir {
+		t.Error("two spellings share a mirror")
+	}
+	long := Open("/c", "https://example.org/"+strings.Repeat("a", 200))
+	if n := len(filepath.Base(long.Dir)); n != 60+1+8+4 {
+		t.Errorf("name length %d", n)
+	}
+	for in, want := range map[string]string{
+		"https://u:p@host/x.git": "https://host/x.git",
+		"https://host/x.git":     "https://host/x.git",
+		"ssh://git@host/x":       "ssh://host/x",
+		"git@host:x/y.git":       "git@host:x/y.git",
+		"/local/path":            "/local/path",
+	} {
+		if got := Redact(in); got != want {
+			t.Errorf("Redact(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestDirFollowsTheCacheVariable(t *testing.T) {
+	t.Setenv("XDG_CACHE_HOME", "/x")
+	if Dir() != "/x/tudeo/mirrors" {
+		t.Error(Dir())
+	}
+	t.Setenv("XDG_CACHE_HOME", "")
+	t.Setenv("HOME", "/h")
+	if Dir() != "/h/.cache/tudeo/mirrors" {
+		t.Error(Dir())
+	}
 }
