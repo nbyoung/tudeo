@@ -84,6 +84,10 @@ func (m *Mirror) run(ctx context.Context, git ...string) ([]byte, error) {
 	cmd.Env = env()
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
+	// An interrupt ends git and every process it started, such as ssh or git-remote-https, which would hold the pipes.
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
+	cmd.WaitDelay = 2 * time.Second
 	out, err := cmd.Output()
 	if err != nil {
 		if ctx.Err() != nil {
