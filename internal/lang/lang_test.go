@@ -418,3 +418,32 @@ func TestTakesRules(t *testing.T) {
 		}
 	}
 }
+
+// Pieces maps each piece's name to its file, the first in path order, and skips records.
+func TestPieces(t *testing.T) {
+	root := t.TempDir()
+	put := func(rel, text string) {
+		p := filepath.Join(root, filepath.FromSlash(rel))
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put("pieces/b.yaml", "piece: shared\ntitle: B\n")
+	put("pieces/a/x.yaml", "piece: shared\ntitle: A\n")
+	put("pieces/plain.yaml", "title: P\n")
+	put("pieces/bad.yaml", "piece: Not A Name\n")
+	put("pieces/plain.audit.yaml", "x: 1\n")
+	put("pieces/plain.takes.yaml", "x: 1\n")
+	put("pieces/notes.txt", "x")
+	got := Pieces(root)
+	want := map[string]string{"shared": "pieces/a/x.yaml", "plain": "pieces/plain.yaml", "bad": "pieces/bad.yaml"}
+	if len(got) != len(want) {
+		t.Fatalf("got %v", got)
+	}
+	for k, v := range want {
+		if got[k] != v {
+			t.Errorf("%s: %q, want %q", k, got[k], v)
+		}
+	}
+}

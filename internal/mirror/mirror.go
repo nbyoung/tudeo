@@ -333,3 +333,73 @@ func (m *Mirror) IsAncestor(ctx context.Context, a, b string) bool {
 	_, err := m.git(ctx, "merge-base", "--is-ancestor", a, b)
 	return err == nil
 }
+
+// Entry is one entry of a commit's tree.
+type Entry struct {
+	Path string // slash path from the source's root
+	Kind string // "file", "dir", "link" or "module"
+	Size int64  // a file's size in bytes; 0 for any other kind
+}
+
+// Tree lists the entries at path in commit: those directly in a directory, or its whole subtree when deep is true,
+// or the one entry of a file. Path "" names the root. ok is false when the commit holds no such path. A deep listing
+// holds files, links and submodules, never directories.
+func (m *Mirror) Tree(ctx context.Context, commit, path string, deep bool) (entries []Entry, ok bool, err error) {
+	path = strings.Trim(path, "/")
+	args := []string{"ls-tree", "-z", "-l"}
+	if path != "" {
+		_, isDir, found := m.Object(ctx, commit, path)
+		if !found {
+			if ctx.Err() != nil {
+				return nil, false, ctx.Err()
+			}
+			return nil, false, nil
+		}
+		if !isDir { // a file, a link or a submodule: its own entry
+			out, err := m.git(ctx, append(args, commit, "--", path)...)
+			if err != nil {
+				return nil, false, err
+			}
+			es := parseTree(string(out))
+			return es, len(es) == 1, nil
+		}
+	}
+	if deep {
+		args = append(args, "-r")
+	}
+	args = append(args, commit)
+	if path != "" {
+		args = append(args, "--", path+"/")
+	}
+	out, err := m.git(ctx, args...)
+	if err != nil {
+		return nil, false, err
+	}
+	return parseTree(string(out)), true, nil
+}
+
+// parseTree reads `git ls-tree -z -l` output.
+func parseTree(out string) []Entry {
+	var es []Entry
+	for _, rec := range strings.Split(out, "\x00") {
+		meta, name, found := strings.Cut(rec, "\t")
+		f := strings.Fields(meta)
+		if !found || len(f) < 4 {
+			continue
+		}
+		e := Entry{Path: name}
+		switch {
+		case f[1] == "tree":
+			e.Kind = "dir"
+		case f[1] == "commit":
+			e.Kind = "module"
+		case f[0] == "120000":
+			e.Kind = "link"
+		default:
+			e.Kind = "file"
+			fmt.Sscan(f[3], &e.Size)
+		}
+		es = append(es, e)
+	}
+	return es
+}

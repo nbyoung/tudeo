@@ -312,3 +312,63 @@ func TestDirFollowsTheCacheVariable(t *testing.T) {
 		t.Error(Dir())
 	}
 }
+
+// Tree lists a root, a directory, its subtree and a file; it tells a link and a submodule from a file.
+func TestTree(t *testing.T) {
+	needGit(t)
+	ctx := context.Background()
+	origin, _ := source(t)
+	must := func(name, text string) {
+		p := filepath.Join(origin, name)
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	must("docs/b.md", "bee\n")
+	must("docs/deep/c.md", "see\n")
+	if err := os.Symlink("a.md", filepath.Join(origin, "ln")); err != nil {
+		t.Fatal(err)
+	}
+	git(t, origin, "add", ".")
+	git(t, origin, "update-index", "--add", "--cacheinfo", "160000,"+strings.Repeat("a", 40)+",sub")
+	git(t, origin, "commit", "-q", "-m", "more")
+	c := git(t, origin, "rev-parse", "HEAD")
+	m := Open(t.TempDir(), "file://"+origin)
+	if err := m.Fetch(ctx); err != nil {
+		t.Fatal(err)
+	}
+	kinds := func(es []Entry) string {
+		var out []string
+		for _, e := range es {
+			out = append(out, e.Kind+":"+e.Path)
+		}
+		return strings.Join(out, " ")
+	}
+	es, ok, err := m.Tree(ctx, c, "", false)
+	if err != nil || !ok || kinds(es) != "file:a.md dir:docs link:ln module:sub" {
+		t.Errorf("root %v %v %v", kinds(es), ok, err)
+	}
+	if es[0].Size != 4 {
+		t.Errorf("a.md size %d", es[0].Size)
+	}
+	es, ok, _ = m.Tree(ctx, c, "docs", false)
+	if !ok || kinds(es) != "file:docs/b.md dir:docs/deep" {
+		t.Errorf("docs %v", kinds(es))
+	}
+	es, ok, _ = m.Tree(ctx, c, "docs/", true)
+	if !ok || kinds(es) != "file:docs/b.md file:docs/deep/c.md" {
+		t.Errorf("docs deep %v", kinds(es))
+	}
+	es, ok, _ = m.Tree(ctx, c, "docs/b.md", false)
+	if !ok || kinds(es) != "file:docs/b.md" || es[0].Size != 4 {
+		t.Errorf("file %v", es)
+	}
+	es, ok, _ = m.Tree(ctx, c, "sub", true)
+	if !ok || kinds(es) != "module:sub" {
+		t.Errorf("module %v", es)
+	}
+	if es, ok, err = m.Tree(ctx, c, "nothing", true); ok || err != nil || len(es) != 0 {
+		t.Errorf("missing %v %v %v", es, ok, err)
+	}
+}
