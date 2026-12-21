@@ -10,7 +10,7 @@ Legend: `tabloio gates`.
 | [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢⛔ | 🤖 | 🤖👀 |  |
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
-| [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -33,7 +33,7 @@ Legend: `tabloio gates`.
 | `fcb6` | 2026-12-19 | Integrate waits for a native Debian 13 host with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2, an environment the design defines (owner, 2026-12-19) |  |
 | `6d63` | 2026-12-20 | T1 to T27 pass on Debian 13 under WSL2 with ffmpeg, git and dot present; tudeo check of the Tableaux workspace passes online and offline; the takes schema now states D10 |  |
 | `a214` | 2026-12-20 | internal/theme implements docs/design/a214.md D1 to D17; tests T1 to T24 pass |  |
-| `8f24` | 2026-12-20 | The design in docs/design/8f24.md awaits review; it asks Q1 |  |
+| `8f24` | 2026-12-21 | Q1 (a), pace measured once per voice (d76aabe); the owner reviewed the design in 4a8aab9 |  |
 | `38b5` | 2026-12-20 | The design in docs/design/38b5.md awaits review; it asks Q1 and Q2 |  |
 | `082b` | 2026-12-20 | The design in docs/design/082b.md awaits review; it asks Q1 and Q2 |  |
 | `0ed2` | 2026-12-20 | The design in docs/design/0ed2.md awaits review; it asks Q1 to Q3 |  |
