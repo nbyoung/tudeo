@@ -6,7 +6,7 @@ Legend: `tabloio gates`.
 
 | Id | Task | ❔ | 📝 | 📌 | 🔧 | 📐 | 🧱 | 📏 | 🔗 | 🌍 | 🚀 ×0 |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢⛔ | 🤖 | 🤖👀 |  |
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
@@ -21,15 +21,15 @@ Legend: `tabloio gates`.
 | [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series |  | ⚪ | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |  |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief |  | 🟢👓 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 
-❔ undefined · 📝 defined · 📌 mockup · 🔧 function · 📐 design · 🧱 implementation · 📏 unit · 🔗 integrate · 🌍 validate · 🚀 release · ⚪ undefined · 🟢 nominal · ⛔ blocked · 👓 review · 🤖 an agent contributes · 👀 a reviewer accepts · 🪆 a subproject does the work.
+❔ undefined · 📝 defined · 📌 mockup · 🔧 function · 📐 design · 🧱 implementation · 📏 unit · 🔗 integrate · 🌍 validate · 🚀 release · ⚪ undefined · 🟢 nominal · ⛔ blocked · 🤖 an agent contributes · 👀 a reviewer accepts · 🪆 a subproject does the work.
 
 ## Notes
 
 | Rows | Date | Note | From |
 |---|---|---|---|
-| `2576` | 2026-12-17 | The mockup in docs/mockups/1caa awaits review; MOCKUP.md lists trade-offs M1 to M9 | rolled up from `1caa` Refinement brief |
+| `2576` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings | rolled up from `d28b` Photograph and video scenes |
 | `fcb6` | 2026-12-19 | Integrate waits for a native Debian 13 host with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2, an environment the design defines (owner, 2026-12-19) |  |
 | `6d63` | 2026-12-20 | T1 to T27 pass on Debian 13 under WSL2 with ffmpeg, git and dot present; tudeo check of the Tableaux workspace passes online and offline; the takes schema now states D10 |  |
 | `a214` | 2026-12-20 | internal/theme implements docs/design/a214.md D1 to D17; tests T1 to T24 pass |  |
@@ -43,6 +43,6 @@ Legend: `tabloio gates`.
 | `3fac` | 2026-12-21 | Q1 (b), a dismissal's evidence changes by passage (159e57b); the owner reviewed the design in 41a1b3f |  |
 | `cd86` | 2026-12-19 |  | `b3e7` Tableaux series in `https://github.com/nbyoung/tableaux-tudeo.git` at `757682b`, at ❔ undefined |
 | `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
-| `1caa` | 2026-12-19 | The mockup in docs/mockups/1caa awaits review; MOCKUP.md lists trade-offs M1 to M9 |  |
+| `1caa` | 2026-12-21 | M1 to M9 ruled as recommended (bad2e2c); the owner reviewed the mockup in 635ddff |  |
 
 Command: `tabloio tableau --ref main --window 1 --level glance`
