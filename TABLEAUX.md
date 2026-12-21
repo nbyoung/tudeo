@@ -9,7 +9,7 @@ Legend: `tabloio gates`.
 | [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢⛔ | 🤖 | 🤖👀 |  |
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
-| [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
+| [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -32,7 +32,7 @@ Legend: `tabloio gates`.
 | `2576` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings | rolled up from `d28b` Photograph and video scenes |
 | `fcb6` | 2026-12-21 | Integrate waits for the native host, Debian 13 or a derivative (Linux Mint 22.3 accepted, owner 2026-12-21), with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2 |  |
 | `6d63` | 2026-12-20 | T1 to T27 pass on Debian 13 under WSL2 with ffmpeg, git and dot present; tudeo check of the Tableaux workspace passes online and offline; the takes schema now states D10 |  |
-| `a214` | 2026-12-20 | internal/theme implements docs/design/a214.md D1 to D17; tests T1 to T24 pass |  |
+| `a214` | 2026-12-21 | T1 to T24 pass on Debian 13 under WSL2, none skipped; tudeo check on a fresh clone of tableaux-tudeo exits 0 with no finding |  |
 | `8f24` | 2026-12-21 | Q1 (a), pace measured once per voice (d76aabe); the owner reviewed the design in 4a8aab9 |  |
 | `38b5` | 2026-12-21 | Q1 (a) as S19, Q2 (a) with the series' M4 (ed8dd3b); the owner reviewed the design in 34f9ce0 |  |
 | `082b` | 2026-12-21 | Q1 (a) as S20, Q2 (a) Tudeo Mono (558a201); the owner reviewed the design in 6e07624 |  |
