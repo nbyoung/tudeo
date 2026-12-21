@@ -103,6 +103,19 @@ func (f *FFmpeg) Streams(ctx context.Context, path string) ([]string, error) {
 	return strings.Fields(string(out)), nil
 }
 
+// AudioChannels returns the channel count of a file's first audio stream.
+func (f *FFmpeg) AudioChannels(ctx context.Context, path string) (int, error) {
+	out, err := run(ctx, f.ffprobe, "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=channels", "-of", "csv=p=0", path)
+	if err != nil {
+		return 0, err
+	}
+	n, err := strconv.Atoi(strings.TrimSpace(string(out)))
+	if err != nil {
+		return 0, fmt.Errorf("ffprobe reports no channels for %s", path)
+	}
+	return n, nil
+}
+
 // AudioDuration returns the duration of a file that holds an audio stream of positive length, else an error.
 func (f *FFmpeg) AudioDuration(ctx context.Context, path string) (time.Duration, error) {
 	streams, err := f.Streams(ctx, path)

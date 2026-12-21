@@ -29,8 +29,8 @@ const usage = `usage: tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [-
        tudeo check [--strict] [--offline] [FILE ...]
        tudeo init [DIR] [--programme NAME] [--title TEXT] [--series NAME] [--source ID=URL]...
        tudeo schema [NAME] [--yaml]
-       tudeo voice <piece.yaml> [--use <scene>.<n>]... [--out DIR]
-       tudeo publish <piece.yaml> [--out DIR]
+       tudeo voice <piece.yaml> [--use <scene>.<n>]... [--rebind <scenes>|all] [--accept <scenes>|all] [--out DIR]
+       tudeo publish <piece.yaml> [--out DIR] [--jobs N]
        tudeo brief extract <piece.yaml> [--offline] [--out DIR]
        tudeo audit <piece.yaml> [--no-fetch | --record FILE | --status]
        tudeo doctor
@@ -187,10 +187,11 @@ func runCut(ctx context.Context, args []string, stdout, stderr io.Writer) error 
 	if p == nil {
 		return fmt.Errorf("%s: %s; nothing was cut", path, count(errs, "error"))
 	}
-	src, err := takesSource(ctx, cfg, p, ws)
+	src, tw, err := takesSource(ctx, cfg, p, ws, *out)
 	if err != nil {
 		return err
 	}
+	printWarnings(stderr, tw)
 	res, err := cut.Run(ctx, p, ws, cut.Options{Out: *out, Fresh: *fresh, Jobs: *jobs, Config: cfg, Log: stdout, Source: src})
 	printWarnings(stderr, res.Warnings)
 	if *verbose {
