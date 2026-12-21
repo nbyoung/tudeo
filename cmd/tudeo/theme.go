@@ -55,7 +55,7 @@ func runTheme(ctx context.Context, args []string, stdout, stderr io.Writer) erro
 	}
 	for _, p := range t.Pairs() {
 		v := "pass"
-		if !p.Pass() {
+		if p.Ratio+1e-9 < t.Floor {
 			v = "BELOW"
 		}
 		fmt.Fprintf(stdout, "  pair %-16s on %-20s %6.2f:1 %s\n", p.Text, p.Ground, p.Ratio, v)

@@ -107,7 +107,7 @@ func Draw(ctx context.Context, ff *media.FFmpeg, f *fonts.Set, t *theme.Theme, t
 		d.box(x0+8+i*40, y+26, 32, 40, c, true)
 	}
 	kind := "stock"
-	if t.Terminal.CustomANSI {
+	if !t.Terminal.Stock {
 		kind = "the theme's own"
 	}
 	d.text(x0, y+92, 24, fonts.Sans, t.Muted, "terminal palette: "+kind+" (sixteen colours)")
@@ -128,7 +128,7 @@ func Draw(ctx context.Context, ff *media.FFmpeg, f *fonts.Set, t *theme.Theme, t
 			if p.Ratio < worst {
 				worst = p.Ratio
 			}
-			if !p.Pass() {
+			if p.Ratio+1e-9 < t.Floor {
 				below++
 			}
 			continue
@@ -137,7 +137,7 @@ func Draw(ctx context.Context, ff *media.FFmpeg, f *fonts.Set, t *theme.Theme, t
 		d.box(px, py, 270, 44, t.Rule, false)
 		d.text(px+14, py+7, 28, fonts.Sans, tc, "Aa sample text")
 		verdict := "pass"
-		if !p.Pass() {
+		if p.Ratio+1e-9 < t.Floor {
 			verdict = "BELOW"
 		}
 		d.text(px+290, py+9, 22, fonts.Mono, t.Text, fmt.Sprintf("%-15s on %-19s %5.2f:1 %s", p.Text, p.Ground, p.Ratio, verdict))
