@@ -123,7 +123,7 @@ func TestCheckDriftAloneAndInterrupt(t *testing.T) {
 	write(t, origin, "a.md", "two\n")
 	gitRun(t, origin, "commit", "-q", "-a", "-m", "second")
 	write(t, ws, "programme.yaml", strings.Replace(mustRead(t, ws, "programme.yaml"), "series:", "sources:\n  - { id: app, url: file://"+origin+" }\nseries:", 1))
-	write(t, ws, "pieces/p.yaml", "piece: p\nseries: ws\nsources:\n  - { id: app, commit: "+c1+", paths: [a.md] }\nscenes:\n  - id: s\n    form: text\n    visual: { heading: H }\n    narration: Words.\n    cites: [app:a.md]\n")
+	write(t, ws, "pieces/p.yaml", "piece: p\nseries: ws\nsources:\n  - { id: app, commit: '"+c1+"', paths: [a.md] }\nscenes:\n  - id: s\n    form: text\n    visual: { heading: H }\n    narration: Words.\n    cites: [app:a.md]\n")
 	write(t, ws, "series/ws.yaml", "series: ws\ntitle: ws\ntheme: ws\npieces: [p]\n")
 	for _, args := range [][]string{{"check"}, {"check", "--strict"}} {
 		code, out := runIn(t, ws, args...)

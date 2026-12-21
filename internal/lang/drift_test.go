@@ -91,6 +91,10 @@ func newDrift(t *testing.T, paths string, cites ...string) *driftWorld {
 // cite sets the cited commit of the piece.
 func (w *driftWorld) cite(t *testing.T, commit string) {
 	t.Helper()
+	// Quote the commit as an author must: an unquoted 350e168 or 1234567 reads as a number.
+	if !strings.HasPrefix(commit, "'") {
+		commit = "'" + commit + "'"
+	}
 	p := filepath.Join(w.ws, "pieces/p.yaml")
 	b, _ := os.ReadFile(p)
 	s := string(b)
