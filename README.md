@@ -22,6 +22,11 @@ project, and no release exists yet. The first milestone is a scratch cut of one 
 `go build -o tudeo ./cmd/tudeo` (or `go install ./cmd/tudeo`) builds the executable; `tudeo cut <piece.yaml>` needs
 `ffmpeg` and Piper. [`docs/design/fcb6.md`](docs/design/fcb6.md) describes the command, its flags and its configuration.
 
+`tudeo init [DIR]` writes the skeleton of a production workspace, and `tudeo check` validates one against the schemas of
+language 1 and reports how far the sources that its pieces cite have moved; `tudeo check` fetches those sources with
+`git`, unless `--offline` stops it. `tudeo schema` prints the schemas, which `schemas/1/` also holds.
+[`docs/design/6d63.md`](docs/design/6d63.md) describes the languages and these commands.
+
 ## Contributing
 
 Agents contribute at every gate of the plan, and the owner reviews at the strategic gates. With the Tableaux tools

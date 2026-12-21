@@ -27,6 +27,9 @@ import (
 )
 
 const usage = `usage: tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [--verbose]
+       tudeo check [--strict] [--offline] [FILE ...]
+       tudeo init [DIR] [--programme NAME] [--title TEXT] [--series NAME] [--source ID=URL]...
+       tudeo schema [NAME] [--yaml]
        tudeo voice <piece.yaml> [--use <scene>.<n>]... [--out DIR]
        tudeo publish <piece.yaml> [--out DIR]
        tudeo audit <piece.yaml> [--no-fetch | --record FILE | --status]

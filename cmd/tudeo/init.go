@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -34,7 +35,7 @@ func runInit(args []string, stdout, stderr io.Writer) int {
 	var dirs []string
 	for len(args) > 0 { // flags before or after the directory
 		if err := fs.Parse(args); err != nil {
-			fmt.Fprintf(stderr, "tudeo: %v\nusage: tudeo init [dir] [--programme NAME] [--title TITLE] [--series NAME] [--source id=url ...]\n", err)
+			fmt.Fprintf(stderr, "tudeo: %v\nusage: tudeo init [DIR] [--programme NAME] [--title TEXT] [--series NAME] [--source ID=URL]...\n", err)
 			return exitUsage
 		}
 		args = fs.Args()
@@ -53,6 +54,10 @@ func runInit(args []string, stdout, stderr io.Writer) int {
 	prog, entries, err := lang.Init(o)
 	if err != nil {
 		fmt.Fprintln(stderr, "tudeo: "+err.Error())
+		var ue lang.UsageError
+		if errors.As(err, &ue) {
+			return exitUsage
+		}
 		return exitError
 	}
 	dir := o.Dir
@@ -67,7 +72,7 @@ func runInit(args []string, stdout, stderr io.Writer) int {
 	if dir != "." {
 		fmt.Fprintf(stdout, "  cd %s\n", dir)
 	}
-	fmt.Fprintln(stdout, "  tudeo check")
-	fmt.Fprintln(stdout, "  write pieces/<piece>.yaml, a stub or a full piece, then tudeo cut pieces/<piece>.yaml")
+	fmt.Fprintln(stdout, "  write pieces/<piece>.yaml as a stub: piece, title, series, estimate and goals")
+	fmt.Fprintln(stdout, "  tudeo brief extract pieces/<piece>.yaml")
 	return 0
 }
