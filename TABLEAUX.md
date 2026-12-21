@@ -14,7 +14,7 @@ Legend: `tabloio gates`.
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -37,7 +37,7 @@ Legend: `tabloio gates`.
 | `38b5` | 2026-12-20 | The design in docs/design/38b5.md awaits review; it asks Q1 and Q2 |  |
 | `082b` | 2026-12-20 | The design in docs/design/082b.md awaits review; it asks Q1 and Q2 |  |
 | `0ed2` | 2026-12-20 | The design in docs/design/0ed2.md awaits review; it asks Q1 to Q3 |  |
-| `6ad6` | 2026-12-20 | The design in docs/design/6ad6.md awaits review; it asks Q1 to Q2 |  |
+| `6ad6` | 2026-12-21 | Q1 (a) as a fixed setting, Q2 (a) as S18 (1f172da); the owner reviewed the design in 2378906 |  |
 | `d28b` `6e8c` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `043c` | 2026-12-21 | Q1 (a), Q2 (a) as S17, Q3 withdrawn by S18, narration kept in the audit's scope (d5df38e); the owner reviewed the design in 6f721f1 |  |
 | `3fac` | 2026-12-20 | The design in docs/design/3fac.md awaits review; it asks Q1 |  |
