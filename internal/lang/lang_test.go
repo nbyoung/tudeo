@@ -395,3 +395,26 @@ func TestLanguage(t *testing.T) {
 		t.Errorf("check = %+v, %v", rep.Findings, err)
 	}
 }
+
+// D10: a takes entry's text goes with take or final; pinned and rebound only with take.
+func TestTakesRules(t *testing.T) {
+	ok := []string{
+		"piece: a\nscenes:\n  s: {take: s.1.wav, text: hi}\n",
+		"piece: a\nscenes:\n  s: {final: true, text: hi}\n",
+		"piece: a\nscenes:\n  s: {take: s.1.wav, pinned: true}\n",
+	}
+	for _, src := range ok {
+		if got := validate(t, "takes", src); got != "" {
+			t.Errorf("%q: unexpected findings %q", src, got)
+		}
+	}
+	bad := []string{
+		"piece: a\nscenes:\n  s: {text: hi}\n",
+		"piece: a\nscenes:\n  s: {pinned: true}\n",
+	}
+	for _, src := range bad {
+		if got := validate(t, "takes", src); got == "" {
+			t.Errorf("%q: no finding", src)
+		}
+	}
+}
