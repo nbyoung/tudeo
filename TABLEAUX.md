@@ -12,7 +12,7 @@ Legend: `tabloio gates`.
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
-| [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
+| [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
@@ -35,7 +35,7 @@ Legend: `tabloio gates`.
 | `a214` | 2026-12-21 | T1 to T24 pass on Debian 13 under WSL2, none skipped; tudeo check on a fresh clone of tableaux-tudeo exits 0 with no finding |  |
 | `8f24` | 2026-12-22 | T1 to T18 pass on Debian 13 under WSL2 |  |
 | `38b5` | 2026-12-22 | Assembled at cb59082 on the native host; tests pass, P1 and P2 meet their limits, the series cut draws every card |  |
-| `082b` | 2026-12-22 | T1 to T25 pass on Debian 13 under WSL2 |  |
+| `082b` | 2026-12-22 | Integrated on the native host at 12b43e3: tests pass; P1, P3, P4 met; P2 met as amended (clip plus 6 s there) |  |
 | `0ed2` | 2026-12-22 | Assembled at cb59082 on the native host; tests pass, P1, P2 and a diagram-edit re-cut meet their limits |  |
 | `6ad6` | 2026-12-22 | Assembled at cb59082 on the native host; real-browser tests pass with Chromium, P1 and P2 meet their limits |  |
 | `d28b` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
