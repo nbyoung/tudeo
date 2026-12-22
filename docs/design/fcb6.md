@@ -462,6 +462,11 @@ reachable by the template (Piper, `piper-tts` 1.9.1, runs the demonstration). Bu
 tests on GitHub's `ubuntu-latest`. The design claims nothing for macOS, native Windows or arm64; 6e8c owns the platform
 matrix.
 
+> **Amended on 2026-12-22.** CI runs on GitHub's `ubuntu-24.04` (effc96f), which the designs that name `ubuntu-latest`
+> assumed it to be (0ed2: Graphviz 2.42.2, `ffmpeg` 6.1.1). `ubuntu-latest` has moved to an image with Graphviz 14,
+> whose SVG the vector tests do not accept; a later Graphviz waits, as platform support's rulings defer platform
+> diversity. Where a design here names `ubuntu-latest` for CI, read `ubuntu-24.04`.
+
 ### Performance
 
 A segment costs about one synthesiser start, plus synthesis in proportion to the text, plus an encode in proportion to
