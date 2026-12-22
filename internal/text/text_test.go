@@ -279,9 +279,37 @@ func TestLayGolden(t *testing.T) {
 	if b.Dx() != 25 || b.Dy() != 25 || b.Min.X != 119 || (b.Min.Y+b.Max.Y)/2 != p1.Base-22 && (b.Min.Y+b.Max.Y+1)/2 != p1.Base-22 {
 		t.Errorf("bullet %v for baseline %d", b, p1.Base)
 	}
-	for name, c := range cs {
-		if l := Lay(c, box0, 0); l.Cut {
-			t.Errorf("%s is cut short", name)
+	// Golden values: every line, bullet and lockup box of the four scenes. A heading's pen lies left of the margin
+	// by its first glyph's side bearing; a negative bearing moves another line's pen right.
+	bold := func(size, x, base int, text string) Line { return Line{fonts.Bold, size, x, base, text, "heading"} }
+	sub := func(x, base int, text string) Line { return Line{fonts.Sans, 56, x, base, text, "emphasis"} }
+	point := func(base int, text string) Line { return Line{fonts.Sans, 60, 205, base, text, "text"} }
+	bullets := []image.Rectangle{image.Rect(119, 529, 144, 554), image.Rect(119, 643, 144, 668), image.Rect(119, 757, 144, 782)}
+	card := func(lockup image.Rectangle, x int, head string, sx int, under string, base int) Layout {
+		return Layout{Lines: []Line{bold(112, x, base, head), sub(sx, base+106, under)}, Lockup: lockup}
+	}
+	list := func(x int, head string, points ...string) Layout {
+		l := Layout{Lines: []Line{bold(84, x, 373, head)}, Bullets: bullets, Shown: len(points)}
+		for i, p := range points {
+			l.Lines = append(l.Lines, point(563+114*i, p))
+		}
+		return l
+	}
+	mk := image.Rect(115, 321, 265, 471) // the square lockup's box on a card of two lines
+	for _, g := range []struct {
+		scene string
+		mark  float64
+		want  Layout
+	}{
+		{"title", 0, card(image.Rectangle{}, 115, "A plan that lives in Git", 116, "Tableaux, part 1", 543)},
+		{"title", 1, card(mk, 115, "A plan that lives in Git", 116, "Tableaux, part 1", 653)},
+		{"one-history", 0, list(111, "One repository", "One history", "One set of branches", "One set of identities")},
+		{"agents", 0, list(115, "Agents join as contributors", "Each agent has an identity", "Each gate names its model", "Reviewers read the diff")},
+		{"close", 0, card(image.Rectangle{}, 107, "Start with one task", 115, "github.com/nbyoung/tableaux", 543)},
+		{"close", 1, card(mk, 107, "Start with one task", 115, "github.com/nbyoung/tableaux", 653)},
+	} {
+		if got := Lay(cs[g.scene], box0, g.mark); !reflect.DeepEqual(got, g.want) {
+			t.Errorf("%s, mark %v:\n got %+v\nwant %+v", g.scene, g.mark, got, g.want)
 		}
 	}
 }
@@ -302,6 +330,21 @@ func TestWidth(t *testing.T) {
 		for _, ln := range l.Lines {
 			if fonts.Width(ln.Face, ln.Size, ln.Text) > w {
 				t.Errorf("margin %v: %q is %d wide, over %d", m, ln.Text, fonts.Width(ln.Face, ln.Size, ln.Text), w)
+			}
+		}
+		// The subheading fits the box's width, and each point the width right of its bullet.
+		for _, content := range []Content{
+			{Heading: []string{"H"}, Subheading: lines(sixty + sixty)},
+			{Heading: []string{"H"}, Points: [][]string{lines(sixty + sixty), {strings.Repeat("W", 100)}}},
+		} {
+			for _, ln := range Lay(content, box, 0).Lines {
+				limit := w
+				if ln.Slot == "text" {
+					limit -= bulletIndent
+				}
+				if got := fonts.Width(ln.Face, ln.Size, ln.Text); got > limit {
+					t.Errorf("margin %v: %q is %d wide, over %d", m, ln.Text, got, limit)
+				}
 			}
 		}
 		word := Lay(Content{Heading: []string{strings.Repeat("W", 100)}}, box, 0)
@@ -552,6 +595,10 @@ func TestKey(t *testing.T) {
 			t.Errorf("%s %q", name, k)
 		}
 	}
+	proxied, f := scene.Lookup("text", scene.Proxy, nil)
+	if k, err := proxied.Key(context.Background(), scene.Scene{Form: "text", Visual: card, Bookend: true}, scene.Env{}); f != scene.Proxy || k != "" || err != nil {
+		t.Errorf("card at proxy %q %v", k, err)
+	}
 	e := newEnv(t, theme.Default(), false)
 	if _, err := (Renderer{}).Key(context.Background(), scene.Scene{Visual: vis("heading", "H", "subheading", "S", "points", []any{"a"}), Bookend: true}, e.Env); err != nil || len(e.warnings) != 0 {
 		t.Errorf("Key warned: %v %v", err, e.warnings)
@@ -564,7 +611,7 @@ func TestLockupBox(t *testing.T) {
 	for _, c := range []struct {
 		file string
 		w, h int
-	}{{"lockup-square.svg", 150, 150}, {"lockup-bar.svg", 600, 150}, {"lockup-column.svg", 75, 150}, {"lockup-wide.svg", 1690 /* the box's width */, 1690 / 40}} {
+	}{{"lockup-square.svg", 150, 150}, {"lockup-bar.svg", 600, 150}, {"lockup-column.svg", 75, 150}, {"lockup-mm.svg", 150, 150}, {"lockup-wide.svg", 1690 /* the box's width */, 1690 / 40}} {
 		e := newEnv(t, withLockup(themeOf(0.06), c.file), true)
 		s := scene.Scene{Form: "text", Bookend: true, Visual: vis("heading", "Title", "subheading", "Sub")}
 		img := render(t, e, s)
@@ -693,9 +740,11 @@ func TestLockupFailures(t *testing.T) {
 
 // T19: determinism, and a scene without text.
 func TestDeterminism(t *testing.T) {
-	cs := []map[string]any{
+	cs := []map[string]any{ // the four scenes of T5
 		vis("heading", "A plan that lives in Git", "subheading", "Tableaux, part 1"),
-		vis("heading", "One repository", "points", []any{"One history", "One set of branches"}),
+		vis("heading", "One repository", "points", []any{"One history", "One set of branches", "One set of identities"}),
+		vis("heading", "Agents join as contributors", "points", []any{"Each agent has an identity", "Each gate names its model", "Reviewers read the diff"}),
+		vis("heading", "Start with one task", "subheading", "github.com/nbyoung/tableaux"),
 	}
 	for i, v := range cs {
 		var first []byte
