@@ -94,6 +94,7 @@ if [ "$1" = --version ]; then echo v >>"$d/versions"; cat "$d/version"; exit 0; 
 printf '%s\n' "$@" >"$d/args"
 env >"$d/env"
 echo run >>"$d/runs"
+echo $$ >>"$d/pids"
 for a in "$@"; do case "$a" in --screenshot=*) p=${a#--screenshot=}; p=${p#W:};; esac; done
 if [ -f "$d/hang" ]; then sleep 30; fi
 if [ -f "$d/err" ]; then cat "$d/err" >&2; fi
@@ -115,6 +116,19 @@ func (f fake) read(name string) string {
 }
 
 func (f fake) count(name string) int { return strings.Count(f.read(name), "\n") }
+
+// gone checks that no process group of the fake's runs as a browser remains. The session starts each in a group of
+// its own, so the script's process id names the group.
+func (f fake) gone() {
+	f.t.Helper()
+	p := pids(filepath.Join(f.dir, "pids"))
+	if len(p) == 0 {
+		f.t.Error("the fake browser ran no render")
+	}
+	for _, n := range p {
+		gone(f.t, n)
+	}
+}
 
 // use points the configuration's browser key at the value; "" writes no key.
 func use(t *testing.T, key string) {

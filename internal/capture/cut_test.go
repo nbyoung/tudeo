@@ -64,8 +64,10 @@ func TestCutCachesStill(t *testing.T) {
 	e := newCutEnv(t)
 	f := newFake(t, "browser", 1920, 1080)
 	use(t, f.path)
+	served := filepath.Join(e.dir, "served")
+	line := `echo $$ >>"$TUDEO_PIECE_DIR/served"; exec ` + helper(t)
 	visual := func(url string) string {
-		return fmt.Sprintf("{ describe: A page, serve: %q, url: %s }", "exec "+helper(t), url)
+		return fmt.Sprintf("{ describe: A page, serve: %q, url: %s }", line, url)
 	}
 	for i, c := range []struct {
 		url              string
@@ -86,6 +88,14 @@ func TestCutCachesStill(t *testing.T) {
 			t.Errorf("cut %d: rendered %d cached %d, %d browser runs, warnings %v", i, r.Rendered, r.Cached, f.count("runs"), r.Warnings)
 		}
 	}
+	p := pids(served)
+	if len(p) != 3 {
+		t.Errorf("serve started %d times", len(p))
+	}
+	for _, n := range p {
+		gone(t, n)
+	}
+	f.gone()
 }
 
 // T20: without a browser the cut warns once, shows the proxy cards and succeeds.

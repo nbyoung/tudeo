@@ -105,10 +105,16 @@ func TestReadiness(t *testing.T) {
 func TestServeThatExitsFails(t *testing.T) {
 	privatePath(t)
 	use(t, newFake(t, "browser", 1920, 1080).path)
-	_, _, err := render(t, map[string]any{"serve": "echo no-server {port}; exit 3", "url": "/"})
+	pid := filepath.Join(t.TempDir(), "pid")
+	_, _, err := render(t, map[string]any{"serve": "echo $$ >'" + pid + "'; echo no-server {port}; exit 3", "url": "/"})
 	if err == nil || !strings.HasPrefix(err.Error(), "serve exits before the view answers: no-server ") {
 		t.Errorf("err = %v", err)
 	}
+	p := pids(pid)
+	if len(p) != 1 {
+		t.Fatal("serve wrote no process id")
+	}
+	gone(t, p[0])
 }
 
 // T10: the key holds the browser's version and the flags.
@@ -148,6 +154,7 @@ func TestBadStills(t *testing.T) {
 	if _, _, err := render(t, url); err == nil || err.Error() != want {
 		t.Errorf("size: %v", err)
 	}
+	small.gone()
 
 	mute := newFake(t, "browser", 0, 0)
 	mute.put("err", "Page load failed: net::ERR_CONNECTION_REFUSED\n")
@@ -156,6 +163,7 @@ func TestBadStills(t *testing.T) {
 		err.Error() != "the browser wrote no still: Page load failed: net::ERR_CONNECTION_REFUSED" {
 		t.Errorf("no still: %v", err)
 	}
+	mute.gone()
 
 	win := newFake(t, "browser.exe", 0, 0)
 	win.put("err", "Page load failed: net::ERR_CONNECTION_REFUSED\n")
@@ -168,6 +176,7 @@ func TestBadStills(t *testing.T) {
 		"ERR_CONNECTION_REFUSED; a Windows browser reaches WSL2's 127.0.0.1 only under mirrored networking or localhost forwarding") {
 		t.Errorf("Windows: %v", err)
 	}
+	win.gone()
 
 	slow := newFake(t, "browser", 1920, 1080)
 	slow.put("hang", "")
@@ -176,6 +185,7 @@ func TestBadStills(t *testing.T) {
 	if _, _, err := render(t, url); err == nil || err.Error() != "the browser runs past 300ms" {
 		t.Errorf("limit: %v", err)
 	}
+	slow.gone()
 }
 
 // T12: the browser's command line and environment.
@@ -196,6 +206,7 @@ func TestBrowserRun(t *testing.T) {
 		if err != nil || len(warns) != 0 {
 			t.Fatal(err, warns)
 		}
+		f.gone()
 		arg := path
 		if name == "browser.exe" {
 			arg = "W:" + path
