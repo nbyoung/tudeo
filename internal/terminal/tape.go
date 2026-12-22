@@ -105,16 +105,20 @@ func header(t *theme.Theme, w, h int, tape, output string, px int) (string, erro
 	}, "\n") + "\n", nil
 }
 
+// hiddenTyping is the speed of the hidden line that sources a script.
+const hiddenTyping = "1ms"
+
 // shq single-quotes s for the shell.
 func shq(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
 
-// sourceCommand returns the tape's `Type` that sources a script.
+// sourceCommand returns the tape's `Type` that sources a script. The line is hidden, so VHS types it at hiddenTyping
+// rather than the visible speed: at VHS's default of 50 ms a character, a workspace path of 100 characters costs 5 s.
 func sourceCommand(path string) (string, error) {
 	q, ok := quote("source " + shq(path))
 	if !ok {
 		return "", fmt.Errorf("quote cannot write %s into the tape", path)
 	}
-	return "Type " + q, nil
+	return "Type@" + hiddenTyping + " " + q, nil
 }
 
 // staticTape returns the tape of a static scene at px in a box of w×h (D6).

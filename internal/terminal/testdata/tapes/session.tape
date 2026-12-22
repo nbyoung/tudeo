@@ -12,7 +12,7 @@ Set TypingSpeed 45ms
 Set WaitTimeout 60s
 Set WaitPattern /^\$\s*$/
 Hide
-Type "source '/work/tape/setup.sh'"
+Type@1ms "source '/work/tape/setup.sh'"
 Enter
 Wait@120s
 Show
