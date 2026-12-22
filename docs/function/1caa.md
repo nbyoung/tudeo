@@ -64,7 +64,8 @@ all seven form sections, the unchanged piece, the refusals, the prompt's digest,
    alone (a photograph or a video today) still enters a brief, with a warning; the design decides whether to refuse it.
 3. **Checking the piece.** The command decodes the piece and runs no `tudeo check`, so a schema finding reaches no one.
 4. **Stills and the brief's directory (M7).** Both sit in `cuts/refine/<piece>/`, and a new brief replaces the directory,
-   stills and all. `--out` moves the brief and leaves the stills' path as ruled.
+   stills and all. `--out` moves the brief and leaves the stills' path as ruled, so the default directory then holds
+   stills and no brief, and a later brief without `--out` refuses to replace it. The demonstration met this refusal.
 5. **Field tables.** The prompt names each field, as the extraction brief does, so a schema's new field appears when the
    prompt names it. `session.setup` shows no type, because `Describe` names none for `anyOf`.
 6. **The shared partials.** `style` speaks of a series section that this brief lacks, and the prompt adds a sentence.
