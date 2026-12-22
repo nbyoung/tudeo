@@ -17,7 +17,7 @@ Legend: `tabloio gates`.
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
-| [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
 | [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series |  | ⚪ | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |  |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
@@ -40,7 +40,7 @@ Legend: `tabloio gates`.
 | `6ad6` | 2026-12-22 | internal/capture implements docs/design/6ad6.md as capture/2, D9's doctor row left to 6e8c; T1 to T21 pass on Debian 13 under WSL2 with a Windows-side Chrome, and the native host waits for integrate |  |
 | `d28b` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `043c` | 2026-12-21 | internal/piece, internal/workspace, internal/takes, internal/publish, internal/cut and cmd/tudeo implement docs/design/043c.md D1 to D16 except the audit suggestion that 3fac supplies; T1 to T19 pass on Debian 13 under WSL2 |  |
-| `3fac` | 2026-12-21 | Q1 (b), a dismissal's evidence changes by passage (159e57b); the owner reviewed the design in 41a1b3f |  |
+| `3fac` | 2026-12-22 | internal/audit implements docs/design/3fac.md D1 to D16; T1 to T19 pass on Debian 13 under WSL2 |  |
 | `6e8c` | 2026-12-21 | internal/doctor and tudeo doctor implement docs/mockups/6e8c rulings M1 to M5 in a fixed table of tools; their tests pass on Debian 13 under WSL2 with WSLg, where the demonstration ran as found and with PATH narrowed |  |
 | `cd86` | 2026-12-19 |  | `b3e7` Tableaux series in `https://github.com/nbyoung/tableaux-tudeo.git` at `757682b`, at ❔ undefined |
 | `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
