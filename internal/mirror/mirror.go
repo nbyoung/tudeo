@@ -326,10 +326,99 @@ func (m *Mirror) Changes(ctx context.Context, from, to, path string) (n int, las
 	return len(ids), Commit{ID: ids[0], Date: t.UTC()}, nil
 }
 
-// Diff returns the unified diff of path between two commits.
-func (m *Mirror) Diff(ctx context.Context, a, b, path string) (string, error) {
-	out, err := m.git(ctx, "diff", "--no-color", "--no-ext-diff", a, b, "--", path)
+// Diff returns the unified diff, with three lines of context, of path between two commits. Further paths join it,
+// as the two names of a rename do.
+func (m *Mirror) Diff(ctx context.Context, a, b, path string, more ...string) (string, error) {
+	args := append([]string{"diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", "-U3", a, b, "--", path}, more...)
+	out, err := m.git(ctx, args...)
 	return string(out), err
+}
+
+// LogEntry is a commit with its subject, for the brief.
+type LogEntry struct {
+	Commit
+	Subject string
+}
+
+// Log returns, newest first, at most max of the commits reachable from to and not from from that touch path, and
+// how many there are in all.
+func (m *Mirror) Log(ctx context.Context, from, to, path string, max int) (entries []LogEntry, total int, err error) {
+	out, err := m.git(ctx, "log", "--format=%H%x00%cI%x00%s", from+".."+to, "--", path)
+	if err != nil {
+		return nil, 0, err
+	}
+	for _, l := range strings.Split(strings.TrimRight(string(out), "\n"), "\n") {
+		f := strings.SplitN(l, "\x00", 3)
+		if len(f) != 3 {
+			continue
+		}
+		total++
+		if len(entries) < max {
+			t, _ := time.Parse(time.RFC3339, f[1])
+			entries = append(entries, LogEntry{Commit: Commit{ID: f[0], Date: t.UTC()}, Subject: f[2]})
+		}
+	}
+	return entries, total, nil
+}
+
+// Info returns a commit with its date and subject.
+func (m *Mirror) Info(ctx context.Context, commit string) (LogEntry, error) {
+	out, err := m.git(ctx, "log", "-1", "--format=%H%x00%cI%x00%s", commit, "--")
+	if err != nil {
+		return LogEntry{}, err
+	}
+	f := strings.SplitN(strings.TrimRight(string(out), "\n"), "\x00", 3)
+	if len(f) != 3 {
+		return LogEntry{}, fmt.Errorf("%s: no commit %q in the mirror", Redact(m.URL), commit)
+	}
+	t, _ := time.Parse(time.RFC3339, f[1])
+	return LogEntry{Commit: Commit{ID: f[0], Date: t.UTC()}, Subject: f[2]}, nil
+}
+
+// Renamed returns the path that path became from commit a to commit b, by Git's rename detection at its default
+// similarity, when b lacks path.
+func (m *Mirror) Renamed(ctx context.Context, a, b, path string) (string, bool) {
+	if _, _, ok := m.Object(ctx, b, path); ok {
+		return "", false
+	}
+	out, err := m.git(ctx, "diff", "--no-ext-diff", "-M", "--name-status", "-z", a, b)
+	if err != nil {
+		return "", false
+	}
+	f := strings.Split(strings.TrimRight(string(out), "\x00"), "\x00")
+	for i := 0; i < len(f); {
+		status := f[i]
+		if status == "" {
+			break
+		}
+		if status[0] == 'R' || status[0] == 'C' {
+			if i+2 >= len(f) {
+				break
+			}
+			if status[0] == 'R' && f[i+1] == path {
+				return f[i+2], true
+			}
+			i += 3
+			continue
+		}
+		i += 2
+	}
+	return "", false
+}
+
+// ChangedFiles returns the files beneath path whose blobs differ between commits a and b, or that only one holds.
+func (m *Mirror) ChangedFiles(ctx context.Context, a, b, path string) ([]string, error) {
+	out, err := m.git(ctx, "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", a, b, "--", path)
+	if err != nil {
+		return nil, err
+	}
+	var files []string
+	for _, f := range strings.Split(string(out), "\x00") {
+		if f != "" {
+			files = append(files, f)
+		}
+	}
+	return files, nil
 }
 
 // IsAncestor reports whether a is an ancestor of b, or the same commit.
