@@ -1,4 +1,4 @@
 # status/0ed2.yaml
-gate: unit
+gate: integrate
 state: nominal
-note: T1 to T23 pass on Debian 13 under WSL2
+note: Assembled at cb59082 on the native host; tests pass, P1, P2 and a diagram-edit re-cut meet their limits
