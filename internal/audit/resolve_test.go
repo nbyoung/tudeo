@@ -152,3 +152,24 @@ func TestComposeSources(t *testing.T) {
 		t.Errorf("a source with no URL: %v", err)
 	}
 }
+
+// T2: on a fresh mirror, with the file unchanged, composing pins the commit that the previous record's evidence names
+// (D3).
+func TestEvidenceCommitPinned(t *testing.T) {
+	src := newRepo(t)
+	c1 := src.commit("one", map[string]string{"A.md": "keep\n"})
+	b := newBench(t, map[string]string{"app": src.url()}, "piece: p\nsources:\n  - { id: app, commit: "+c1+", paths: [A.md] }\n"+
+		"scenes:\n  - { id: one, form: text, narration: Keep. }\n")
+	b.compose()
+	b.record("piece: p\nbrief: BRIEF\nmodel: m\nsources:\n  - { id: app, read: READ:app, paths: [A.md] }\n" +
+		"findings:\n  - { where: one, kind: imprecise, claim: Keep, evidence: [{ source: app, commit: READ:app, path: A.md, lines: 1 }] }\n")
+	src.commit("two", map[string]string{"B.md": "b\n"})
+	tip := src.commit("three", map[string]string{"B.md": "c\n"})
+	b.edit(c1, tip)           // the brief no longer gives the evidence commit
+	b.o.Mirrors = t.TempDir() // the cache is gone, or another host records
+	b.compose()
+	mirrored := &repo{t: t, dir: mirror.Open(b.o.Mirrors, src.url()).Dir}
+	if pins := mirrored.git("for-each-ref", "--format=%(objectname)", "refs/tudeo/pins"); !strings.Contains(pins, c1) {
+		t.Errorf("the evidence commit %s is not pinned:\n%s", c1, pins)
+	}
+}

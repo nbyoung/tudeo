@@ -65,6 +65,9 @@ func (o Options) previousAudit(ctx context.Context, ms map[string]*fetched, pf *
 				p.locations = append(p.locations, "no longer in the mirror")
 				continue
 			}
+			if err := m.Pin(ctx, e.Commit); err != nil {
+				return nil, err
+			}
 			loc := ""
 			for _, c := range s.commitsOf() {
 				if o2, _, ok := m.Object(ctx, c, e.Path); ok && o2 == obj {
@@ -72,9 +75,6 @@ func (o Options) previousAudit(ctx context.Context, ms map[string]*fetched, pf *
 				}
 			}
 			if loc == "" {
-				if err := m.Pin(ctx, e.Commit); err != nil {
-					return nil, err
-				}
 				if _, _, err := export(ctx, m, e.Commit, e.Path, filepath.Join(dir, "sources", e.Source, short(e.Commit))); err != nil {
 					return nil, err
 				}
