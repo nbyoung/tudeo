@@ -73,11 +73,13 @@ func sourcesBlock(pins []Pin, offline bool, now time.Time) string {
 	var fetched, parts []string
 	var oldest time.Time
 	for _, p := range pins {
-		switch {
-		case p.Fetched:
+		if p.Fetched {
 			fetched = append(fetched, p.ID)
+		}
+		switch {
 		case p.Commit == "":
 			parts = append(parts, fmt.Sprintf("%s unpinned (%s)", p.ID, p.Why))
+		case p.Fetched:
 		case offline:
 			if oldest.IsZero() || p.Age.Before(oldest) {
 				oldest = p.Age

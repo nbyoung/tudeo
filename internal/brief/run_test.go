@@ -281,6 +281,23 @@ func TestInterruptDuringExport(t *testing.T) {
 	}
 }
 
+// T8: a source that fetches and does not pin shows under fetched and as unpinned, with the reason (D15).
+func TestReportNamesAFetchedUnpinnedSource(t *testing.T) {
+	root, srcs, _ := fixture(t)
+	t.Chdir(root)
+	git(t, srcs["tablo"], "checkout", "-q", "--detach")
+	put(t, root, "programme.yaml", "programme: demo\nlanguage: 1\ntitle: Demo\nbrand: demo\nsources:\n  - { id: tableaux, url: "+
+		srcs["tableaux"]+" }\n  - { id: tablo, url: "+srcs["tablo"]+" }\nseries: [s]\n")
+	var log bytes.Buffer
+	if _, err := Run(context.Background(), ".", "pieces/p2.yaml", opts(t, &log)); err != nil {
+		t.Fatal(err)
+	}
+	want := "tudeo: sources: fetched tableaux, tablo; tablo unpinned (tablo has no trunk; name a ref in programme.yaml)\n"
+	if !strings.Contains(log.String(), want) {
+		t.Errorf("the report lacks %q:\n%s", want, log.String())
+	}
+}
+
 // T12: the series' parts.
 func TestSeries(t *testing.T) {
 	root, _, _ := fixture(t)
