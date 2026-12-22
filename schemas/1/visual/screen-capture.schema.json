@@ -7,16 +7,18 @@
   "additionalProperties": false,
   "properties": {
     "describe": {
-      "$ref": "../common.schema.json#/$defs/text"
+      "$ref": "../common.schema.json#/$defs/text",
+      "description": "What the scene shows; the proxy card's body."
     },
     "serve": {
       "$ref": "../common.schema.json#/$defs/text",
-      "description": "A command that serves the page; {port} becomes a free port."
+      "description": "A shell command that starts the subject; each {port} becomes a free port. The server stays in the foreground."
     },
     "url": {
       "type": "string",
       "pattern": "^(/|[A-Za-z][A-Za-z0-9+.-]*:)",
-      "x-tudeo-expect": "an absolute URL, or a path that starts with /"
+      "x-tudeo-expect": "an absolute URL, or a path that starts with /",
+      "description": "The view. With serve, a path that starts with /, on the served address; without serve, an absolute http or https URL."
     }
   }
 }
