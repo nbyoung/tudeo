@@ -1,4 +1,4 @@
 # status/8f24.yaml
-gate: implementation
+gate: unit
 state: nominal
-note: internal/brief, mirror.Tree, lang.Pieces and tudeo brief extract implement docs/design/8f24.md D1 to D17 and A2 to A4; T1 to T18 pass on Debian 13 under WSL2
+note: T1 to T18 pass on Debian 13 under WSL2
