@@ -267,12 +267,12 @@ func readPrevious(root, name, rel string) (*Previous, []lang.Finding) {
 	file := filepath.ToSlash(filepath.Clean(filepath.Join(root, rel)))
 	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
 	if err != nil {
-		pv.Note = "the previous piece has no file yet"
+		pv.Note = "The previous piece has no file yet"
 		return pv, nil
 	}
 	if doc, _ := yamlx.Decode(file, data); doc != nil {
 		if sc := yamlx.Resolve(yamlx.Value(doc.Root, "scenes")); sc == nil || sc.Kind != yaml.SequenceNode || len(sc.Content) == 0 {
-			pv.Note = "the previous piece has no scenes yet"
+			pv.Note = "The previous piece has no scenes yet"
 			return pv, nil
 		}
 	}
@@ -285,7 +285,7 @@ func readPrevious(root, name, rel string) (*Previous, []lang.Finding) {
 				break
 			}
 		}
-		pv.Note = "the previous piece is refused, so the brief quotes nothing of it"
+		pv.Note = "The previous piece is refused, so the brief quotes nothing of it"
 		return pv, []lang.Finding{{Sev: lang.Warning, Msg: fmt.Sprintf("the previous piece %s is refused (%s); the brief quotes nothing of it", name, msg)}}
 	}
 	var term []string

@@ -328,7 +328,7 @@ func TestSeries(t *testing.T) {
 	os.Remove("pieces/p3.yaml")
 	os.WriteFile("pieces/p1.yaml", []byte("piece: p1\ntitle: Plan\n"), 0o644)
 	b, _ = brief()
-	if !strings.Contains(b, "(no file yet)") || !strings.Contains(b, "has no scenes yet") {
+	if !strings.Contains(b, "(no file yet)") || !strings.Contains(b, "`p1`. The previous piece has no scenes yet.") {
 		t.Errorf("missing file or previous stub:\n%s", b)
 	}
 	// A previous piece that ReadPiece refuses warns.
