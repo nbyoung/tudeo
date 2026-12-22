@@ -10,7 +10,7 @@ Legend: `tabloio gates`.
 | [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
-| [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
+| [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
@@ -33,7 +33,7 @@ Legend: `tabloio gates`.
 | `fcb6` | 2026-12-22 | The suite passes on the native host (Linux Mint 22.3) at 5cef2cf; P1 32.1 to 32.9 s meets the 40 s of the design's amendment at integrate, P2 4.5 s and P3 1.2 s meet theirs; the Tableaux series' t01 cuts whole; the owner evaluates at validate |  |
 | `6d63` | 2026-12-22 | The suite passes on the native host (Linux Mint 22.3) at 5cef2cf; P1 0.1 s, P2 0.65 s over three sources, not five, and P3 28 ms meet their limits; the Tableaux series' t01 checks clean and cuts whole; the owner evaluates at validate |  |
 | `a214` | 2026-12-21 | T1 to T24 pass on Debian 13 under WSL2, none skipped; tudeo check on a fresh clone of tableaux-tudeo exits 0 with no finding |  |
-| `8f24` | 2026-12-22 | T1 to T18 pass on Debian 13 under WSL2 |  |
+| `8f24` | 2026-12-22 | Integrated on the native host at cb59082: tests pass; P1, P2 met; P3 met as amended (8 s) |  |
 | `38b5` | 2026-12-22 | Assembled at cb59082 on the native host; tests pass, P1 and P2 meet their limits, the series cut draws every card |  |
 | `082b` | 2026-12-22 | Integrated on the native host at 12b43e3: tests pass; P1, P3, P4 met; P2 met as amended (clip plus 6 s there) |  |
 | `0ed2` | 2026-12-22 | Assembled at cb59082 on the native host; tests pass, P1, P2 and a diagram-edit re-cut meet their limits |  |
