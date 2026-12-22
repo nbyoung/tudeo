@@ -14,7 +14,7 @@ Legend: `tabloio gates`.
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
-| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 | [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
@@ -37,7 +37,7 @@ Legend: `tabloio gates`.
 | `38b5` `3fac` | 2026-12-22 | T1 to T19 pass on Debian 13 under WSL2 |  |
 | `082b` | 2026-12-21 | internal/terminal and internal/session implement docs/design/082b.md D1 to D15 and 6ad6 D2; T1 to T25 and 6ad6 T6, T7 pass on Debian 13 under WSL2 |  |
 | `0ed2` | 2026-12-22 | internal/vector implements docs/design/0ed2.md D1 to D13 as vector/2, with scene.Fit and fonts.WriteConfig; T1 to T23 pass on Debian 13 under WSL2 |  |
-| `6ad6` | 2026-12-22 | internal/capture implements docs/design/6ad6.md as capture/2, D9's doctor row left to 6e8c; T1 to T21 pass on Debian 13 under WSL2 with a Windows-side Chrome, and the native host waits for integrate |  |
+| `6ad6` | 2026-12-22 | T1 to T21 pass with none skipped on Debian 13 under WSL2 with a Windows-side Chrome 159, against internal/capture as capture/2 and internal/session; the design states the code's silent choices at unit |  |
 | `d28b` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `043c` | 2026-12-21 | internal/piece, internal/workspace, internal/takes, internal/publish, internal/cut and cmd/tudeo implement docs/design/043c.md D1 to D16 except the audit suggestion that 3fac supplies; T1 to T19 pass on Debian 13 under WSL2 |  |
 | `6e8c` | 2026-12-21 | internal/doctor and tudeo doctor implement docs/mockups/6e8c rulings M1 to M5 in a fixed table of tools; their tests pass on Debian 13 under WSL2 with WSLg, where the demonstration ran as found and with PATH narrowed |  |
