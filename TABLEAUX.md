@@ -18,12 +18,12 @@ Legend: `tabloio gates`.
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
-| [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  |  | 🟢👓 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series |  | ⚪ | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 | [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 
-❔ undefined · 📝 defined · 📌 mockup · 🔧 function · 📐 design · 🧱 implementation · 📏 unit · 🔗 integrate · 🌍 validate · 🚀 release · ⚪ undefined · 🟢 nominal · ⛔ blocked · 🤖 an agent contributes · 👀 a reviewer accepts · 🪆 a subproject does the work.
+❔ undefined · 📝 defined · 📌 mockup · 🔧 function · 📐 design · 🧱 implementation · 📏 unit · 🔗 integrate · 🌍 validate · 🚀 release · ⚪ undefined · 🟢 nominal · ⛔ blocked · 👓 review · 🤖 an agent contributes · 👀 a reviewer accepts · 🪆 a subproject does the work.
 
 ## Notes
 
@@ -41,7 +41,7 @@ Legend: `tabloio gates`.
 | `d28b` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `043c` | 2026-12-22 | Integrated on the native host at cb59082: tests pass; P1 met as amended (8 s), P2 and P3 met |  |
 | `3fac` | 2026-12-22 | Assembled at cb59082 on the native host; tests pass, P1 to P3 meet their limits, P2 by 0.16 s at 20 pieces |  |
-| `6e8c` | 2026-12-21 | internal/doctor and tudeo doctor implement docs/mockups/6e8c rulings M1 to M5 in a fixed table of tools; their tests pass on Debian 13 under WSL2 with WSLg, where the demonstration ran as found and with PATH narrowed |  |
+| `6e8c` | 2026-12-22 | The design in docs/design/6e8c.md awaits review; it asks no question |  |
 | `cd86` | 2026-12-19 |  | `b3e7` Tableaux series in `https://github.com/nbyoung/tableaux-tudeo.git` at `757682b`, at ❔ undefined |
 | `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
 | `1caa` | 2026-12-22 | tudeo brief refine lists each scene's reach and composes prompt refine/1; an agent followed one brief to a cut with three raised scenes (docs/function/1caa.md) |  |
