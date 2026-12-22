@@ -1,4 +1,4 @@
 # status/6ad6.yaml
-gate: design
+gate: implementation
 state: nominal
-note: Q1 (a) as a fixed setting, Q2 (a) as S18 (1f172da); the owner reviewed the design in 2378906
+note: internal/capture implements docs/design/6ad6.md as capture/2, D9's doctor row left to 6e8c; T1 to T21 pass on Debian 13 under WSL2 with a Windows-side Chrome, and the native host waits for integrate
