@@ -195,9 +195,20 @@ func TestT5StaticSize(t *testing.T) {
 			t.Errorf("margin %v: box %v is odd", m, in)
 		}
 	}
-	// A listing that does not fit at 24 px renders with the warning (T25 checks the pixels).
-	if _, fits := staticPx(lines(3, 130), 1690, 950); fits {
-		t.Error("130 columns fit")
+	// A listing that does not fit at 24 px warns before VHS runs (T25 checks the pixels). A fake vhs that fails
+	// ends the render there.
+	t.Setenv("PATH", fakeVHS(t, "exit 1")+":"+os.Getenv("PATH"))
+	env, warns := testEnv(t, nil)
+	_, err := (&Renderer{form: Static}).Render(context.Background(), sc(Static, map[string]any{
+		"lines": []any{strings.Repeat("y", 130)},
+	}), env)
+	if err == nil {
+		t.Error("a failing vhs rendered")
+	}
+	want := "lines: the listing needs 130 columns and 2 rows, and 24 px holds 110×28 inside the theme's margin; " +
+		"long lines wrap and the first 0 lines scroll off"
+	if len(*warns) != 1 || (*warns)[0] != want {
+		t.Errorf("warnings %q", *warns)
 	}
 }
 
@@ -350,7 +361,6 @@ func TestT11Extra(t *testing.T) {
 
 // T12: the renderer's run of a fake vhs that starts a shell, which forks a child.
 func TestT12RunKillsGroup(t *testing.T) {
-	needTools(t)
 	dir := t.TempDir()
 	body := `case "$1" in --version) echo 'vhs version v2.0.0 (x)'; exit 0;; esac
 pwd >` + dir + `/pwd.txt
