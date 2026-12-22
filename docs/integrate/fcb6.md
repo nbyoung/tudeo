@@ -1,8 +1,8 @@
 # Integration of the walking skeleton (task fcb6)
 
-This record covers the measurements for the walking skeleton's `integrate` gate, on the native host (Linux Mint 22.3).
-**P1 misses its limit, and the gate stands unrecorded until the owner rules on it.** Every other check passes. The
-design is [`docs/design/fcb6.md`](../design/fcb6.md).
+This record covers the walking skeleton's `integrate` gate, on the native host (Linux Mint 22.3). Every test passes and
+every measurement meets its limit, P1 as the owner amends it on 2026-12-22. The design is
+[`docs/design/fcb6.md`](../design/fcb6.md).
 
 ## The assembly
 
@@ -35,16 +35,17 @@ Each measurement cuts a copy of `testdata/pieces/t01-plan-in-git.yaml`, ten scen
 
 | # | Measurement | Limit | Design's model | Result | |
 |---|---|---|---|---|---|
-| P1 | A cold cut, empty cache | 30 s | 14.2 s | 32.9, 32.1, 32.5 s | **Missed** |
+| P1 | A cold cut, empty cache | 40 s, amended from 30 s | about 33 s, restated from 14.2 s | 32.9, 32.1, 32.5 s | Met |
 | P2 | A re-cut after one narration changes | 8 s | 4.4 s and the join | 4.5, 4.4, 4.5 s | Met |
 | P3 | A re-cut with every segment cached | 3 s | the join, about 1 s | 1.2, 1.2, 1.2 s | Met |
 
 - **P1 repeats.** An earlier set at `babb59d`, on an idle machine, takes 32.8, 32.7 and 32.5 s. The six runs exceed the
-  limit by 2.1 to 2.9 s.
-- **P1 departs from the model.** The model, `ceil(n / 4) × 4.4 s` plus a second, supposes that four workers cost each
-  scene no more than one does. Here a cold cut uses about 400 s of processor time in 32.7 s, about 12 of the 16 threads,
+  first limit, 30 s, by 2.1 to 2.9 s, and stand at least 7.1 s inside the amended one.
+- **P1 departs from the first model** and agrees with the restated one. The first, `ceil(n / 4) × 4.4 s` plus a second,
+  supposes that four workers cost each scene no more than one does. Here a cold cut uses about 400 s of processor time in 32.7 s, about 12 of the 16 threads,
   and one Piper call alone uses about 9.7 s of it in 1.3 s: the workers compete for the processor. The reference host's
-  27.5 s at the implementation review departs from the model too.
+  27.5 s at the implementation review departs from the first model too. The restated model shares the processor time over
+  the threads in use, 400 s over 12, and these runs are its source.
 - **P2 agrees with the model**, since it renders one scene alone.
 
 ## The series cut
@@ -57,7 +58,9 @@ identity outside `@example.org`.
 
 ## Differences from the design
 
-1. P1 misses its limit and the model, as above.
+1. P1 exceeds the design's first limit, 30 s, and its first model, as above. The difference is recorded by the design's
+   [amendment at integrate (2026-12-22)](../design/fcb6.md#amendment-at-integrate-2026-12-22): the limit becomes 40 s, and the model is restated around the processor
+   time of synthesis and rendering.
 2. The host runs Linux Mint 22.3 with ffmpeg 6.1.1, not Debian 13 with 7.1, as the design's amendment of 2026-12-21
    admits.
 3. CI runs on `ubuntu-24.04`, not `ubuntu-latest` (`effc96f`), because `ubuntu-latest` carries Graphviz 14.
