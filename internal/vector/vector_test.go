@@ -345,6 +345,34 @@ func TestXMLDeclaration(t *testing.T) {
 	}
 }
 
+// D5: a label that dot measures in the mono face draws in it, inside its box.
+func TestMonoFits(t *testing.T) {
+	needDot(t)
+	th := theme.Default()
+	for _, face := range []string{"Courier", "Courier-Bold", "DejaVu Sans Mono Bold"} {
+		dir := t.TempDir()
+		write(t, dir, "a.dot", `digraph { node [shape=box, fontname="`+face+`"]; "mmmmmmmmmmmmmmmmmmmm" }`)
+		env, _ := renderEnv(t, th)
+		out, err := (Renderer{}).Render(context.Background(), vscene(dir, "a.dot"), env)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := still(t, out.Path)
+		box, _ := p.drawn(th.Background, th.Rule)
+		var label image.Rectangle
+		for y := box.Min.Y; y < box.Max.Y; y++ {
+			for x := box.Min.X; x < box.Max.X; x++ {
+				if p.at(x, y) == th.Text {
+					label = label.Union(image.Rect(x, y, x+1, y+1))
+				}
+			}
+		}
+		if label.Empty() || label.Min.X < box.Min.X+10 || label.Max.X > box.Max.X-10 {
+			t.Errorf("%s: the label %v reaches the edges of the box %v", face, label, box)
+		}
+	}
+}
+
 // T12: what the key changes with.
 func TestKey(t *testing.T) {
 	root := fixture(t)

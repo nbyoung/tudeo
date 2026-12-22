@@ -149,7 +149,7 @@ func layout(ctx context.Context, t *theme.Theme, src []byte, pieceDir, fontconf 
 	for _, l := range lines {
 		warn("dot: " + l)
 	}
-	return embolden(out.Bytes()), nil
+	return mono(embolden(out.Bytes())), nil
 }
 
 var textRe = regexp.MustCompile(`<text [^>]*>`)
@@ -167,5 +167,28 @@ func embolden(svg []byte) []byte {
 			weight = ` font-weight="bold"`
 		}
 		return bytes.Replace(tag, []byte(family), []byte(`font-family="`+face+`"`+weight), 1)
+	})
+}
+
+// monoFace is the mono face's family (D5).
+const monoFace = face + " Mono"
+
+// mono names the mono face for a label that dot measured in it under another family: dot writes `Courier` as
+// `Courier,monospace` and `DejaVu Sans Mono Bold` as a family with no weight, neither of which a face bears, so ffmpeg
+// would draw DejaVu Sans, which is wider and overflows the box (D5).
+func mono(svg []byte) []byte {
+	const courier = `font-family="Courier,monospace"`
+	const bold = `font-family="` + monoFace + ` Bold"`
+	const family = `font-family="` + monoFace + `"`
+	return textRe.ReplaceAllFunc(svg, func(tag []byte) []byte {
+		tag = bytes.Replace(tag, []byte(courier), []byte(family), 1)
+		if !bytes.Contains(tag, []byte(bold)) {
+			return tag
+		}
+		weight := ""
+		if !bytes.Contains(tag, []byte("font-weight=")) {
+			weight = ` font-weight="bold"`
+		}
+		return bytes.Replace(tag, []byte(bold), []byte(family+weight), 1)
 	})
 }
