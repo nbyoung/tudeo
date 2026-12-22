@@ -13,7 +13,7 @@ Legend: `tabloio gates`.
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
-| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
@@ -36,7 +36,7 @@ Legend: `tabloio gates`.
 | `8f24` | 2026-12-21 | internal/brief, mirror.Tree, lang.Pieces and tudeo brief extract implement docs/design/8f24.md D1 to D17 and A2 to A4; T1 to T18 pass on Debian 13 under WSL2 |  |
 | `38b5` | 2026-12-21 | internal/text, media.SVG and DrawSVG, fonts.Missing and Scene.Bookend implement docs/design/38b5.md D1 to D15 as the vector scenes' rulings amend D11; T1 to T19 pass on Debian 13 under WSL2 |  |
 | `082b` | 2026-12-21 | internal/terminal and internal/session implement docs/design/082b.md D1 to D15 and 6ad6 D2; T1 to T25 and 6ad6 T6, T7 pass on Debian 13 under WSL2 |  |
-| `0ed2` | 2026-12-21 | Q1 to Q3 (a), D9's helper shared with 38b5 (bb05fa7); the owner reviewed the design in 6143aaa |  |
+| `0ed2` | 2026-12-22 | internal/vector implements docs/design/0ed2.md D1 to D13 as vector/2, with scene.Fit and fonts.WriteConfig; T1 to T23 pass on Debian 13 under WSL2 |  |
 | `6ad6` | 2026-12-21 | Q1 (a) as a fixed setting, Q2 (a) as S18 (1f172da); the owner reviewed the design in 2378906 |  |
 | `d28b` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `043c` | 2026-12-21 | internal/piece, internal/workspace, internal/takes, internal/publish, internal/cut and cmd/tudeo implement docs/design/043c.md D1 to D16 except the audit suggestion that 3fac supplies; T1 to T19 pass on Debian 13 under WSL2 |  |
