@@ -1,4 +1,4 @@
 # status/fcb6.yaml
-gate: unit
+gate: integrate
 state: nominal
-note: "Integrate is ready: the native host (Linux Mint 22.3) carries Go 1.27.1, ffmpeg 6.1.1, Graphviz 2.43, Piper 1.9.1, VHS 2.0.1 and Chromium, and tudeo doctor exits 0 there"
+note: The suite passes on the native host (Linux Mint 22.3) at 5cef2cf; P1 32.1 to 32.9 s meets the 40 s of the design's amendment at integrate, P2 4.5 s and P3 1.2 s meet theirs; the Tableaux series' t01 cuts whole; the owner evaluates at validate
