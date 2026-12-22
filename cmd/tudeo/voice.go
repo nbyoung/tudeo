@@ -255,7 +255,7 @@ func runVoice(ctx context.Context, args []string, stdout, stderr io.Writer) erro
 		failed := false
 		for i := range sts {
 			s := &sts[i]
-			if s.Take == "" || s.State == takes.Stale {
+			if s.Take == "" {
 				continue
 			}
 			path := filepath.Join(dir, s.Take)
@@ -467,6 +467,9 @@ func printReport(w io.Writer, sts []takes.Status) {
 			}
 		case takes.Stale:
 			narr = "stale"
+			if s.Level != nil {
+				level = fmt.Sprintf("%.1f LUFS", s.Level.Reached)
+			}
 			note = fmt.Sprintf("words changed: record %s, or --rebind %s", s.Next, s.Scene)
 		default:
 			narr = "synthetic"

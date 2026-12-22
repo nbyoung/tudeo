@@ -175,7 +175,18 @@ func TestVoice(t *testing.T) {
 	// An edit of the words leaves the take stale; the report and the warning say so; --rebind keeps it.
 	edited := strings.Replace(voicePiece, "Scene number two says hello there.", "Scene number two says goodbye.", 1)
 	os.WriteFile(b.piece, []byte(edited), 0o644)
+	// A stale take is bound too: voice levels it where the cache lacks it, and reports its level (D10).
+	narration := filepath.Join(b.root, "cuts", ".cache", "narration")
+	if err := os.RemoveAll(narration); err != nil {
+		t.Fatal(err)
+	}
 	code, out, errb = b.run("voice", b.piece)
+	if !regexp.MustCompile(`task\s+task\.1\.flac\s+stale\s+-?[0-9.]+ LUFS`).MatchString(out) {
+		t.Errorf("the stale row states no level:\n%s", out)
+	}
+	if wavs, _ := filepath.Glob(filepath.Join(narration, "*.wav")); len(wavs) != 2 {
+		t.Errorf("levelled takes: %v", wavs)
+	}
 	if code != 0 || !strings.Contains(out, "stale") || !strings.Contains(out, "--rebind task") || !strings.Contains(errb, "no longer fits") {
 		t.Errorf("stale: %d\n%s\n%s", code, out, errb)
 	}
