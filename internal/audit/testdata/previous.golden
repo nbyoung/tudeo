@@ -1,0 +1,60 @@
+## The previous audit
+
+Read this section only after you have written your new findings.
+
+First audit afresh. Then answer each earlier finding below once, in `previous`:
+
+- Answer `stands` when the claim, as the piece reads now, still falls under the same kind. Restate it in `claim` with
+  `evidence` at the commits of this brief, as its kind requires; `note` and `suggestion` replace the earlier ones.
+- Answer `gone` with a `reason` otherwise. A kind that changes makes a new finding that names the old one in
+  `replaces`, and the old one answers `gone`.
+- A new finding that says what an earlier one says is no new finding: answer the earlier one `stands`.
+- A finding that now reads as two, or two that read as one, take new findings with `replaces`, and the earlier ones
+  answer `gone`.
+- Never raise a dismissed finding again as a new one: answer it, restated as the piece and the sources now read, and
+  the dismissal holds unless its claim or evidence has changed.
+
+The audit of 2026-12-21, brief `b-ID`, by the model `m`, read:
+
+- `app` at `5317979fcc45`, cited `fb33b3da598f`
+
+### F1: unsupported in `one`
+
+Claim:
+
+~~~
+Reworded words
+~~~
+
+- Disposition: open
+- The claim: reads as recorded
+- The citation advanced: yes
+
+### F2: contradicted in `one`
+
+Claim:
+
+~~~
+other words
+~~~
+
+Evidence:
+
+- `app` `fb33b3da598f` `A.md` lines 2-2: `sources/app/fb33b3da598f/A.md`
+
+- Disposition: open
+- The claim: reworded or removed
+- The citation advanced: yes
+- Evidence item 1: changed
+
+### F3: unsupported in `one`
+
+Claim:
+
+~~~
+stay words
+~~~
+
+- Disposition: open
+- The claim: reads as recorded
+- The citation advanced: yes

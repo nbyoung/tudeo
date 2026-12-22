@@ -157,8 +157,7 @@
               "properties": {
                 "evidence": {
                   "maxItems": 0,
-                  "x-tudeo-expect": "empty",
-                  "since an unsupported claim has no evidence": null
+                  "x-tudeo-expect": "empty, since an unsupported claim has no evidence"
                 }
               }
             }

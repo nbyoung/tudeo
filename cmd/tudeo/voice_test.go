@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/nbyoung/tudeo/internal/audit"
 	"github.com/nbyoung/tudeo/internal/media"
 )
 
@@ -36,6 +37,19 @@ type voiceBench struct {
 	configFile string
 }
 
+// stubSuggest replaces the audit suggestion for one test, and records whether each call may fetch.
+func stubSuggest(t *testing.T, s audit.Suggestion) *[]bool {
+	t.Helper()
+	var calls []bool
+	old := auditSuggest
+	auditSuggest = func(_ context.Context, _ audit.Options, fetch bool) (audit.Suggestion, error) {
+		calls = append(calls, fetch)
+		return s, nil
+	}
+	t.Cleanup(func() { auditSuggest = old })
+	return &calls
+}
+
 func newVoiceBench(t *testing.T) *voiceBench {
 	t.Helper()
 	if _, err := media.Probe(context.Background()); err != nil {
@@ -49,6 +63,9 @@ func newVoiceBench(t *testing.T) *voiceBench {
 	os.WriteFile(filepath.Join(root, "programme.yaml"), []byte("programme: demo\nlanguage: 1\nsources:\n  - { id: tab, url: https://example.org/tab }\n"), 0o644)
 	os.WriteFile(b.piece, []byte(voicePiece), 0o644)
 	b.config(fmt.Sprintf("synth: %s {out}\nvoices_dir: /voices\ndefault_voice: v1\nmedia_root: %s\n", fake, b.media))
+	// No test fetches the piece's source or reaches the user's mirrors.
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	stubSuggest(t, audit.Suggestion{})
 	return b
 }
 
@@ -98,8 +115,16 @@ func TestVoice(t *testing.T) {
 		t.Errorf("missing media root: %d %q", code, errb)
 	}
 	b.config(fmt.Sprintf("default_voice: v1\nmedia_root: %s\n", b.media))
-	// The takes directory is created, and a run with no take reports each scene as waiting.
+	// The takes directory is created, and a run with no take reports each scene as waiting. The audit suggestion
+	// precedes the recording, and voice fetches nothing (043c T17, D10).
+	calls := stubSuggest(t, audit.Suggestion{Due: true, Reasons: []string{"no audit has run"}, Command: "tudeo audit x.yaml"})
 	code, out, errb := b.run("voice", b.piece)
+	if want := b.piece + ":1:1: note: an audit may be due: no audit has run; run tudeo audit x.yaml\n"; strings.Count(out, want) != 1 {
+		t.Errorf("no suggestion %q:\n%s", want, out)
+	}
+	if len(*calls) != 1 || (*calls)[0] {
+		t.Errorf("voice's calls of Suggest: %v", *calls)
+	}
 	if code != 0 {
 		t.Fatalf("voice: %d %q %q", code, out, errb)
 	}
@@ -178,7 +203,17 @@ func TestPublish(t *testing.T) {
 	if code, _, errb := b.run("voice", b.piece, "--accept", "title"); code != 0 {
 		t.Fatal(errb)
 	}
+	calls := stubSuggest(t, audit.Suggestion{Reasons: []string{"tab has no mirror"}, Notes: []string{"source tab: cannot fetch (no route)"}})
 	code, out, errb := b.run("publish", b.piece, "--jobs", "2")
+	// A fetch that fails is a note, and publish fetches and goes on (043c T18, D12; 3fac D14).
+	for _, want := range []string{"note: source tab: cannot fetch (no route)", "note: cannot tell whether an audit is due: tab has no mirror"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("publish lacks %q:\n%s", want, out)
+		}
+	}
+	if len(*calls) != 1 || !(*calls)[0] {
+		t.Errorf("publish's calls of Suggest: %v", *calls)
+	}
 	if code != 0 {
 		t.Fatalf("publish: %d\n%s\n%s", code, out, errb)
 	}

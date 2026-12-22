@@ -32,7 +32,8 @@ const usage = `usage: tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [-
        tudeo voice <piece.yaml> [--use <scene>.<n>]... [--rebind <scenes>|all] [--accept <scenes>|all] [--out DIR]
        tudeo publish <piece.yaml> [--out DIR] [--jobs N]
        tudeo brief extract <piece.yaml> [--offline] [--out DIR]
-       tudeo audit <piece.yaml> [--no-fetch | --record FILE | --status]
+       tudeo audit <piece.yaml> [--offline | --record FILE] [--out DIR]
+       tudeo audit --status [<piece.yaml> ...] [--offline]
        tudeo doctor
        tudeo version
        tudeo help`
@@ -71,7 +72,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "schema":
 		return runSchema(args[1:], stdout, stderr)
 	case "audit":
-		return runErr(runAudit(context.Background(), args[1:], stdout, stderr, false), stderr)
+		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+		defer stop()
+		return briefExit(runAudit(ctx, args[1:], stdout, stderr, false), stderr)
 	case "brief":
 		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 		defer stop()

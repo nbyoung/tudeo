@@ -1,0 +1,75 @@
+# Written by tudeo audit --record; commit it beside the piece. Set each finding's disposition here: open, fixed,
+# or dismissed with a reason. Tudeo copies dispositions forward and writes none.
+piece: p
+next: 7
+audit:
+  date: "2026-12-21"
+  brief: b-ID
+  prompt: audit/1
+  model: m
+  sources:
+    - id: app
+      url: file://SOURCE
+      ref: main
+      cited: CITED
+      read: 3b52bcc57837aec77c6deb4c99c0ce6c38fc91ed
+      paths:
+        - path: A.md
+          object: 072946cb553ace99126dc688024e5eefa4829dc3
+        - path: B.md
+          object: f2ad6c76f0115a6ba5b00456a849810e7ec0af20
+        - path: d
+          object: ab69b4abf3bb84d4e268bd42d84e4a9a5e242bd3
+  scenes:
+    - id: one
+      narration: f4c63177
+findings:
+  - id: F1
+    where: [one]
+    kind: imprecise
+    claim: claim one
+    evidence:
+      - {source: app, commit: 3b52bcc57837aec77c6deb4c99c0ce6c38fc91ed, path: A.md, lines: 1-1}
+    disposition: dismissed
+    reason: because claim one
+  - id: F2
+    where: [one]
+    kind: imprecise
+    claim: claim two claim
+    evidence:
+      - {source: app, commit: 3b52bcc57837aec77c6deb4c99c0ce6c38fc91ed, path: A.md, lines: 3-3}
+  - id: F3
+    where: [one]
+    kind: imprecise
+    claim: claim three
+    evidence:
+      - {source: app, commit: 3b52bcc57837aec77c6deb4c99c0ce6c38fc91ed, path: A.md, lines: 2-2}
+  - id: F4
+    where: [one]
+    kind: imprecise
+    claim: claim four
+    evidence:
+      - {source: app, commit: 3b52bcc57837aec77c6deb4c99c0ce6c38fc91ed, path: A.md, lines: 4-4}
+    disposition: fixed
+  - id: F6
+    where: [one]
+    kind: unsupported
+    claim: claim one claim
+previous:
+  - id: F1
+    answer: stands
+    disposition: dismissed
+  - id: F2
+    answer: stands
+    reason: because claim two
+    disposition: dismissed
+  - id: F3
+    answer: stands
+    reason: because claim three
+    disposition: dismissed
+  - id: F4
+    answer: stands
+    disposition: fixed
+  - id: F5
+    answer: gone
+    by: F6

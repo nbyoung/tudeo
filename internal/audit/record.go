@@ -1,446 +1,426 @@
 package audit
 
 import (
-	"bytes"
-	"errors"
+	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"regexp"
-	"strconv"
+	"slices"
 	"strings"
-	"time"
+	"unicode/utf8"
 
-	"gopkg.in/yaml.v3"
+	"github.com/nbyoung/tudeo/internal/lang"
+	"github.com/nbyoung/tudeo/internal/mirror"
+	"github.com/nbyoung/tudeo/internal/piece"
 )
 
-// Record is `pieces/<piece>.audit.yaml`: the latest audit and the id counter (M4).
-type Record struct {
-	Piece    string        `yaml:"piece"`
-	Next     int           `yaml:"next"`
-	Audit    RecordedAudit `yaml:"audit"`
-	Scenes   []SceneDigest `yaml:"scenes"`
-	Findings []Finding     `yaml:"findings"`
-	Notes    string        `yaml:"notes,omitempty"`
+// Recorded is what Record wrote.
+type Recorded struct {
+	File     string
+	Warnings []lang.Finding
+	Report   string // the report of D9 and the citation advice of D11
 }
 
-// RecordedAudit is the audit's date, recorder and the commits it read.
-type RecordedAudit struct {
-	Date     string           `yaml:"date"`
-	Brief    string           `yaml:"brief"`
-	Recorder string           `yaml:"recorder"`
-	Model    string           `yaml:"model"`
-	Sources  []RecordedSource `yaml:"sources"`
-}
+// outcome is a line of the report.
+type outcome struct{ id, where, kind, what string }
 
-// RecordedSource is a source as the audit read it.
-type RecordedSource struct {
-	ID    string   `yaml:"id"`
-	URL   string   `yaml:"url"`
-	Trunk string   `yaml:"trunk"`
-	Paths []string `yaml:"paths"`
-	Cited string   `yaml:"cited"`
-	Read  string   `yaml:"read"`
-}
-
-// Finding is one recorded finding. The author edits Disposition.
-type Finding struct {
-	ID          string   `yaml:"id"`
-	Where       []string `yaml:"where,flow"`
-	Kind        string   `yaml:"kind"`
-	Claim       string   `yaml:"claim"`
-	Evidence    []string `yaml:"evidence,omitempty"`
-	Note        string   `yaml:"note,omitempty"`
-	Suggestion  string   `yaml:"suggestion,omitempty"`
-	Disposition string   `yaml:"disposition"`
-}
-
-// LoadRecord reads a record file.
-func LoadRecord(file string) (*Record, error) {
-	b, err := os.ReadFile(file)
+// RecordFindings validates the findings file against the audit directory's brief and writes pieces/<piece>.audit.yaml. It
+// fetches nothing, since the brief's commits are pinned, and never edits the piece. A *Rejected error carries every
+// problem of the file, and nothing is written.
+func RecordFindings(ctx context.Context, o Options, findingsFile string) (*Recorded, error) {
+	pf, err := loadPiece(o.Piece)
 	if err != nil {
 		return nil, err
 	}
-	var r Record
-	if err := yaml.Unmarshal(b, &r); err != nil {
-		return nil, fmt.Errorf("%s: %w", file, err)
-	}
-	return &r, nil
-}
-
-type problems struct {
-	file string
-	list []string
-}
-
-func (p *problems) at(n *yaml.Node, format string, args ...any) {
-	line, col := 1, 1
-	if n != nil {
-		line, col = n.Line, n.Column
-	}
-	p.list = append(p.list, fmt.Sprintf("%s:%d:%d: %s", p.file, line, col, fmt.Sprintf(format, args...)))
-}
-
-func (p *problems) err() error {
-	if len(p.list) == 0 {
-		return nil
-	}
-	return errors.New(strings.Join(p.list, "\n"))
-}
-
-func mapping(p *problems, n *yaml.Node, what string, known ...string) map[string]*yaml.Node {
-	if n.Kind != yaml.MappingNode {
-		p.at(n, "%s is not a mapping", what)
-		return nil
-	}
-	ok := map[string]bool{}
-	for _, k := range known {
-		ok[k] = true
-	}
-	m := map[string]*yaml.Node{}
-	for i := 0; i+1 < len(n.Content); i += 2 {
-		k := n.Content[i]
-		if !ok[k.Value] {
-			p.at(k, "unknown field %q in %s (known: %s)", k.Value, what, strings.Join(known, ", "))
-			continue
-		}
-		m[k.Value] = n.Content[i+1]
-	}
-	return m
-}
-
-func scalar(p *problems, m map[string]*yaml.Node, parent *yaml.Node, key string, required bool) (string, *yaml.Node) {
-	n, ok := m[key]
-	if !ok {
-		if required {
-			p.at(parent, "missing %q", key)
-		}
-		return "", parent
-	}
-	if n.Kind != yaml.ScalarNode || strings.TrimSpace(n.Value) == "" {
-		p.at(n, "%q is not a non-empty string", key)
-		return "", n
-	}
-	return n.Value, n
-}
-
-func stringList(p *problems, n *yaml.Node, what string) []string {
-	if n.Kind == yaml.ScalarNode {
-		return []string{n.Value}
-	}
-	if n.Kind != yaml.SequenceNode {
-		p.at(n, "%s is neither a string nor a list of strings", what)
-		return nil
-	}
-	var out []string
-	for _, c := range n.Content {
-		if c.Kind != yaml.ScalarNode {
-			p.at(c, "%s holds a non-string", what)
-			continue
-		}
-		out = append(out, c.Value)
-	}
-	return out
-}
-
-var linesRe = regexp.MustCompile(`^(\d+)(?:-(\d+))?$`)
-
-func prefixOf(full, given string) bool {
-	given = strings.ToLower(given)
-	return len(given) >= 7 && strings.HasPrefix(full, given)
-}
-
-// parseFindings validates the findings file against the brief's state and returns its findings, notes and model.
-func parseFindings(data []byte, file string, st *State) (fs []Finding, notes, model string, err error) {
-	p := &problems{file: file}
-	var doc yaml.Node
-	if err := yaml.Unmarshal(data, &doc); err != nil {
-		return nil, "", "", fmt.Errorf("%s: %w", file, err)
-	}
-	if doc.Kind != yaml.DocumentNode || len(doc.Content) == 0 {
-		return nil, "", "", fmt.Errorf("%s:1:1: the file is empty", file)
-	}
-	top := doc.Content[0]
-	m := mapping(p, top, "the findings file", "piece", "brief", "model", "sources", "findings", "notes")
-	if m == nil {
-		return nil, "", "", p.err()
-	}
-	if v, n := scalar(p, m, top, "piece", true); v != "" && v != st.Piece {
-		p.at(n, "the findings are for the piece %q, not %q", v, st.Piece)
-	}
-	if v, n := scalar(p, m, top, "brief", true); v != "" && v != st.Brief {
-		p.at(n, "the findings are for the brief %s, and the latest brief is %s", v, st.Brief)
-	}
-	model, _ = scalar(p, m, top, "model", true)
-	byID := map[string]*Resolved{}
-	for i := range st.Sources {
-		byID[st.Sources[i].ID] = &st.Sources[i]
-	}
-	if sn, ok := m["sources"]; ok {
-		seen := map[string]bool{}
-		if sn.Kind != yaml.SequenceNode {
-			p.at(sn, "sources is not a list")
-		} else {
-			for _, e := range sn.Content {
-				em := mapping(p, e, "a source", "id", "cited", "read", "paths")
-				if em == nil {
-					continue
-				}
-				id, idn := scalar(p, em, e, "id", true)
-				r := byID[id]
-				if id != "" && r == nil {
-					p.at(idn, "the brief has no source %q", id)
-					continue
-				}
-				seen[id] = true
-				if r == nil {
-					continue
-				}
-				if v, n := scalar(p, em, e, "cited", true); v != "" && !prefixOf(r.Cited, v) {
-					p.at(n, "source %s was cited at %s, not %s", id, r.Cited[:12], v)
-				}
-				if v, n := scalar(p, em, e, "read", true); v != "" && !prefixOf(r.Read, v) {
-					p.at(n, "the brief gave source %s at the tip %s, not %s", id, r.Read[:12], v)
-				}
-				if pn, ok := em["paths"]; !ok {
-					p.at(e, "missing \"paths\"")
-				} else {
-					read := map[string]bool{}
-					for _, x := range stringList(p, pn, "paths") {
-						read[x] = true
-					}
-					for _, x := range r.Paths {
-						if !read[x] {
-							p.at(pn, "source %s: the path %s is not listed as read in full", id, x)
-						}
-					}
-				}
-			}
-		}
-		for _, r := range st.Sources {
-			if !seen[r.ID] {
-				p.at(sn, "the header omits the source %q", r.ID)
-			}
-		}
-	}
-	scenes := map[string]bool{}
-	for _, s := range st.Scenes {
-		scenes[s.ID] = true
-	}
-	fn, ok := m["findings"]
-	switch {
-	case !ok:
-	case fn.Kind != yaml.SequenceNode:
-		p.at(fn, "findings is not a list")
-	default:
-		for _, e := range fn.Content {
-			fm := mapping(p, e, "a finding", "where", "kind", "claim", "evidence", "note", "suggestion")
-			if fm == nil {
-				continue
-			}
-			f := Finding{Disposition: "open"}
-			if wn, ok := fm["where"]; !ok {
-				p.at(e, "missing \"where\"")
-			} else {
-				f.Where = stringList(p, wn, "where")
-				if len(f.Where) == 0 {
-					p.at(wn, "where names no scene")
-				}
-				for _, w := range f.Where {
-					if !scenes[w] {
-						p.at(wn, "where names the scene %q, which the piece lacks", w)
-					}
-				}
-			}
-			kind, kn := scalar(p, fm, e, "kind", true)
-			valid := false
-			for _, k := range Kinds {
-				valid = valid || k == kind
-			}
-			if kind != "" && !valid {
-				p.at(kn, "kind %q is none of %s", kind, strings.Join(Kinds, ", "))
-			}
-			f.Kind = kind
-			f.Claim, _ = scalar(p, fm, e, "claim", true)
-			f.Note, _ = scalar(p, fm, e, "note", false)
-			f.Suggestion, _ = scalar(p, fm, e, "suggestion", false)
-			needs := valid && kind != "unsupported" && kind != "uncited"
-			if en, ok := fm["evidence"]; ok {
-				f.Evidence = evidence(p, en, byID)
-				if needs && en.Kind == yaml.SequenceNode && len(en.Content) == 0 {
-					p.at(en, "a %s finding needs evidence", kind)
-				}
-			} else if needs {
-				p.at(e, "a %s finding needs evidence", kind)
-			}
-			fs = append(fs, f)
-		}
-	}
-	if nn, ok := m["notes"]; ok {
-		if nn.Kind != yaml.ScalarNode {
-			p.at(nn, "notes is not a string")
-		}
-		notes = strings.TrimSpace(nn.Value)
-	}
-	if err := p.err(); err != nil {
-		return nil, "", "", err
-	}
-	return fs, notes, model, nil
-}
-
-// evidence validates a finding's evidence and returns each item as `<source> <commit> <path>:<lines>`.
-func evidence(p *problems, n *yaml.Node, byID map[string]*Resolved) []string {
-	if n.Kind != yaml.SequenceNode {
-		p.at(n, "evidence is not a list")
-		return nil
-	}
-	var out []string
-	for _, e := range n.Content {
-		em := mapping(p, e, "an evidence item", "source", "commit", "path", "lines")
-		if em == nil {
-			continue
-		}
-		id, idn := scalar(p, em, e, "source", true)
-		cm, cn := scalar(p, em, e, "commit", true)
-		pth, pn := scalar(p, em, e, "path", true)
-		ln, lnn := scalar(p, em, e, "lines", true)
-		if lnn != nil && lnn.Kind == yaml.ScalarNode && ln == "" {
-			ln = lnn.Value
-		}
-		r := byID[id]
-		if id == "" || cm == "" || pth == "" || ln == "" {
-			continue
-		}
-		if r == nil {
-			p.at(idn, "the brief has no source %q", id)
-			continue
-		}
-		commit, tip := "", false
-		switch {
-		case prefixOf(r.Read, cm):
-			commit, tip = r.Read, true
-		case prefixOf(r.Cited, cm):
-			commit = r.Cited
-		default:
-			p.at(cn, "commit %s is neither the cited commit %s nor the tip %s", cm, r.Cited[:12], r.Read[:12])
-			continue
-		}
-		var fi *FileInfo
-		for i := range r.Files {
-			if r.Files[i].Path == pth {
-				fi = &r.Files[i]
-			}
-		}
-		if fi == nil {
-			p.at(pn, "source %s has no path %s in the brief", id, pth)
-			continue
-		}
-		total := fi.CitedLines
-		if tip {
-			total = fi.TipLines
-		}
-		if total < 0 {
-			p.at(pn, "%s does not exist at %s", pth, commit[:12])
-			continue
-		}
-		g := linesRe.FindStringSubmatch(ln)
-		if g == nil {
-			p.at(lnn, "lines %q is not a range such as 12-18", ln)
-			continue
-		}
-		a, _ := strconv.Atoi(g[1])
-		z := a
-		if g[2] != "" {
-			z, _ = strconv.Atoi(g[2])
-		}
-		if a < 1 || z < a || z > total {
-			p.at(lnn, "lines %s lie outside %s at %s, which has %d lines", ln, pth, commit[:12], total)
-			continue
-		}
-		out = append(out, fmt.Sprintf("%s %s %s:%s", id, commit[:12], pth, ln))
-	}
-	return out
-}
-
-// RecordResult says what --record wrote and what the author may paste.
-type RecordResult struct {
-	File      string
-	Count     int
-	Citations []string // lines for the piece's `sources`, one per source whose citation differs from the tip read (M8)
-}
-
-// RecordFindings validates the findings file against the latest brief and writes `pieces/<piece>.audit.yaml`. It never edits
-// the piece.
-func RecordFindings(o Options, findingsFile string) (*RecordResult, error) {
-	st, err := loadState(o.Dir())
+	name := pf.p.Name
+	dir, err := o.Dir(name)
 	if err != nil {
 		return nil, err
+	}
+	noBrief := fmt.Errorf("no brief for %s; run tudeo audit %s", name, o.Piece)
+	if _, err := os.Stat(stateFile(dir)); err != nil {
+		return nil, noBrief
+	}
+	unlock, err := lockDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+	st, err := loadState(dir)
+	if os.IsNotExist(err) {
+		return nil, noBrief
+	} else if err != nil {
+		return nil, err
+	}
+	recordFile := RecordPath(o.Piece, name)
+	disk, _, err := readRecord(recordFile, name)
+	if err != nil {
+		return nil, err
+	}
+	var baseline *Record
+	if st.Baseline != "" {
+		file := filepath.Join(dir, "baseline.audit.yaml")
+		if baseline, _, err = readRecord(file, name); err != nil {
+			return nil, err
+		} else if baseline == nil {
+			return nil, fmt.Errorf("%s is missing; run tudeo audit %s again", file, o.Piece)
+		}
 	}
 	data, err := os.ReadFile(findingsFile)
 	if err != nil {
 		return nil, err
 	}
-	fs, notes, model, err := parseFindings(data, findingsFile, st)
+	now := Hashes(pf.p, filepath.Dir(o.Piece))
+	c := &checker{file: findingsFile, dir: relSlash(o.root(), dir), st: st, baseline: baseline, folds: pf.sceneFolds()}
+	if baseline != nil {
+		c.scenes = compareScenes(baseline.Audit.Scenes, st.Scenes)
+	}
+	doc, found := c.check(data)
+	since := compareScenes(st.Scenes, now)
+	var moved []string
+	moved = append(moved, sortedNames(since.changed)...)
+	moved = append(moved, since.added...)
+	moved = append(moved, since.removed...)
+	for old, n := range since.renamed {
+		moved = append(moved, n+" (was "+old+")")
+	}
+	if len(moved) > 0 {
+		slices.Sort(moved)
+		found = append(found, lang.Finding{File: o.Piece, Line: 1, Col: 1, Sev: lang.Warning,
+			Msg: "the piece changed since the brief: scenes " + strings.Join(moved, ", ") + "; the record keeps what the audit read, so --status lists them"})
+	}
+	if slices.ContainsFunc(found, func(f lang.Finding) bool { return f.Sev == lang.Error }) {
+		return nil, &Rejected{found}
+	}
+	rec, lines, err := o.reconcile(ctx, pf, st, disk, baseline, doc, c.scenes, now)
 	if err != nil {
 		return nil, err
 	}
-	p, err := LoadPiece(filepath.Join(o.Root, o.PieceRel))
+	out, err := rec.encode()
 	if err != nil {
 		return nil, err
 	}
-	if st.Piece != o.stem() {
-		return nil, fmt.Errorf("the latest brief is for %s", st.Piece)
-	}
-	next := 1
-	if old, err := LoadRecord(o.RecordFile()); err == nil && old.Next > 0 {
-		next = old.Next
-	}
-	rec := Record{Piece: st.Piece, Notes: notes}
-	now := o.Now
-	if now.IsZero() {
-		now = time.Now()
-	}
-	rec.Audit = RecordedAudit{Date: now.UTC().Format("2006-01-02"), Brief: st.Brief, Recorder: recorder(o.Root), Model: model}
-	res := &RecordResult{File: o.RecordFile(), Count: len(fs)}
-	cited := map[string]Source{}
-	for _, s := range p.Sources {
-		cited[s.ID] = s
-	}
-	for _, r := range st.Sources {
-		rec.Audit.Sources = append(rec.Audit.Sources, RecordedSource{ID: r.ID, URL: r.URL, Trunk: r.Trunk,
-			Paths: r.Paths, Cited: r.Cited, Read: r.Read})
-		if r.Cited != r.Read {
-			res.Citations = append(res.Citations, fmt.Sprintf("{ id: %s, url: %s, commit: %s, paths: [%s] }",
-				r.ID, r.URL, r.Read, strings.Join(cited[r.ID].Paths, ", ")))
-		}
-	}
-	rec.Scenes = st.Scenes
-	for _, f := range fs {
-		f.ID = fmt.Sprintf("F%d", next)
-		next++
-		rec.Findings = append(rec.Findings, f)
-	}
-	rec.Next = next
-	var buf bytes.Buffer
-	enc := yaml.NewEncoder(&buf)
-	enc.SetIndent(2)
-	if err := enc.Encode(&rec); err != nil {
+	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	out := buf.Bytes()
-	head := "# tudeo audit --record wrote this file; it holds the latest audit only, and Git keeps the earlier ones.\n" +
-		"# The author sets each finding's disposition (open, fixed, dismissed with a reason); tudeo writes every other field.\n"
-	if err := os.MkdirAll(filepath.Dir(res.File), 0o755); err != nil {
+	if err := writeAtomic(ctx, recordFile, out); err != nil {
 		return nil, err
 	}
-	return res, os.WriteFile(res.File, append([]byte(head), out...), 0o644)
+	res := &Recorded{File: recordFile, Warnings: found}
+	res.Report = o.report(ctx, pf, st, rec, lines)
+	return res, nil
 }
 
-func recorder(root string) string {
-	out, err := exec.Command("git", "-C", root, "config", "user.email").Output()
-	if err != nil || strings.TrimSpace(string(out)) == "" {
-		return "unknown"
+// reconcile builds the new record from the answers and the new findings (D10).
+func (o Options) reconcile(ctx context.Context, pf *pieceFile, st *state, disk, baseline *Record, doc *findingsDoc, scenes comparison, nowScenes []SceneHash) (*Record, []outcome, error) {
+	rec := &Record{Piece: st.Piece, Next: 1, Notes: strings.TrimSpace(doc.Notes), Findings: []Finding{},
+		Audit: Audit{Date: st.Date, Brief: st.Brief, Prompt: st.Prompt, Model: doc.Model, Scenes: st.Scenes}}
+	header := map[string][]string{}
+	for _, h := range doc.Sources {
+		for _, p := range h.Paths {
+			header[h.ID] = append(header[h.ID], strings.TrimSuffix(p, "/"))
+		}
 	}
-	return strings.TrimSpace(string(out))
+	for _, s := range st.Sources {
+		r := RecordSource{ID: s.ID, URL: s.URL, Ref: s.Ref, Cited: s.Cited, Read: s.Read}
+		unread := s.unreadFiles(header[s.ID])
+		for _, p := range s.Paths {
+			p.Unread = slices.ContainsFunc(unread, func(f string) bool { return covers(p.Path, f) })
+			r.Paths = append(r.Paths, p)
+		}
+		rec.Audit.Sources = append(rec.Audit.Sources, r)
+	}
+	var lines []outcome
+	resolvedOf := o.resolvedNow(ctx, pf, st)
+	folds := pf.sceneFolds()
+	answers := map[string]answer{}
+	for _, a := range doc.Previous {
+		answers[a.ID] = a
+	}
+	replacedBy := map[string]string{}
+	if baseline != nil {
+		rec.Next = max(baseline.Next, 1)
+	}
+	next := rec.Next
+	for i, f := range doc.Findings {
+		for _, x := range f.Replaces {
+			if _, dup := replacedBy[x]; !dup {
+				replacedBy[x] = fmt.Sprintf("F%d", next+i)
+			}
+		}
+	}
+	if baseline != nil {
+		for _, old := range baseline.Findings {
+			a := answers[old.ID]
+			where := scenes.rename(old.Where)
+			// The author may have set a disposition after the brief.
+			carried := old
+			if d := disk.finding(old.ID); d != nil {
+				carried = *d
+				if d.Disposition == "" && disk.Audit.Brief == st.Brief {
+					if p := disk.previous(old.ID); p != nil && p.Disposition == "dismissed" && p.Reason != "" && p.Answer == "stands" {
+						carried.Disposition, carried.Reason = "dismissed", p.Reason // the first record dropped it
+					}
+				}
+			}
+			if a.Answer == "stands" {
+				f := old
+				f.Where, f.Claim, f.Evidence = where, strings.TrimSpace(a.Claim), full(st, a.Evidence)
+				if a.Note != "" {
+					f.Note = a.Note
+				}
+				if a.Suggestion != "" {
+					f.Suggestion = a.Suggestion
+				}
+				f.Disposition, f.Reason = carried.Disposition, carried.Reason
+				p := Previous{ID: f.ID, Answer: "stands", Disposition: carried.Disposition}
+				what := "stands, " + disposition(f.Disposition)
+				if f.Disposition == "dismissed" {
+					why := ""
+					switch {
+					case piece.Fold(a.Claim) != piece.Fold(old.Claim):
+						why = "the claim reads differently"
+					case o.anyChanged(ctx, st, old.Evidence):
+						why = "the evidence changed"
+					}
+					if why != "" {
+						p.Reason, f.Disposition, f.Reason = f.Reason, "", ""
+						what = "stands; dismissal lapses: " + why
+					}
+				}
+				rec.Findings = append(rec.Findings, f)
+				rec.Previous = append(rec.Previous, p)
+				lines = append(lines, outcome{f.ID, strings.Join(f.Where, ","), f.Kind, what})
+				continue
+			}
+			p := Previous{ID: old.ID, Answer: "gone", Reason: strings.TrimSpace(a.Reason), Disposition: carried.Disposition, By: replacedBy[old.ID]}
+			if !reads(folds, where, old.Claim) {
+				p.Cause = append(p.Cause, "claim reworded")
+			}
+			if o.advancedSince(resolvedOf, baseline, old, pf, where) {
+				p.Cause = append(p.Cause, "citation advanced")
+			}
+			if o.anyChanged(ctx, st, old.Evidence) {
+				p.Cause = append(p.Cause, "evidence changed")
+			}
+			rec.Previous = append(rec.Previous, p)
+			what := "gone"
+			if p.By != "" {
+				what += ", replaced by " + p.By
+			}
+			if len(p.Cause) > 0 {
+				what += ": " + strings.Join(p.Cause, ", ")
+			} else {
+				what += " with no change Tudeo can see"
+			}
+			lines = append(lines, outcome{old.ID, strings.Join(where, ","), old.Kind, what})
+		}
+	}
+	for _, f := range doc.Findings {
+		x := Finding{ID: fmt.Sprintf("F%d", rec.Next), Where: f.where(), Kind: f.Kind, Claim: strings.TrimSpace(f.Claim),
+			Evidence: full(st, f.Evidence), Missing: f.Missing, Note: f.Note, Suggestion: f.Suggestion}
+		rec.Next++
+		rec.Findings = append(rec.Findings, x)
+		lines = append(lines, outcome{x.ID, strings.Join(x.Where, ","), x.Kind, "new: " + clip(x.Claim, 60)})
+	}
+	slices.SortStableFunc(rec.Findings, func(a, b Finding) int { return number(a.ID) - number(b.ID) })
+	slices.SortStableFunc(rec.Previous, func(a, b Previous) int { return number(a.ID) - number(b.ID) })
+	slices.SortStableFunc(lines, func(a, b outcome) int { return number(a.id) - number(b.id) })
+	return rec, lines, ctx.Err()
+}
+
+// full writes each evidence item's commit in full and its lines as a range.
+func full(st *state, ev []Evidence) []Evidence {
+	var out []Evidence
+	for _, e := range ev {
+		if s := st.source(e.Source); s != nil {
+			for _, c := range s.commits() {
+				if prefixOf(c, e.Commit) {
+					e.Commit = c
+				}
+			}
+		}
+		if a, b, ok := parseLines(e.Lines); ok {
+			e.Lines = fmt.Sprintf("%d-%d", a, b)
+		}
+		out = append(out, e)
+	}
+	return out
+}
+
+func (o Options) anyChanged(ctx context.Context, st *state, ev []Evidence) bool {
+	for _, e := range ev {
+		if s := st.source(e.Source); s != nil && evidenceChanged(ctx, mirror.Open(o.mirrorDir(), s.URL), e, s.Read) {
+			return true
+		}
+	}
+	return false
+}
+
+// resolvedNow resolves the piece's citations, as it stands now, against the mirrors as they stand.
+func (o Options) resolvedNow(ctx context.Context, pf *pieceFile, st *state) map[string]resolved {
+	out := map[string]resolved{}
+	for _, c := range pf.sources {
+		s := st.source(c.ID)
+		if s == nil {
+			continue
+		}
+		if _, done := out[c.ID]; done {
+			continue
+		}
+		r, err := resolveCitation(ctx, &fetched{m: mirror.Open(o.mirrorDir(), s.URL)}, c.ID, c.Commit, o.now())
+		if err == nil {
+			out[c.ID] = r
+		}
+	}
+	return out
+}
+
+// advancedSince reports whether the citation of a source that the finding's evidence or scenes cite has advanced.
+func (o Options) advancedSince(now map[string]resolved, baseline *Record, f Finding, pf *pieceFile, where []string) bool {
+	ids := map[string]bool{}
+	for _, e := range f.Evidence {
+		ids[e.Source] = true
+	}
+	for _, w := range where {
+		for _, c := range pf.scenes[w].cites {
+			ids[c.id] = true
+		}
+	}
+	for id := range ids {
+		if r, ok := now[id]; ok && advanced(r, baseline.source(id)) {
+			return true
+		}
+	}
+	return false
+}
+
+func disposition(d string) string {
+	if d == "" {
+		return "open"
+	}
+	return d
+}
+
+func clip(s string, n int) string {
+	s = collapse(s)
+	if utf8.RuneCountInString(s) <= n {
+		return s
+	}
+	return string([]rune(s)[:n]) + "…"
+}
+
+// report words the report of D9 and the citation advice of D11.
+func (o Options) report(ctx context.Context, pf *pieceFile, st *state, rec *Record, lines []outcome) string {
+	var b strings.Builder
+	w := func(format string, args ...any) { fmt.Fprintf(&b, format, args...) }
+	w("%s: the audit of %s, brief %s, %s\n", relSlash(o.root(), RecordPath(o.Piece, rec.Piece)), rec.Audit.Date, rec.Audit.Brief,
+		plural(len(rec.Findings), "finding"))
+	var ww, kw, iw int
+	for _, l := range lines {
+		iw, ww, kw = max(iw, len(l.id)), max(ww, len(l.where)), max(kw, len(l.kind))
+	}
+	for _, l := range lines {
+		w("  %-*s  %-*s  %-*s  %s\n", iw, l.id, ww, l.where, kw, l.kind, l.what)
+	}
+	nNew, nStand, nGone := 0, 0, 0
+	for _, l := range lines {
+		switch {
+		case strings.HasPrefix(l.what, "new:"):
+			nNew++
+		case strings.HasPrefix(l.what, "stands"):
+			nStand++
+		default:
+			nGone++
+		}
+	}
+	open, fixed, dismissed := tally(rec.Findings)
+	w("findings: %d new, %d stand, %d gone; %d open, %d fixed, %d dismissed\n", nNew, nStand, nGone, len(open), len(fixed), len(dismissed))
+	b.WriteString(o.advice(ctx, pf, st, rec))
+	w("The audit binds nothing: the piece still cuts and releases. Commit the record beside the piece to keep it.\n")
+	return b.String()
+}
+
+func tally(fs []Finding) (open, fixed, dismissed []string) {
+	for _, f := range fs {
+		switch f.Disposition {
+		case "fixed":
+			fixed = append(fixed, f.ID)
+		case "dismissed":
+			dismissed = append(dismissed, f.ID)
+		default:
+			open = append(open, f.ID)
+		}
+	}
+	return
+}
+
+// advice words the citation lines to paste (D11).
+func (o Options) advice(ctx context.Context, pf *pieceFile, st *state, rec *Record) string {
+	var b strings.Builder
+	w := func(format string, args ...any) { fmt.Fprintf(&b, format, args...) }
+	now := o.resolvedNow(ctx, pf, st)
+	seen := map[string]bool{}
+	for _, c := range pf.sources {
+		s := st.source(c.ID)
+		if s == nil || seen[c.ID] {
+			continue
+		}
+		seen[c.ID] = true
+		r, ok := now[c.ID]
+		// A source whose citation already names the read commit prints nothing.
+		if ok && r.kind == citeCommit && r.at == s.Read {
+			continue
+		}
+		w("  line %d, source %s:  commit: \"%s\"\n", c.CommitPos.Line, c.ID, s.Read)
+		switch {
+		case ok && r.kind == citeBranch:
+			w("    pins the branch %s at the commit the audit read\n", r.ref)
+		case ok && r.kind == citeCommit:
+			var tip, changed []string
+			for _, f := range rec.Findings {
+				if !slices.ContainsFunc(f.Evidence, func(e Evidence) bool { return e.Source == c.ID }) {
+					continue
+				}
+				switch f.Kind {
+				case "tip-only":
+					tip = append(tip, f.ID)
+				case "changed":
+					changed = append(changed, f.ID)
+				}
+			}
+			for _, id := range tip {
+				w("    advancing settles %s (tip-only)\n", id)
+			}
+			for _, id := range changed {
+				w("    first fix %s (changed): the read commit no longer supports it\n", id)
+			}
+			if len(tip)+len(changed) == 0 {
+				w("    nothing in this audit depends on it; it records that the audit read %s's tip\n", s.Ref)
+			}
+		default:
+			w("    the commit the audit read\n")
+		}
+		if paths, renamed := renamedPaths(ctx, mirror.Open(o.mirrorDir(), s.URL), s, c.Paths); renamed {
+			w("    paths: [%s]\n", strings.Join(paths, ", "))
+		}
+	}
+	if b.Len() == 0 {
+		return "each citation names the commit the audit read\n"
+	}
+	return "To cite the commits this audit read, set in " + relSlash(o.root(), o.Piece) + ":\n" + b.String()
+}
+
+// renamedPaths returns the source's `paths` with each path that the read commit renamed under its new name.
+func renamedPaths(ctx context.Context, m *mirror.Mirror, s *stateSource, paths []string) ([]string, bool) {
+	if s.Cited == "" {
+		return nil, false
+	}
+	out, renamed := append([]string(nil), paths...), false
+	for i, p := range out {
+		if to, ok := m.Renamed(ctx, s.Cited, s.Read, strings.TrimSuffix(p, "/")); ok {
+			out[i], renamed = to, true
+		}
+	}
+	return out, renamed
 }

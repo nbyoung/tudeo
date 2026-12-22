@@ -1,0 +1,97 @@
+## no sources
+p: cites no sources
+## no audit, offline without mirrors
+p: no audit has run
+  run       tudeo audit ROOT/pieces/p.yaml
+## no audit
+p: no audit has run
+  run       tudeo audit ROOT/pieces/p.yaml
+## current
+p: audited 2026-12-21; nothing has moved
+  app       read 0170a2b93488, main at 0170a2b93488: A.md unchanged; d unchanged
+  lib       read a819db6c9a9e, rel at a819db6c9a9e: L.md unchanged
+  scenes    none changed
+  findings  4 open (F1, F2, F3, F4)
+  unread    app d
+## offline, with the mirrors' age
+p: audited 2026-12-21; nothing has moved
+  app       read 0170a2b93488, main at 0170a2b93488: A.md unchanged; d unchanged
+  lib       read a819db6c9a9e, rel at a819db6c9a9e: L.md unchanged
+  scenes    none changed
+  findings  4 open (F1, F2, F3, F4)
+  unread    app d
+  mirrors   as fetched 2 days ago
+## reverted
+p: audited 2026-12-21; nothing has moved
+  app       read 0170a2b93488, main at 61ddc6b1ab32: A.md unchanged; d unchanged
+  lib       read a819db6c9a9e, rel at a819db6c9a9e: L.md unchanged
+  scenes    none changed
+  findings  4 open (F1, F2, F3, F4)
+  unread    app d
+## moved, a directory and an unaudited path
+p: an audit may be due: source app has moved since the audit of 2026-12-21; no audit has read app:B.md
+  app       read 0170a2b93488, main at 97ffe059c656: A.md changed (scene title cites it); d changed (d/y.md, d/z.md) (scene gates cites it)
+  lib       read a819db6c9a9e, rel at a819db6c9a9e: L.md unchanged
+  scenes    none changed
+  findings  4 open (F1, F2, F3, F4)
+  unread    app d
+  run       tudeo audit ROOT/pieces/p.yaml
+## an unaudited source
+p: an audit may be due: source app has moved since the audit of 2026-12-21; no audit has read app:B.md; no audit has read new:o
+  app       read 0170a2b93488, main at 97ffe059c656: A.md changed (scene title cites it); d changed (d/y.md, d/z.md) (scene gates cites it)
+  new       not read by the last audit
+  lib       read a819db6c9a9e, rel at a819db6c9a9e: L.md unchanged
+  scenes    none changed
+  findings  4 open (F1, F2, F3, F4)
+  unread    app d
+  run       tudeo audit ROOT/pieces/p.yaml
+## scenes
+p: an audit may be due: no audit has read scenes recap, title
+  app       read 0170a2b93488, main at 0170a2b93488: A.md unchanged; d unchanged
+  lib       read a819db6c9a9e, rel at a819db6c9a9e: L.md unchanged
+  scenes    changed: gates (narration; F1 fixed), title (narration); new: recap; removed: kept; renamed: shut (was close)
+  findings  3 open (F2, F3, F4), 1 fixed
+  unread    app d
+  run       tudeo audit ROOT/pieces/p.yaml
+## flags and unread
+p: an audit may be due: source app has moved since the audit of 2026-12-21
+  app       read 9fd9b7f5c3ad, main at fed0b8168f5a: A.md changed; B.md unchanged
+  scenes    changed: s (narration; F1 fixed)
+  findings  1 open (F4), 1 fixed, 2 dismissed
+  flag      F1 is marked fixed, and the last audit found it still stands
+  flag      F2 is dismissed, and its claim no longer reads as recorded
+  flag      F3 is dismissed, and its evidence has changed
+  flag      F4: citation now at 9fd9b7f5c3ad
+  unread    app B.md
+  run       tudeo audit ROOT/pieces/p.yaml
+## off the trunk
+p: an audit may be due: source app has moved since the audit of 2026-12-21
+  app       read 9fd9b7f5c3ad, main at c1336d6b51cb: the commit read is not on main; A.md changed; B.md gone
+  scenes    changed: s (narration; F1 fixed)
+  findings  1 open (F4), 1 fixed, 2 dismissed
+  flag      F1 is marked fixed, and the last audit found it still stands
+  flag      F2 is dismissed, and its claim no longer reads as recorded
+  flag      F3 is dismissed, and its evidence has changed
+  flag      F4: citation now at 9fd9b7f5c3ad
+  unread    app B.md
+  run       tudeo audit ROOT/pieces/p.yaml
+## a gone branch
+p: an audit may be due: source lib has moved since the audit of 2026-12-21
+  app       read 0170a2b93488, main at 0170a2b93488: A.md unchanged; d unchanged
+  lib       read a819db6c9a9e, branch rel is gone: L.md gone
+  scenes    none changed
+  findings  4 open (F1, F2, F3, F4)
+  unread    app d
+  run       tudeo audit ROOT/pieces/p.yaml
+## no mirror
+p: cannot tell: app has no mirror; lib has no mirror
+  app       no mirror
+  lib       no mirror
+  scenes    none changed
+  findings  4 open (F1, F2, F3, F4)
+## no trunk
+p: cannot tell: app has no trunk
+  app       no trunk
+  lib       read a819db6c9a9e, rel at a819db6c9a9e: L.md unchanged
+  scenes    none changed
+  findings  4 open (F1, F2, F3, F4)

@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/nbyoung/tudeo/internal/audit"
@@ -14,8 +15,6 @@ import (
 	"github.com/nbyoung/tudeo/internal/piece"
 	"github.com/nbyoung/tudeo/internal/publish"
 	"github.com/nbyoung/tudeo/internal/takes"
-	"github.com/nbyoung/tudeo/internal/yamlx"
-	"gopkg.in/yaml.v3"
 )
 
 func runPublish(ctx context.Context, args []string, stdout, stderr io.Writer) error {
@@ -53,7 +52,7 @@ func runPublish(ctx context.Context, args []string, stdout, stderr io.Writer) er
 	}
 	printWarnings(stderr, warns)
 	// 2. The audit suggestion, with each cited source fetched.
-	printAuditSuggestion(stdout, c, true)
+	printAuditSuggestion(ctx, stdout, c, true)
 	// 3. The cut, afresh.
 	res, err := cut.Run(ctx, c.p, c.ws, cut.Options{Out: c.out, Fresh: true, Jobs: *jobs, Config: c.cfg, Log: stdout, Source: set.Selector(c.ff, c.synth)})
 	printWarnings(stderr, res.Warnings)
@@ -136,34 +135,31 @@ func linkOrCopy(src, dst string) error {
 	return nil
 }
 
-// transcriptSources returns the piece's title and its sources as the transcript lists them: the URL that programme.yaml
-// gives each id, or the source's own url outside a workspace (D14). The commit the last audit read waits for 3fac.
+// transcriptSources returns the piece's title and its sources as the transcript lists them: the URL that
+// programme.yaml gives each id, or the source's own url outside a workspace, and the commit the last audit read where
+// it differs from the one cited (043c D14).
 func (c *takesContext) transcriptSources() (string, []publish.Source) {
-	ap, err := audit.LoadPiece(c.p.File)
+	root := ""
+	if c.ws.Programme {
+		root = c.ws.Root
+	}
+	title, cited, err := audit.ReadSources(root, c.p.File)
 	if err != nil {
 		return "", nil
 	}
-	urls := map[string]string{}
-	if c.ws.Programme {
-		file := filepath.Join(c.ws.Root, "programme.yaml")
-		if data, err := os.ReadFile(file); err == nil {
-			if doc, _ := yamlx.Decode(file, data); doc != nil {
-				for _, it := range yamlx.Items(yamlx.Value(doc.Root, "sources")) {
-					id, url := yamlx.Value(it, "id"), yamlx.Value(it, "url")
-					if id != nil && url != nil && id.Kind == yaml.ScalarNode && url.Kind == yaml.ScalarNode {
-						urls[id.Value] = url.Value
-					}
-				}
-			}
+	read := map[string]string{}
+	if rec, _, err := audit.LoadRecord(audit.RecordPath(c.p.File, c.p.Name)); err == nil && rec != nil {
+		for _, s := range rec.Audit.Sources {
+			read[s.ID] = s.Read
 		}
 	}
 	var out []publish.Source
-	for _, s := range ap.Sources {
-		url := s.URL
-		if u, ok := urls[s.ID]; ok {
-			url = u
+	for _, s := range cited {
+		x := publish.Source{ID: s.ID, URL: s.URL, Commit: s.Commit, Paths: s.Paths}
+		if at := read[s.ID]; at != "" && (s.Commit == "" || !strings.HasPrefix(at, strings.ToLower(s.Commit))) {
+			x.Audited = at[:min(len(at), 7)]
 		}
-		out = append(out, publish.Source{ID: s.ID, URL: url, Commit: s.Commit, Paths: s.Paths})
+		out = append(out, x)
 	}
-	return ap.Title, out
+	return title, out
 }

@@ -48,12 +48,12 @@ properties:
             properties: { kind: { enum: [changed, tip-only, contradicted, imprecise] } }
           then:
             required: [evidence]
-            properties: { evidence: { minItems: 1, x-tudeo-expect: at least one item of evidence for this kind } }
+            properties: { evidence: { minItems: 1, x-tudeo-expect: "at least one item of evidence for this kind" } }
         - if:
             required: [kind]
             properties: { kind: { const: unsupported } }
           then:
-            properties: { evidence: { maxItems: 0, x-tudeo-expect: empty, since an unsupported claim has no evidence } }
+            properties: { evidence: { maxItems: 0, x-tudeo-expect: "empty, since an unsupported claim has no evidence" } }
         - if:
             required: [kind]
             properties: { kind: { const: uncited } }

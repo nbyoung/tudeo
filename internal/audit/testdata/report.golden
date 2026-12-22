@@ -1,0 +1,12 @@
+pieces/p.audit.yaml: the audit of 2026-12-21, brief b-ID, 5 findings
+  F1  one  imprecise    stands, dismissed
+  F2  one  imprecise    stands; dismissal lapses: the claim reads differently
+  F3  one  imprecise    stands; dismissal lapses: the evidence changed
+  F4  one  imprecise    stands, fixed
+  F5  one  unsupported  gone, replaced by F6 with no change Tudeo can see
+  F6  one  unsupported  new: claim one claim
+findings: 1 new, 4 stand, 1 gone; 3 open, 1 fixed, 1 dismissed
+To cite the commits this audit read, set in pieces/p.yaml:
+  line 3, source app:  commit: "3b52bcc57837aec77c6deb4c99c0ce6c38fc91ed"
+    nothing in this audit depends on it; it records that the audit read main's tip
+The audit binds nothing: the piece still cuts and releases. Commit the record beside the piece to keep it.

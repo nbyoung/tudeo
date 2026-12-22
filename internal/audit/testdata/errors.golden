@@ -1,0 +1,76 @@
+## malformed YAML
+findings.yaml:1:1: error: did not find expected node content
+## unknown field, missing field, wrong type, unknown kind
+findings.yaml:7:1: error: unknown field "extra"
+findings.yaml:9:25: error: findings[0].kind: "guess" is not one of changed, tip-only, contradicted, unsupported, imprecise, uncited
+findings.yaml:9:53: error: findings[0]: unknown field "other"
+findings.yaml:10:5: error: findings[1]: missing field "claim"
+findings.yaml:11:14: error: findings[2].where: "3" is not a scene id or a list of scene ids
+findings.yaml:11:14: error: the brief has no scene "3"
+findings.yaml:11:43: error: findings[2].claim: a list is not text
+## another piece
+findings.yaml:1:8: error: the findings are for the piece "q", not "p"
+## another brief
+findings.yaml:2:8: error: brief b-ID is not the brief in cuts/audit/p (b-ID); compose again or record that brief's findings
+## a source the brief lacks, one missing and one twice
+findings.yaml:5:3: error: the header omits the source "lib"
+findings.yaml:5:68: warning: app A.md is not listed as read
+findings.yaml:5:68: warning: app B.md is not listed as read
+findings.yaml:6:11: error: source app is listed twice
+findings.yaml:7:11: error: the brief has no source "nope"
+## wrong commits
+findings.yaml:5:23: error: source app: 0000000 is not the brief's cited commit 365496e41002, of which it needs at least 7 digits
+findings.yaml:5:40: error: source app: 000 is not the brief's read commit 758be9a49134, of which it needs at least 7 digits
+findings.yaml:6:23: error: the brief gives source lib one commit, so it has no `cited`
+## a path not exported
+findings.yaml:5:81: error: source app: the brief exported no C.md
+## a scene the brief lacks
+findings.yaml:8:20: error: the brief has no scene "nine"
+## evidence
+findings.yaml:8:5: warning: it repeats F1; answer F1 `stands` instead
+findings.yaml:8:78: error: the brief has no source "nope"
+findings.yaml:8:150: error: commit abc1234 is no commit of this brief for app, which has 365496e41002 and 758be9a49134; give at least 7 digits of one
+findings.yaml:8:230: error: source app: C.md was not exported at 758be9a49134
+findings.yaml:8:306: error: lines 0 lie outside A.md at 758be9a49134, which has 4 lines
+findings.yaml:8:369: error: lines 3-2 lie outside A.md at 758be9a49134, which has 4 lines
+findings.yaml:8:434: error: lines 2-9 lie outside A.md at 758be9a49134, which has 4 lines
+## evidence on a file not read
+findings.yaml:5:68: warning: app A.md is not listed as read
+findings.yaml:8:5: warning: it repeats F1; answer F1 `stands` instead
+findings.yaml:8:113: error: source app: the header does not list A.md as read, and evidence rests on what was read
+## changed without cited evidence
+findings.yaml:8:5: error: a changed finding needs evidence at the cited commit of a source that the brief gives at two commits
+## tip-only without read evidence
+findings.yaml:8:5: error: a tip-only finding needs evidence at the read commit of a source that the brief gives at two commits
+## changed under a branch citation
+findings.yaml:8:5: error: a changed finding needs evidence at the cited commit of a source that the brief gives at two commits
+## evidence by kind
+findings.yaml:8:5: error: findings[0]: missing field "evidence"
+findings.yaml:8:5: warning: it repeats F1; answer F1 `stands` instead
+## unsupported with evidence
+findings.yaml:8:69: error: findings[0].evidence: empty, since an unsupported claim has no evidence
+## missing
+findings.yaml:8:5: error: findings[0]: missing field "missing"
+findings.yaml:9:5: error: findings[1]: `missing` only for the kind uncited
+## no answer, an unknown id, two answers
+findings.yaml:8:3: error: F1 has no answer in `previous`
+findings.yaml:8:11: error: no earlier finding has the id F9
+findings.yaml:10:11: error: F2 has two answers
+## stands and gone
+findings.yaml:8:5: error: F1 stands as imprecise, which needs evidence at this brief's commits
+findings.yaml:8:5: error: previous[0]: missing field "claim"
+findings.yaml:9:5: error: F2 is `gone` with no reason, and no new finding replaces it
+## stands with the wrong evidence
+findings.yaml:8:5: error: F1 stands as imprecise, which needs evidence at this brief's commits
+findings.yaml:9:60: error: F2 is unsupported, so it takes no evidence
+## replaces
+findings.yaml:8:70: error: no earlier finding has the id F9
+findings.yaml:8:74: error: F1 is answered `stands`, so nothing replaces it
+## many at once
+findings.yaml:1:8: error: the findings are for the piece "q", not "p"
+findings.yaml:8:14: error: the brief has no scene "nine"
+findings.yaml:8:26: error: findings[0].kind: "guess" is not one of changed, tip-only, contradicted, unsupported, imprecise, uncited
+findings.yaml:9:5: warning: it repeats F1; answer F1 `stands` instead
+findings.yaml:9:126: error: lines 9 lie outside A.md at 758be9a49134, which has 4 lines
+findings.yaml:10:11: error: F1 has no answer in `previous`
+findings.yaml:10:11: error: F2 has no answer in `previous`

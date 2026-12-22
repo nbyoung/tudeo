@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/findings.schema.json
+piece: p
+brief: b-ID
+model: <your model's identifier>
+sources:
+  - id: app
+    cited: "c73823627479"
+    read: "28eddf3f0a7e"
+    paths: []   # exported: A.md
+findings: []
+# findings:
+#   - where: a
+#     kind: imprecise   # changed, tip-only, contradicted, unsupported, imprecise or uncited
+#     claim: "<the piece's words>"
+#     evidence:
+#       - { source: app, commit: "28eddf3f0a7e", path: <path>, lines: 12-18 }
+#     note: <why the claim falls under its kind>
+#     suggestion: <a repair, optional>
+# notes: <what fits no kind, and the claims you could not judge>

@@ -1,0 +1,27 @@
+## tip-only and changed
+To cite the commits this audit read, set in pieces/p.yaml:
+  line 3, source app:  commit: "TIP"
+    advancing settles F1 (tip-only)
+    first fix F2 (changed): the read commit no longer supports it
+    paths: [A.md, new.md]
+The audit binds nothing: the piece still cuts and releases. Commit the record beside the piece to keep it.
+## neither
+To cite the commits this audit read, set in pieces/p.yaml:
+  line 3, source app:  commit: "TIP"
+    nothing in this audit depends on it; it records that the audit read main's tip
+    paths: [A.md, new.md]
+The audit binds nothing: the piece still cuts and releases. Commit the record beside the piece to keep it.
+## a branch
+To cite the commits this audit read, set in pieces/p.yaml:
+  line 3, source app:  commit: "TIP"
+    pins the branch main at the commit the audit read
+The audit binds nothing: the piece still cuts and releases. Commit the record beside the piece to keep it.
+## a tag
+To cite the commits this audit read, set in pieces/p.yaml:
+  line 3, source app:  commit: "TIP"
+    the commit the audit read
+    paths: [A.md, new.md]
+The audit binds nothing: the piece still cuts and releases. Commit the record beside the piece to keep it.
+## none differing
+each citation names the commit the audit read
+The audit binds nothing: the piece still cuts and releases. Commit the record beside the piece to keep it.

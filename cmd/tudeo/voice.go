@@ -19,6 +19,7 @@ import (
 	"github.com/nbyoung/tudeo/internal/audit"
 	"github.com/nbyoung/tudeo/internal/config"
 	"github.com/nbyoung/tudeo/internal/cut"
+	"github.com/nbyoung/tudeo/internal/lang"
 	"github.com/nbyoung/tudeo/internal/media"
 	"github.com/nbyoung/tudeo/internal/narrate"
 	"github.com/nbyoung/tudeo/internal/piece"
@@ -122,9 +123,37 @@ func splitScenes(v string) []string {
 
 var sceneName = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 
-// printAuditSuggestion prints the audit suggestion that 3fac computes, where one is due (D10, D12). It does nothing
-// until 3fac's audit.Suggest lands; both commands call it at the place the design states.
-func printAuditSuggestion(w io.Writer, c *takesContext, fetch bool) {}
+// auditSuggest is audit.Suggest; a test replaces it.
+var auditSuggest = audit.Suggest
+
+// printAuditSuggestion prints the audit suggestion that 3fac computes, where one is due (043c D10, D12; 3fac D14),
+// each as a note at the piece. tudeo publish passes fetch and also learns why Tudeo cannot tell; tudeo voice fetches
+// nothing. A suggestion that fails is a note, and the command goes on.
+func printAuditSuggestion(ctx context.Context, w io.Writer, c *takesContext, fetch bool) {
+	note := func(msg string) {
+		fmt.Fprintln(w, lang.Finding{File: c.p.File, Line: 1, Col: 1, Sev: lang.Note, Msg: msg})
+	}
+	o := audit.Options{Piece: c.p.File}
+	if c.ws.Programme {
+		o.Root = c.ws.Root
+	}
+	s, err := auditSuggest(ctx, o, fetch)
+	if err != nil {
+		if ctx.Err() == nil {
+			note("cannot tell whether an audit is due: " + err.Error())
+		}
+		return
+	}
+	for _, n := range s.Notes {
+		note(n)
+	}
+	switch {
+	case s.Due:
+		note(s.String())
+	case fetch && len(s.Reasons) > 0:
+		note("cannot tell whether an audit is due: " + strings.Join(s.Reasons, "; "))
+	}
+}
 
 func runVoice(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	fs := flag.NewFlagSet("voice", flag.ContinueOnError)
@@ -314,7 +343,7 @@ func runVoice(ctx context.Context, args []string, stdout, stderr io.Writer) erro
 	}
 	fmt.Fprintf(stdout, "takes directory %s\n", dir)
 	if waiting(sts) {
-		printAuditSuggestion(stdout, c, false)
+		printAuditSuggestion(ctx, stdout, c, false)
 	}
 	printReport(stdout, sts)
 	fmt.Fprintf(stdout, "%s\n%s\n", takes.RecordPath(c.p), script)
@@ -331,8 +360,8 @@ func (c *takesContext) sceneOf(id string) piece.Scene {
 }
 
 func (c *takesContext) title() string {
-	if ap, err := audit.LoadPiece(c.p.File); err == nil && ap.Title != "" {
-		return ap.Title
+	if title, _, err := audit.ReadSources("", c.p.File); err == nil && title != "" {
+		return title
 	}
 	return c.p.Name
 }
