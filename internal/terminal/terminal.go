@@ -186,7 +186,7 @@ func parse(form string, v map[string]any) visual {
 		}
 	}
 	steps, _ := v["steps"].([]any)
-	for _, x := range steps {
+	for i, x := range steps {
 		m, ok := x.(map[string]any)
 		if !ok {
 			continue
@@ -198,7 +198,7 @@ func parse(form string, v map[string]any) visual {
 		}
 		if hasT {
 			if s, ok := text(t); ok {
-				out.steps = append(out.steps, step{text: s, isType: true})
+				out.steps = append(out.steps, step{text: s, isType: true, at: i})
 			}
 			continue
 		}
@@ -207,7 +207,7 @@ func parse(form string, v map[string]any) visual {
 			continue
 		}
 		if d, err := time.ParseDuration(ws); err == nil && d >= 0 {
-			out.steps = append(out.steps, step{wait: d})
+			out.steps = append(out.steps, step{wait: d, at: i})
 		}
 	}
 	return out

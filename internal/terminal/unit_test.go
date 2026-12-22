@@ -246,7 +246,7 @@ func TestT7Parse(t *testing.T) {
 	if !reflect.DeepEqual(v.env, map[string]string{"A": "b", "N": "3"}) {
 		t.Errorf("env %v", v.env)
 	}
-	want := []step{{text: "ls", isType: true}, {wait: 1500 * time.Millisecond}, {text: "7", isType: true}}
+	want := []step{{text: "ls", isType: true}, {wait: 1500 * time.Millisecond, at: 1}, {text: "7", isType: true, at: 8}}
 	if !reflect.DeepEqual(v.steps, want) {
 		t.Errorf("steps %+v", v.steps)
 	}
@@ -264,6 +264,17 @@ func TestT7Parse(t *testing.T) {
 	s := &Renderer{form: Static}
 	if got := s.Check(sc(Static, map[string]any{"lines": []any{"a"}, "steps": []any{}})); !reflect.DeepEqual(got, []string{"steps"}) {
 		t.Errorf("static check %v", got)
+	}
+}
+
+// The line-break error names the step's place in the visual, past a malformed step that parse skips (D13).
+func TestStepIndexPastMalformed(t *testing.T) {
+	v := parse(Interactive, map[string]any{"steps": []any{
+		map[string]any{"pause": 1}, map[string]any{"type": "a\nb"},
+	}})
+	_, err := sessionTape(theme.Default(), 1690, 950, tapeDir, v.steps)
+	if err == nil || !strings.HasPrefix(err.Error(), "steps[1].type: ") {
+		t.Errorf("error %v", err)
 	}
 }
 

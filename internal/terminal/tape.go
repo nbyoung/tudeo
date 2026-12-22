@@ -161,6 +161,7 @@ func showScript(t *theme.Theme, tape string) string {
 type step struct {
 	text   string // the command when isType
 	isType bool
+	at     int           // the step's index in the visual's steps, which a render error names
 	wait   time.Duration // the pause otherwise
 }
 
@@ -194,14 +195,14 @@ func sessionTape(t *theme.Theme, w, h int, tape string, steps []step) (string, e
 		"Set TypingSpeed 45ms", "Set WaitTimeout " + stepTimeout, `Set WaitPattern /^\$\s*$/`,
 		"Hide", src, "Enter", "Wait@" + setupTimeout, "Show",
 	}
-	for i, s := range steps {
+	for _, s := range steps {
 		if !s.isType {
 			lines = append(lines, fmt.Sprintf("Sleep %dms", s.wait.Milliseconds()))
 			continue
 		}
 		cmds, err := typeCommands(s.text)
 		if err != nil {
-			return "", fmt.Errorf("steps[%d].type: %w", i, err)
+			return "", fmt.Errorf("steps[%d].type: %w", s.at, err)
 		}
 		lines = append(lines, cmds...)
 		lines = append(lines, "Enter", "Wait")
