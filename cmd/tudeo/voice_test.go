@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -13,7 +14,9 @@ import (
 	"time"
 
 	"github.com/nbyoung/tudeo/internal/audit"
+	"github.com/nbyoung/tudeo/internal/cut"
 	"github.com/nbyoung/tudeo/internal/media"
+	"github.com/nbyoung/tudeo/internal/takes"
 )
 
 const voicePiece = `piece: demo
@@ -193,7 +196,24 @@ func TestVoice(t *testing.T) {
 	}
 }
 
-var mp4Length = regexp.MustCompile(`length (\S+)`)
+// placements cuts the bench's piece as publish does, from the cache, and returns each scene's place.
+func (b *voiceBench) placements() []cut.Placement {
+	b.t.Helper()
+	ctx := context.Background()
+	c, err := loadTakesContext(ctx, b.piece, "", io.Discard)
+	if err != nil {
+		b.t.Fatal(err)
+	}
+	set, _, err := takes.Load(c.cfg, c.ws, c.p, c.series, c.narrationCache())
+	if err != nil {
+		b.t.Fatal(err)
+	}
+	res, err := cut.Run(ctx, c.p, c.ws, cut.Options{Out: c.out, Config: c.cfg, Log: io.Discard, Source: set.Selector(c.ff, c.synth)})
+	if err != nil || len(res.Scenes) == 0 || res.Rendered != 0 {
+		b.t.Fatalf("the re-cut: %+v, %v", res, err)
+	}
+	return res.Scenes
+}
 
 // T18: tudeo publish end to end with the fake synthesiser and two generated takes.
 func TestPublish(t *testing.T) {
@@ -254,6 +274,13 @@ func TestPublish(t *testing.T) {
 		if !strings.Contains(string(md), want) {
 			t.Errorf("the transcript lacks %q:\n%s", want, md)
 		}
+	}
+	// The published video runs to the last placement's start plus its hold, within one frame per scene. A re-cut with
+	// every segment cached gives the placements of publish's cut.
+	places := b.placements()
+	lastPlace := places[len(places)-1]
+	if d, slack := length-(lastPlace.Start+lastPlace.Hold), time.Duration(len(places))*time.Second/30; d > slack || d < -slack {
+		t.Errorf("the video lasts %v, the placements end at %v", length, lastPlace.Start+lastPlace.Hold)
 	}
 	// A scratch cut leaves the published cut alone.
 	if code, _, errb := b.run("cut", b.piece); code != 0 {

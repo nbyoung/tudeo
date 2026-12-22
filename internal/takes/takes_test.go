@@ -68,7 +68,7 @@ func TestList(t *testing.T) {
 	p := testPiece(t)
 	dir := t.TempDir()
 	touch(t, dir, "title.1.wav", "title.2.FLAC", "title.10.wav", "task.01.m4a", "close.1.wav", "close.1.flac", "other.1.wav",
-		"quiet.1.wav", "notes.txt", ".hidden.1.wav", "Title.1.wav", "task.0.wav", "title.wav")
+		"quiet.1.wav", "notes.txt", "title.old.1.wav", ".hidden.1.wav", "Title.1.wav", "task.0.wav", "title.wav")
 	os.Mkdir(filepath.Join(dir, "capture"), 0o755)
 	touch(t, filepath.Join(dir, "capture"), "title.3.wav")
 	l, err := List(dir, p)
@@ -88,12 +88,12 @@ func TestList(t *testing.T) {
 	for _, s := range l.Strays {
 		strays[s.Name] = s.Reason
 	}
-	for _, n := range []string{"close.1.wav", "close.1.flac", "other.1.wav", "quiet.1.wav", "notes.txt", "Title.1.wav", "task.0.wav", "title.wav"} {
+	for _, n := range []string{"close.1.wav", "close.1.flac", "other.1.wav", "quiet.1.wav", "notes.txt", "Title.1.wav", "task.0.wav", "title.wav", "title.old.1.wav"} {
 		if strays[n] == "" {
 			t.Errorf("%s is no stray; strays = %v", n, strays)
 		}
 	}
-	if len(l.Strays) != 8 {
+	if len(l.Strays) != 9 {
 		t.Errorf("strays = %v", strays)
 	}
 	if _, hidden := strays[".hidden.1.wav"]; hidden || strays["capture"] != "" || strays["title.3.wav"] != "" {
