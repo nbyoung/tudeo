@@ -7,7 +7,7 @@ Legend: `tabloio gates`.
 | Id | Task | ❔ | 📝 | 📌 | 🔧 | 📐 | 🧱 | 📏 | 🔗 | 🌍 | 🚀 ×0 |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢⛔ | 🤖 | 🤖👀 |  |
+| [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
@@ -30,7 +30,7 @@ Legend: `tabloio gates`.
 | Rows | Date | Note | From |
 |---|---|---|---|
 | `2576` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings | rolled up from `d28b` Photograph and video scenes |
-| `fcb6` | 2026-12-21 | Integrate waits for the native host, Debian 13 or a derivative (Linux Mint 22.3 accepted, owner 2026-12-21), with Go 1.27, ffmpeg, Graphviz, Piper and VHS 2 |  |
+| `fcb6` | 2026-12-22 | Integrate is ready: the native host (Linux Mint 22.3) carries Go 1.27.1, ffmpeg 6.1.1, Graphviz 2.43, Piper 1.9.1, VHS 2.0.1 and Chromium, and tudeo doctor exits 0 there |  |
 | `6d63` | 2026-12-20 | T1 to T27 pass on Debian 13 under WSL2 with ffmpeg, git and dot present; tudeo check of the Tableaux workspace passes online and offline; the takes schema now states D10 |  |
 | `a214` | 2026-12-21 | T1 to T24 pass on Debian 13 under WSL2, none skipped; tudeo check on a fresh clone of tableaux-tudeo exits 0 with no finding |  |
 | `8f24` | 2026-12-21 | internal/brief, mirror.Tree, lang.Pieces and tudeo brief extract implement docs/design/8f24.md D1 to D17 and A2 to A4; T1 to T18 pass on Debian 13 under WSL2 |  |
