@@ -1,4 +1,4 @@
 # status/38b5.yaml
-gate: implementation
+gate: unit
 state: nominal
-note: internal/text, media.SVG and DrawSVG, fonts.Missing and Scene.Bookend implement docs/design/38b5.md D1 to D15 as the vector scenes' rulings amend D11; T1 to T19 pass on Debian 13 under WSL2
+note: T1 to T19 pass on Debian 13 under WSL2
