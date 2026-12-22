@@ -1,4 +1,4 @@
 # status/8f24.yaml
-gate: unit
+gate: integrate
 state: nominal
-note: T1 to T18 pass on Debian 13 under WSL2
+note: "Integrated on the native host at cb59082: tests pass; P1, P2 met; P3 met as amended (8 s)"
