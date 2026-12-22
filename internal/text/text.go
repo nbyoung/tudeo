@@ -74,6 +74,9 @@ func (Renderer) Render(ctx context.Context, s scene.Scene, env scene.Env) (scene
 	if lk != nil {
 		l = Lay(c, box, lk.mark)
 		img, err := drawLockup(ctx, lk, l.Lockup, th, env)
+		if ctx.Err() != nil {
+			return scene.Output{}, ctx.Err()
+		}
 		if err != nil {
 			env.Warnf("", "the lockup %s does not load: %v; the card draws without it", th.Lockup, err)
 			l = Lay(c, box, 0)

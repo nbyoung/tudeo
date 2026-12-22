@@ -2,6 +2,7 @@ package text
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"image"
 	"image/color"
@@ -735,6 +736,18 @@ func TestLockupFailures(t *testing.T) {
 	img := render(t, e, s)
 	if len(e.warnings) != 1 || !reflect.DeepEqual(img.Pix, plain.Pix) {
 		t.Errorf("no ffmpeg: %q", e.warnings)
+	}
+}
+
+// An interrupt keeps only finished cache entries (fcb6 D12): a cancelled render fails rather than drawing the card
+// without its lockup, which the cut would cache.
+func TestLockupCancelled(t *testing.T) {
+	e := newEnv(t, withLockup(themeOf(0.06), "lockup-square.svg"), true)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	out, err := Renderer{}.Render(ctx, scene.Scene{Form: "text", Bookend: true, Visual: vis("heading", "Title")}, e.Env)
+	if !errors.Is(err, context.Canceled) || out.Path != "" || len(e.warnings) != 0 {
+		t.Errorf("output %q, err %v, warnings %q", out.Path, err, e.warnings)
 	}
 }
 
