@@ -1,4 +1,4 @@
 # status/6ad6.yaml
-gate: implementation
+gate: unit
 state: nominal
-note: internal/capture implements docs/design/6ad6.md as capture/2, D9's doctor row left to 6e8c; T1 to T21 pass on Debian 13 under WSL2 with a Windows-side Chrome, and the native host waits for integrate
+note: T1 to T21 pass with none skipped on Debian 13 under WSL2 with a Windows-side Chrome 159, against internal/capture as capture/2 and internal/session; the design states the code's silent choices at unit
