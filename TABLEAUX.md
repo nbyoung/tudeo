@@ -12,7 +12,7 @@ Legend: `tabloio gates`.
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
 | [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
-| [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
@@ -35,7 +35,7 @@ Legend: `tabloio gates`.
 | `a214` | 2026-12-21 | T1 to T24 pass on Debian 13 under WSL2, none skipped; tudeo check on a fresh clone of tableaux-tudeo exits 0 with no finding |  |
 | `8f24` | 2026-12-22 | T1 to T18 pass on Debian 13 under WSL2 |  |
 | `38b5` `043c` `3fac` | 2026-12-22 | T1 to T19 pass on Debian 13 under WSL2 |  |
-| `082b` | 2026-12-21 | internal/terminal and internal/session implement docs/design/082b.md D1 to D15 and 6ad6 D2; T1 to T25 and 6ad6 T6, T7 pass on Debian 13 under WSL2 |  |
+| `082b` | 2026-12-22 | T1 to T25 pass on Debian 13 under WSL2 |  |
 | `0ed2` | 2026-12-22 | T1 to T23 pass on Debian 13 under WSL2 |  |
 | `6ad6` | 2026-12-22 | T1 to T21 pass with none skipped on Debian 13 under WSL2 with a Windows-side Chrome 159, against internal/capture as capture/2 and internal/session; the design states the code's silent choices at unit |  |
 | `d28b` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
