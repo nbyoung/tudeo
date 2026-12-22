@@ -10,6 +10,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -121,13 +122,20 @@ func encodedPeak(ctx context.Context, ff *media.FFmpeg, levelled, scratch string
 	if _, err := ff.Report(ctx, "-i", levelled, "-c:a", "aac", "-ar", "48000", "-ac", "2", scratch); err != nil {
 		return 0, err
 	}
-	log, err := ff.Report(ctx, "-i", scratch, "-af", "loudnorm=print_format=json", "-f", "null", "-")
+	// ebur128 costs a fifth of what loudnorm costs, and only the peak matters here.
+	log, err := ff.Report(ctx, "-i", scratch, "-af", "ebur128=peak=true", "-f", "null", "-")
 	if err != nil {
 		return 0, err
 	}
-	_, peak, err := measured(log)
-	return peak, err
+	found := truePeak.FindAllStringSubmatch(log, -1)
+	if len(found) == 0 {
+		return 0, fmt.Errorf("ebur128 reported no true peak")
+	}
+	return strconv.ParseFloat(found[len(found)-1][1], 64)
 }
+
+// truePeak matches the true peak in ebur128's summary.
+var truePeak = regexp.MustCompile(`Peak:\s+(-?[0-9.]+|-inf) dBFS`)
 
 // measured reads the integrated loudness and true peak from loudnorm's JSON report.
 func measured(log string) (lufs, peak float64, err error) {
