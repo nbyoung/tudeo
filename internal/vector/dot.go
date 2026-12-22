@@ -3,126 +3,169 @@ package vector
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
-	"path/filepath"
+	"regexp"
 	"strings"
+	"time"
+
+	"github.com/nbyoung/tudeo/internal/media"
+	"github.com/nbyoung/tudeo/internal/theme"
 )
 
-// defaults returns the theme's DOT defaults as statements (M3, M4). The source's own statements follow them and
-// override them. dot 2.42 lets command-line -N, -E and -G defaults beat a file's own `node [...]` statement, so the
-// defaults travel as statements at the head of the graph's body instead.
-func (t theme) defaults() string {
-	q := func(s string) string { return `"` + s + `"` }
-	return fmt.Sprintf(`graph [bgcolor=%[1]s, fontname="DejaVu Sans", fontcolor=%[4]s, fontsize=%[5]g, pad=0];
-node [fontname="DejaVu Sans", fontsize=%[5]g, style=filled, fillcolor=%[2]s, color=%[3]s, fontcolor=%[4]s];
-edge [fontname="DejaVu Sans", fontsize=%[6]g, color=%[3]s, fontcolor=%[4]s];
-`, q(t.Background), q(t.Panel), q(t.Rule), q(t.Text), t.NodeFont, t.EdgeFont)
+// The type sizes in points are the renderer's, not the theme's (D4).
+const (
+	nodeSize = 26
+	edgeSize = 24
+)
+
+// face is every default face in a drawing (D5).
+const face = "DejaVu Sans"
+
+// defaults returns the theme's DOT defaults as three statements. They stand at the head of the source's graph body,
+// so every statement of the source follows and wins; dot 2.42 lets a command-line -N default beat a file's own
+// `node [...]` statement (M3, D4).
+func defaults(t *theme.Theme) string {
+	bg, text, panel, rule := t.Background.Hex(), t.Text.Hex(), t.Panel.Hex(), t.Rule.Hex()
+	return fmt.Sprintf(`graph [bgcolor="%[1]s", color="%[4]s", fillcolor="%[3]s", fontcolor="%[2]s", fontname="%[5]s", fontsize=%[6]d, pad=0];
+node [style=filled, fillcolor="%[3]s", color="%[4]s", fontcolor="%[2]s", fontname="%[5]s", fontsize=%[6]d];
+edge [color="%[4]s", fontcolor="%[2]s", fontname="%[5]s", fontsize=%[7]d];
+`, bg, text, panel, rule, face, nodeSize, edgeSize)
 }
 
-// bodyStart returns the index just after the opening brace of the source's first graph, skipping comments, quoted
-// strings and HTML-like strings in the header. It returns -1 without a brace.
+// bodyStart returns the index just after the opening brace of the source's first graph, skipping comments
+// (//, /* */ and lines that start with #), quoted strings and HTML-like strings; -1 when the source has no brace.
 func bodyStart(src string) int {
-	for i := 0; i < len(src); i++ {
-		switch {
-		case strings.HasPrefix(src[i:], "//"):
-			if j := strings.IndexByte(src[i:], '\n'); j >= 0 {
-				i += j
-			} else {
-				return -1
-			}
-		case strings.HasPrefix(src[i:], "/*"):
-			j := strings.Index(src[i+2:], "*/")
-			if j < 0 {
-				return -1
-			}
-			i += j + 3
-		case src[i] == '#' && (i == 0 || src[i-1] == '\n'):
-			if j := strings.IndexByte(src[i:], '\n'); j >= 0 {
-				i += j
-			} else {
-				return -1
-			}
-		case src[i] == '"':
-			for i++; i < len(src) && src[i] != '"'; i++ {
-				if src[i] == '\\' {
-					i++
-				}
-			}
-		case src[i] == '<':
-			for depth := 1; depth > 0 && i+1 < len(src); {
-				i++
-				switch src[i] {
-				case '<':
-					depth++
-				case '>':
-					depth--
-				}
-			}
-		case src[i] == '{':
+	for i := 0; i < len(src); {
+		if end, ok := skipComment(src, i); ok {
+			i = end
+			continue
+		}
+		switch src[i] {
+		case '"':
+			i = skipQuoted(src, i)
+		case '<':
+			i = skipHTML(src, i)
+		case '{':
 			return i + 1
+		default:
+			i++
 		}
 	}
 	return -1
 }
 
-// withDefaults returns the source with the theme's defaults at the head of its first graph.
-func (t theme) withDefaults(src string) (string, error) {
-	i := bodyStart(src)
-	if i < 0 {
-		return "", fmt.Errorf("the DOT source holds no graph body")
+// skipComment returns the end of the comment that starts at i, if one does. A line comment ends before its newline.
+func skipComment(src string, i int) (int, bool) {
+	rest := src[i:]
+	switch {
+	case strings.HasPrefix(rest, "//"), rest[0] == '#' && (i == 0 || src[i-1] == '\n'):
+		if j := strings.IndexByte(rest, '\n'); j >= 0 {
+			return i + j, true
+		}
+		return len(src), true
+	case strings.HasPrefix(rest, "/*"):
+		if j := strings.Index(rest[2:], "*/"); j >= 0 {
+			return i + j + 4, true
+		}
+		return len(src), true
 	}
-	return src[:i] + "\n" + t.defaults() + src[i:], nil
+	return i, false
 }
 
-// fontConfig writes a fontconfig file in dir that names the embedded faces' directory alone and returns its path,
-// so that dot and ffmpeg see no other font (M: the embedded DejaVu faces only).
-func fontConfig(dir, fontDir string) (string, error) {
-	conf := fmt.Sprintf(`<?xml version="1.0"?>
-<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
-<fontconfig>
-  <dir>%s</dir>
-  <cachedir>%s</cachedir>
-</fontconfig>
-`, fontDir, filepath.Join(dir, "fc-cache"))
-	p := filepath.Join(dir, "fonts.conf")
-	return p, os.WriteFile(p, []byte(conf), 0o644)
+// skipQuoted returns the end of the quoted string that opens at i.
+func skipQuoted(src string, i int) int {
+	for i++; i < len(src); i++ {
+		switch src[i] {
+		case '\\':
+			i++
+		case '"':
+			return i + 1
+		}
+	}
+	return len(src)
 }
 
-// layout runs dot over the source, with the theme's defaults, from dir so that relative image paths resolve, and
-// returns the SVG. Warnings on dot's standard error that name a missing image are errors.
-func layout(ctx context.Context, t theme, src, dir, fontconf string, warn func(string)) ([]byte, error) {
-	text, err := t.withDefaults(src)
-	if err != nil {
-		return nil, err
+// skipHTML returns the end of the HTML-like string that opens at i, whose angle brackets balance.
+func skipHTML(src string, i int) int {
+	depth := 0
+	for ; i < len(src); i++ {
+		switch src[i] {
+		case '<':
+			depth++
+		case '>':
+			if depth--; depth == 0 {
+				return i + 1
+			}
+		}
 	}
-	var out, errb bytes.Buffer
-	cmd := exec.CommandContext(ctx, "dot", "-Tsvg")
-	cmd.Dir = dir
+	return len(src)
+}
+
+var svgRootRe = regexp.MustCompile(`<svg[\s>]`)
+
+// command returns dot under the private fontconfig, stopping with the context.
+func command(ctx context.Context, fontconf string, args ...string) *exec.Cmd {
+	cmd := exec.CommandContext(ctx, "dot", args...)
 	cmd.Env = append(os.Environ(), "FONTCONFIG_FILE="+fontconf)
+	cmd.WaitDelay = time.Second
+	return cmd
+}
+
+// layout runs `dot -Tsvg` on src with the theme's defaults inserted, from pieceDir so that relative image paths
+// resolve, under the private fontconfig. It returns dot's SVG, or an error with the tail of dot's standard error.
+// Each other line of dot's standard error reaches warn.
+func layout(ctx context.Context, t *theme.Theme, src []byte, pieceDir, fontconf string, warn func(string)) ([]byte, error) {
+	i := bodyStart(string(src))
+	if i < 0 {
+		return nil, errors.New("the DOT source holds no graph body")
+	}
+	text := string(src[:i]) + "\n" + defaults(t) + string(src[i:])
+	var out, errb bytes.Buffer
+	cmd := command(ctx, fontconf, "-Tsvg")
+	cmd.Dir = pieceDir
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = strings.NewReader(text), &out, &errb
 	if err := cmd.Run(); err != nil {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		return nil, fmt.Errorf("dot: %v: %s", err, tail(errb.String()))
+		return nil, fmt.Errorf("dot: %v: %s", err, media.Tail(errb.String()))
 	}
+	var lines []string
 	for _, l := range strings.Split(errb.String(), "\n") {
 		if l = strings.TrimSpace(l); l == "" {
 			continue
 		}
 		if strings.Contains(l, "was not found as a file") {
-			return nil, fmt.Errorf("dot cannot load an image (an SVG image needs an XML declaration first): %s", l)
+			return nil, fmt.Errorf("dot cannot load an image: %s", l)
 		}
-		warn(l)
+		lines = append(lines, l)
 	}
-	return out.Bytes(), nil
+	if len(svgRootRe.FindAll(out.Bytes(), 2)) > 1 {
+		return nil, errors.New("the DOT source holds more than one graph; a file holds one")
+	}
+	for _, l := range lines {
+		warn("dot: " + l)
+	}
+	return embolden(out.Bytes()), nil
 }
 
-func tail(s string) string {
-	if s = strings.TrimSpace(s); len(s) > 400 {
-		s = s[len(s)-400:]
-	}
-	return s
+var textRe = regexp.MustCompile(`<text [^>]*>`)
+
+// embolden states the weight of a label whose `fontname` is DejaVu Sans Bold. dot writes that name as a family, which
+// no face bears, so ffmpeg would draw the regular face where dot measured the bold one (D5).
+func embolden(svg []byte) []byte {
+	const family = `font-family="` + face + ` Bold"`
+	return textRe.ReplaceAllFunc(svg, func(tag []byte) []byte {
+		if !bytes.Contains(tag, []byte(family)) {
+			return tag
+		}
+		weight := ""
+		if !bytes.Contains(tag, []byte("font-weight=")) {
+			weight = ` font-weight="bold"`
+		}
+		return bytes.Replace(tag, []byte(family), []byte(`font-family="`+face+`"`+weight), 1)
+	})
 }

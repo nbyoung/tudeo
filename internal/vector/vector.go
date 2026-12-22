@@ -1,34 +1,34 @@
-// Package vector renders the vector form: a still diagram from a DOT or plain SVG source, fitted to the stage (0ed2).
+// Package vector renders the vector form: one still diagram from a DOT or plain SVG source, fitted to the stage
+// inside the theme's margin (0ed2).
 package vector
 
 import (
-	"bytes"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
+	"errors"
 	"fmt"
+	"image"
+	"math"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"regexp"
 	"sort"
-	"strings"
 
+	"github.com/nbyoung/tudeo/internal/media"
 	"github.com/nbyoung/tudeo/internal/scene"
 )
 
 func init() { scene.Register("vector", scene.Rendered, Renderer{}) }
 
-// typeFloor is the smallest type, in pixels, that a diagram may fall to without a warning (M1).
-const typeFloor = 24
-
-// Renderer draws a vector scene at rendered fidelity. A sketch request gets the proxy card (M5).
+// Renderer draws a vector scene at rendered fidelity. It implements scene.Renderer and scene.Prober, and not
+// scene.Timer: a still reads no Timing (S3, S12).
 type Renderer struct{}
 
-// Name returns "vector/1".
-func (Renderer) Name() string { return "vector/1" }
+// Name returns "vector/2"; the prototype was "vector/1".
+func (Renderer) Name() string { return "vector/2" }
 
-// Check reports each field of the visual besides `source` and the proxy's `describe` (M1).
+// TypeFloor is the smallest type, in pixels of the final frame, that draws without a warning (M1, D10).
+const TypeFloor = 24
+
+// Check returns, sorted, each field of the visual block other than `source` and `describe` (D2).
 func (Renderer) Check(s scene.Scene) []string {
 	var out []string
 	for k := range s.Visual {
@@ -40,68 +40,10 @@ func (Renderer) Check(s scene.Scene) []string {
 	return out
 }
 
-func sourceOf(s scene.Scene) (name, path string, err error) {
-	v, ok := s.Visual["source"]
-	if !ok || v == nil {
-		return "", "", fmt.Errorf("the vector scene states no `source`")
-	}
-	name, ok = v.(string)
-	if !ok || name == "" {
-		return "", "", fmt.Errorf("`source` is not a file name")
-	}
-	p := filepath.Join(s.Dir, name)
-	if _, inDir := inside(s.Dir, p); !inDir {
-		if _, err := os.Stat(p); err != nil {
-			return "", "", fmt.Errorf("the source %q does not exist", name)
-		}
-		return "", "", fmt.Errorf("the source %q lies outside the piece's directory", name)
-	}
-	return name, p, nil
-}
-
-var imageRefRe = regexp.MustCompile(`(?i)(?:src|image)\s*=\s*"([^"]+)"`)
-
-func digest(parts ...[]byte) string {
-	h := sha256.New()
-	for _, p := range parts {
-		fmt.Fprintf(h, "%d:", len(p))
-		h.Write(p)
-	}
-	return hex.EncodeToString(h.Sum(nil))
-}
-
-// Key returns the digest of the source file, of each image a DOT source names, of the theme's slots, and
-// the versions of dot, which draws the layout.
-func (Renderer) Key(ctx context.Context, s scene.Scene, env scene.Env) (string, error) {
-	_, p, err := sourceOf(s)
-	if err != nil {
-		return "", err
-	}
-	src, err := os.ReadFile(p)
-	if err != nil {
-		return "", err
-	}
-	parts := [][]byte{src, []byte(standIn().digest())}
-	if kindOf(p) == "dot" {
-		dv, err := dotVersion(ctx)
-		if err != nil {
-			return "", err
-		}
-		parts = append(parts, []byte(dv))
-		for _, m := range imageRefRe.FindAllSubmatch(src, -1) {
-			if ip, ok := inside(s.Dir, filepath.Join(s.Dir, string(m[1]))); ok {
-				if data, err := os.ReadFile(ip); err == nil {
-					parts = append(parts, data)
-				}
-			}
-		}
-	}
-	return digest(parts...), nil
-}
-
-func kindOf(path string) string {
-	switch strings.ToLower(filepath.Ext(path)) {
-	case ".dot", ".gv":
+// kindOf returns "dot" or "svg" by the source's suffix, in lower case as the schema's pattern has it, else "".
+func kindOf(name string) string {
+	switch filepath.Ext(name) {
+	case ".dot":
 		return "dot"
 	case ".svg":
 		return "svg"
@@ -109,108 +51,80 @@ func kindOf(path string) string {
 	return ""
 }
 
-func dotVersion(ctx context.Context) (string, error) {
-	var b bytes.Buffer
-	cmd := exec.CommandContext(ctx, "dot", "-V")
-	cmd.Stderr, cmd.Stdout = &b, &b
-	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("dot is not available: %v", err)
+// sourceName returns the visual's `source`.
+func sourceName(s scene.Scene) (string, error) {
+	v, ok := s.Visual["source"]
+	if !ok || v == nil || v == "" {
+		return "", errors.New("the vector scene states no source")
 	}
-	return strings.TrimSpace(b.String()), nil
+	name, ok := v.(string)
+	if !ok || kindOf(name) == "" {
+		return "", errors.New("`source` must be a relative path ending .dot or .svg")
+	}
+	return name, nil
 }
 
-const tinySVG = `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#fff"/></svg>`
-
-// Probe checks that dot runs and that ffmpeg decodes an SVG (S2).
-func (Renderer) Probe(ctx context.Context, env scene.Env) error {
-	if _, err := dotVersion(ctx); err != nil {
-		return err
-	}
-	dir, err := os.MkdirTemp("", "tudeo-vector-probe-")
-	if err != nil {
-		return err
-	}
-	defer os.RemoveAll(dir)
-	p := filepath.Join(dir, "probe.svg")
-	if err := os.WriteFile(p, []byte(tinySVG), 0o644); err != nil {
-		return err
-	}
-	if err := runFFmpeg(ctx, nil, "-i", p, "-frames:v", "1", "-f", "null", "-"); err != nil {
-		return fmt.Errorf("ffmpeg cannot decode SVG (it needs librsvg): %w", err)
-	}
-	return nil
-}
-
-func runFFmpeg(ctx context.Context, env []string, args ...string) error {
-	var errb bytes.Buffer
-	cmd := exec.CommandContext(ctx, "ffmpeg", append([]string{"-hide_banner", "-loglevel", "error", "-y"}, args...)...)
-	cmd.Env = append(os.Environ(), env...)
-	cmd.Stderr = &errb
-	if err := cmd.Run(); err != nil {
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		return fmt.Errorf("ffmpeg: %v: %s", err, tail(errb.String()))
-	}
-	return nil
-}
-
-// Render draws the source as one 1920×1080 still: fitted inside the theme's margin, drawn at the final size, on
-// the theme's ground.
+// Render writes env.Work/vector.png, 1920×1080, and returns it with Duration 0 (D6 to D10).
 func (Renderer) Render(ctx context.Context, s scene.Scene, env scene.Env) (scene.Output, error) {
-	name, p, err := sourceOf(s)
+	var none scene.Output
+	name, err := sourceName(s)
 	if err != nil {
-		return scene.Output{}, err
+		return none, err
 	}
-	kind := kindOf(p)
-	if kind == "" {
-		return scene.Output{}, fmt.Errorf("the source %q is neither a .dot nor a .svg file", name)
+	within := bound(s.Dir)
+	path, err := resolve(within, s.Dir, name)
+	switch {
+	case errors.Is(err, errOutside):
+		return none, fmt.Errorf("the source %s lies outside the workspace", name)
+	case err != nil:
+		return none, fmt.Errorf("no file %s", name)
 	}
-	src, err := os.ReadFile(p)
+	src, err := os.ReadFile(path)
 	if err != nil {
-		return scene.Output{}, err
+		return none, err
 	}
-	t := standIn()
-	conf, err := fontConfig(env.Work, filepath.Dir(env.Fonts.Path(0)))
+	conf, err := env.Fonts.WriteConfig(env.Work)
 	if err != nil {
-		return scene.Output{}, err
+		return none, err
 	}
-	svg := string(src)
-	if kind == "dot" {
-		out, err := layout(ctx, t, svg, s.Dir, conf, func(l string) { env.Warnf("source", "dot: %s", l) })
-		if err != nil {
-			return scene.Output{}, fmt.Errorf("%s: %w", name, err)
+	warn := func(msg string) { env.Warnf("source", "%s", msg) }
+	dot := kindOf(name) == "dot"
+	keyed := references(src, dot)
+	doc := src
+	if dot {
+		if bodyStart(string(src)) < 0 {
+			return none, fmt.Errorf("%s: the DOT source holds no graph body", name)
 		}
-		svg = string(out)
+		if err := checkImages(within, s.Dir, src, keyed); err != nil {
+			return none, fmt.Errorf("%s: %w", name, err)
+		}
+		if doc, err = layout(ctx, env.Theme, src, s.Dir, conf, warn); err != nil {
+			if ctx.Err() != nil {
+				return none, ctx.Err()
+			}
+			return none, fmt.Errorf("%s: %w", name, err)
+		}
 	}
-	g, err := measure(svg)
+	_, _, w, h, err := media.SVGExtent(doc)
 	if err != nil {
-		return scene.Output{}, fmt.Errorf("%s: %w", name, err)
+		return none, fmt.Errorf("%s: %w", name, err)
 	}
-	stage := scene.Stage
-	mx, my := int(t.Margin*float64(stage.Dx())+0.5), int(t.Margin*float64(stage.Dy())+0.5)
-	boxW, boxH := stage.Dx()-2*mx, stage.Dy()-2*my
-	scale, w, h := fit(g, boxW, boxH)
-	if small := smallestType(svg) * scale; small > 0 && small < typeFloor {
-		env.Warnf("source", "the diagram's smallest type lands at %.1f px, under %d px", small, typeFloor)
+	if doc, err = inline(doc, s.Dir, within, keyed, warn); err != nil {
+		return none, fmt.Errorf("%s: %w", name, err)
 	}
-	svg = resize(svg, g, w, h, t.Background, kind == "dot")
-	if svg, err = inlineImages(svg, s.Dir); err != nil {
-		return scene.Output{}, fmt.Errorf("%s: %w", name, err)
-	}
-	svgPath := filepath.Join(env.Work, "diagram.svg")
-	if err := os.WriteFile(svgPath, []byte(svg), 0o644); err != nil {
-		return scene.Output{}, err
+	at, scale := scene.Fit(w, h, env.Theme.Inset(scene.Stage))
+	if px := smallest(doc) * scale; px > 0 && px < TypeFloor-1e-9 {
+		env.Warnf("source", "the diagram's smallest type lands at %.1f px, under %d px; draw it for the frame's shape or split it across scenes",
+			math.Floor(px*10+1e-9)/10, TypeFloor)
 	}
 	out := filepath.Join(env.Work, "vector.png")
-	x, y := mx+(boxW-w)/2, my+(boxH-h)/2
-	bg := "0x" + strings.TrimPrefix(t.Background, "#")
-	err = runFFmpeg(ctx, []string{"FONTCONFIG_FILE=" + conf},
-		"-i", svgPath, "-f", "lavfi", "-i", fmt.Sprintf("color=c=%s:s=%dx%d:d=1,format=rgb24", bg, stage.Dx(), stage.Dy()),
-		"-filter_complex", fmt.Sprintf("[1:v][0:v]overlay=%d:%d:format=rgb,format=rgb24", x, y),
-		"-frames:v", "1", out)
+	err = env.FFmpeg.DrawSVG(ctx, media.SVG{Doc: doc, Canvas: image.Pt(scene.Stage.Dx(), scene.Stage.Dy()), At: at,
+		Ground: env.Theme.Background.Hex(), Fontconfig: conf}, out)
 	if err != nil {
-		return scene.Output{}, err
+		if ctx.Err() != nil {
+			return none, ctx.Err()
+		}
+		return none, fmt.Errorf("%s: %w", name, err)
 	}
 	return scene.Output{Path: out}, nil
 }

@@ -1,0 +1,8 @@
+digraph theme {
+  node [shape=box];
+  plain;
+  plain -> other [label="edge"];
+  subgraph cluster_bare { label="bare"; inbare; }
+  subgraph cluster_filled { style=filled; label="filled"; infilled; }
+  subgraph cluster_own { style=filled; color="#0000aa"; fillcolor="#00aa00"; label="own"; inown; }
+}

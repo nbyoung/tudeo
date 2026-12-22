@@ -1,0 +1,15 @@
+digraph gates {
+  rankdir=LR;
+  node [shape=plain, style=""];
+  a [label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="72" HEIGHT="72"><IMG SRC="../brand/emoji/good.svg" SCALE="TRUE"/></TD></TR><TR><TD>Gate 1</TD></TR></TABLE>>];
+  b [label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="72" HEIGHT="72"><IMG SRC="../brand/emoji/good.svg" SCALE="TRUE"/></TD></TR><TR><TD>Gate 2</TD></TR></TABLE>>];
+  c [label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="72" HEIGHT="72"><IMG SRC="../brand/emoji/good.svg" SCALE="TRUE"/></TD></TR><TR><TD>Gate 3</TD></TR></TABLE>>];
+  d [label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="72" HEIGHT="72"><IMG SRC="../brand/emoji/good.svg" SCALE="TRUE"/></TD></TR><TR><TD>Gate 4</TD></TR></TABLE>>];
+  e [label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="72" HEIGHT="72"><IMG SRC="../brand/emoji/good.svg" SCALE="TRUE"/></TD></TR><TR><TD>Gate 5</TD></TR></TABLE>>];
+  f [label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="72" HEIGHT="72"><IMG SRC="../brand/emoji/good.svg" SCALE="TRUE"/></TD></TR><TR><TD>Gate 6</TD></TR></TABLE>>];
+  g [label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="72" HEIGHT="72"><IMG SRC="../brand/emoji/good.svg" SCALE="TRUE"/></TD></TR><TR><TD>Gate 7</TD></TR></TABLE>>];
+  h [label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="72" HEIGHT="72"><IMG SRC="../brand/emoji/good.svg" SCALE="TRUE"/></TD></TR><TR><TD>Gate 8</TD></TR></TABLE>>];
+  i [label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="72" HEIGHT="72"><IMG SRC="../brand/emoji/good.svg" SCALE="TRUE"/></TD></TR><TR><TD>Gate 9</TD></TR></TABLE>>];
+  j [label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="72" HEIGHT="72"><IMG SRC="../brand/emoji/good.svg" SCALE="TRUE"/></TD></TR><TR><TD>Gate 10</TD></TR></TABLE>>];
+  a -> b -> c -> d -> e -> f -> g -> h -> i -> j;
+}

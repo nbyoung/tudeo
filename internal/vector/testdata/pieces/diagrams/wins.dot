@@ -1,0 +1,9 @@
+digraph wins {
+  bgcolor="#123456";
+  graph [fontcolor="#222222", label="g"];
+  node [shape=box, fillcolor="#ff0000", fontname="DejaVu Sans Mono"];
+  edge [color="#00ff00"];
+  red;
+  own [fillcolor="#0000ff"];
+  red -> own;
+}

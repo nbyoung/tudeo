@@ -18,4 +18,4 @@ properties:
     pattern: '\.(dot|svg)$'
     x-tudeo-expect: a relative path ending .dot or .svg
     x-tudeo-file: piece
-    description: A Graphviz or SVG file, relative to the piece file.
+    description: "The diagram file, relative to the piece file: a .dot file lays out through Graphviz in the theme's colours, and a .svg file draws as written. It and the images it names lie inside the workspace."
