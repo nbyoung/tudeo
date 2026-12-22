@@ -1,4 +1,4 @@
 # status/6d63.yaml
-gate: unit
+gate: integrate
 state: nominal
-note: T1 to T27 pass on Debian 13 under WSL2 with ffmpeg, git and dot present; tudeo check of the Tableaux workspace passes online and offline; the takes schema now states D10
+note: The suite passes on the native host (Linux Mint 22.3) at 5cef2cf; P1 0.1 s, P2 0.65 s over three sources, not five, and P3 28 ms meet their limits; the Tableaux series' t01 checks clean and cuts whole; the owner evaluates at validate
