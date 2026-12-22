@@ -7,6 +7,7 @@ import (
 	"flag"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -218,6 +219,65 @@ func TestReplacement(t *testing.T) {
 	}
 	if _, err := Run(context.Background(), ".", "pieces/p2.yaml", o); err != nil {
 		t.Errorf("--out at a directory with a brief: %v", err)
+	}
+}
+
+// T10: an interrupt during the export, after the run has made the fresh directory, leaves the previous brief and its
+// export whole and no .part- directory.
+func TestInterruptDuringExport(t *testing.T) {
+	root, _, _ := fixture(t)
+	t.Chdir(root)
+	o := opts(t, &bytes.Buffer{})
+	if _, err := Run(context.Background(), ".", "pieces/p2.yaml", o); err != nil {
+		t.Fatal(err)
+	}
+	stale := "cuts/extract/p2/sources/tablo/stale.md"
+	put(t, root, stale, "x")
+	before, _ := os.ReadFile("cuts/extract/p2/brief.md")
+	// A `git` that hangs on the first blob that the export reads.
+	real, err := exec.LookPath("git")
+	if err != nil {
+		t.Skip("git is absent")
+	}
+	dir := t.TempDir()
+	reached := filepath.Join(dir, "reached")
+	script := "#!/bin/sh\ncase \"$*\" in *'cat-file blob'*) : > '" + reached + "'; sleep 30;; esac\nexec '" + real + "' \"$@\"\n"
+	if err := os.WriteFile(filepath.Join(dir, "git"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	parts := make(chan int, 1)
+	go func() {
+		for ctx.Err() == nil {
+			if _, err := os.Stat(reached); err == nil {
+				left, _ := filepath.Glob("cuts/extract/p2.part-*")
+				parts <- len(left)
+				cancel()
+				return
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+	}()
+	start := time.Now()
+	if _, err := Run(ctx, ".", "pieces/p2.yaml", o); !errors.Is(err, context.Canceled) {
+		t.Fatalf("an interrupt gave %v", err)
+	}
+	if time.Since(start) > 10*time.Second {
+		t.Error("the interrupt waited for git")
+	}
+	if n := <-parts; n != 1 {
+		t.Errorf("%d .part- directories during the export, want 1", n)
+	}
+	if after, _ := os.ReadFile("cuts/extract/p2/brief.md"); !bytes.Equal(before, after) {
+		t.Error("the previous brief changed")
+	}
+	if _, err := os.Stat(stale); err != nil {
+		t.Error("an interrupt removed the previous export")
+	}
+	if left, _ := filepath.Glob("cuts/extract/p2.*"); len(left) > 0 {
+		t.Errorf("left over: %v", left)
 	}
 }
 
