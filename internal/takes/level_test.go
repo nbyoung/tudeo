@@ -79,21 +79,27 @@ func TestLevel(t *testing.T) {
 	if math.Abs(m.Reached-TargetLUFS) > 0.5 || m.Quiet() {
 		t.Errorf("reached %.2f", m.Reached)
 	}
-	// A peaky take, clicks over speech-level noise, reaches its stated level and warns.
-	peaky := filepath.Join(dir, "peaky.wav")
-	if o, err := exec.Command("ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-		"-f", "lavfi", "-i", "anoisesrc=amplitude=0.01:duration=3:sample_rate=48000:seed=42",
-		"-f", "lavfi", "-i", "aevalsrc=0.95*lt(mod(n\\,24000)\\,3):s=48000:d=3",
-		"-filter_complex", "amix=inputs=2:normalize=0", peaky).CombinedOutput(); err != nil {
-		t.Fatalf("%v: %s", err, o)
-	}
-	pm, err := Level(ctx, ff, peaky, filepath.Join(dir, "peaky-out.wav"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	pl, pp := delivered(t, ff, filepath.Join(dir, "peaky-out.wav"))
-	if !pm.Quiet() || pm.Reached >= TargetLUFS-QuietLU || math.Abs(pl-pm.Reached) > 0.7 || pp > CeilingDBTP+0.3 {
-		t.Errorf("peaky: %+v, delivered %.2f LUFS, %.2f dBTP", pm, pl, pp)
+	// A peaky take, clicks over speech-level noise, reaches its stated level and warns, whatever the noise: the
+	// encode's overshoot varies with the seed.
+	for _, seed := range []int{1, 3, 7, 42} {
+		t.Run(fmt.Sprintf("peaky seed %d", seed), func(t *testing.T) {
+			dir := t.TempDir()
+			peaky, out := filepath.Join(dir, "peaky.wav"), filepath.Join(dir, "peaky-out.wav")
+			if o, err := exec.Command("ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+				"-f", "lavfi", "-i", fmt.Sprintf("anoisesrc=amplitude=0.01:duration=3:sample_rate=48000:seed=%d", seed),
+				"-f", "lavfi", "-i", "aevalsrc=0.95*lt(mod(n\\,24000)\\,3):s=48000:d=3",
+				"-filter_complex", "amix=inputs=2:normalize=0", peaky).CombinedOutput(); err != nil {
+				t.Fatalf("%v: %s", err, o)
+			}
+			m, err := Level(ctx, ff, peaky, out)
+			if err != nil {
+				t.Fatal(err)
+			}
+			lufs, peak := delivered(t, ff, out)
+			if !m.Quiet() || m.Reached >= TargetLUFS-QuietLU || math.Abs(lufs-m.Reached) > 0.7 || peak > CeilingDBTP+0.3 {
+				t.Errorf("%+v, delivered %.2f LUFS, %.2f dBTP", m, lufs, peak)
+			}
+		})
 	}
 	// Silence and 0.3 s hold no words.
 	silent := filepath.Join(dir, "silent.wav")
@@ -116,7 +122,7 @@ func TestLevel(t *testing.T) {
 		"ceil":   fmt.Sprintf("take d1 %g %g %g %d %s", TargetLUFS, CeilingDBTP+1, Margin, GateDB, Algorithm),
 		"margin": fmt.Sprintf("take d1 %g %g %g %d %s", TargetLUFS, CeilingDBTP, Margin+0.1, GateDB, Algorithm),
 		"gate":   fmt.Sprintf("take d1 %g %g %g %d %s", TargetLUFS, CeilingDBTP, Margin, GateDB+1, Algorithm),
-		"algo":   fmt.Sprintf("take d1 %g %g %g %d %s", TargetLUFS, CeilingDBTP, Margin, GateDB, "trim-gain-v3"),
+		"algo":   fmt.Sprintf("take d1 %g %g %g %d %s", TargetLUFS, CeilingDBTP, Margin, GateDB, "trim-gain-v4"),
 	} {
 		if keyOf(v) == base {
 			t.Errorf("the key ignores the %s", name)

@@ -24,8 +24,13 @@ const (
 	CeilingDBTP = -1.5  // true peak of the delivered stereo
 	Margin      = 0.15  // seconds of silence kept before and after the words
 	GateDB      = -45   // the peak level below which an edge counts as silence
-	Algorithm   = "trim-gain-v2"
+	Algorithm   = "trim-gain-v3"
 	QuietLU     = 2.0 // a take that the ceiling holds this far under the target warns
+
+	// overshootDB is the excess over CeilingDBTP, in the encoded stereo, that Level leaves uncorrected; maxTrims bounds
+	// its corrections.
+	overshootDB = 0.1
+	maxTrims    = 3
 
 	// MinWords is the length of the words, the trimmed take less its two margins, under which a take holds no words.
 	MinWords = 500 * time.Millisecond
@@ -49,7 +54,8 @@ type Measurement struct {
 func (m Measurement) Quiet() bool { return m.Reached < TargetLUFS-QuietLU }
 
 // Level writes the take at in to out and returns its measurement. The take stays untouched. It trims the silence at
-// both edges to the margin, measures the loudness as the cut delivers it (stereo), and applies one linear gain.
+// both edges to the margin, measures the loudness as the cut delivers it (stereo), and applies one linear gain. Where
+// the AAC encode of the cut lifts the true peak over the ceiling, the gain falls by the excess (D8).
 func Level(ctx context.Context, ff *media.FFmpeg, in, out string) (Measurement, error) {
 	var m Measurement
 	var err error
@@ -87,12 +93,40 @@ func Level(ctx context.Context, ff *media.FFmpeg, in, out string) (Measurement, 
 		return m, err
 	}
 	m.Gain = math.Min(TargetLUFS-m.Loudness, CeilingDBTP-m.Peak)
-	m.Reached = m.Loudness + m.Gain
-	if _, err := ff.Report(ctx, "-i", trimmed, "-af", "volume="+strconv.FormatFloat(m.Gain, 'f', 3, 64)+"dB",
-		"-ac", "1", "-ar", "48000", "-c:a", "pcm_f32le", "-f", "wav", out); err != nil {
-		return m, err
+	encoded := filepath.Join(dir, "encoded.m4a")
+	for trims := 0; ; trims++ {
+		if _, err := ff.Report(ctx, "-i", trimmed, "-af", "volume="+strconv.FormatFloat(m.Gain, 'f', 3, 64)+"dB",
+			"-ac", "1", "-ar", "48000", "-c:a", "pcm_f32le", "-f", "wav", out); err != nil {
+			return m, err
+		}
+		if trims == maxTrims {
+			break
+		}
+		peak, err := encodedPeak(ctx, ff, out, encoded)
+		if err != nil {
+			return m, err
+		}
+		if peak <= CeilingDBTP+overshootDB {
+			break
+		}
+		m.Gain -= peak - CeilingDBTP
 	}
+	m.Reached = m.Loudness + m.Gain
 	return m, nil
+}
+
+// encodedPeak encodes the levelled take as a segment's audio and returns the true peak of the result. It writes the
+// encode to scratch.
+func encodedPeak(ctx context.Context, ff *media.FFmpeg, levelled, scratch string) (float64, error) {
+	if _, err := ff.Report(ctx, "-i", levelled, "-c:a", "aac", "-ar", "48000", "-ac", "2", scratch); err != nil {
+		return 0, err
+	}
+	log, err := ff.Report(ctx, "-i", scratch, "-af", "loudnorm=print_format=json", "-f", "null", "-")
+	if err != nil {
+		return 0, err
+	}
+	_, peak, err := measured(log)
+	return peak, err
 }
 
 // measured reads the integrated loudness and true peak from loudnorm's JSON report.
