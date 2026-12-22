@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	_ "embed"
 	"encoding/hex"
+	"encoding/xml"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -291,4 +292,45 @@ func Missing(f Face, s string) []rune {
 		}
 	}
 	return out
+}
+
+// WriteConfig makes dir/fonts, holding a link to each of the set's three faces, and writes dir/fonts.conf, a
+// fontconfig file that names that directory alone, with its cache in dir/fc-cache. It returns the file's path
+// (0ed2 D5). A tool that runs with FONTCONFIG_FILE set to it sees no host font.
+func (s *Set) WriteConfig(dir string) (string, error) {
+	dir, err := filepath.Abs(dir)
+	if err != nil {
+		return "", err
+	}
+	links := filepath.Join(dir, "fonts")
+	if err := os.MkdirAll(links, 0o755); err != nil {
+		return "", err
+	}
+	// Without the host's aliases, fontconfig gives a family that it does not hold to the first regular face in the
+	// files' sort order. The links' names put DejaVu Sans first, so the face that dot measures is the face that
+	// ffmpeg draws.
+	for _, l := range []struct {
+		face Face
+		name string
+	}{{Sans, "0-sans.ttf"}, {Mono, "1-mono.ttf"}, {Bold, "2-bold.ttf"}} {
+		target, err := filepath.Abs(s.Path(l.face))
+		if err != nil {
+			return "", err
+		}
+		link := filepath.Join(links, l.name)
+		if err := os.Remove(link); err != nil && !os.IsNotExist(err) {
+			return "", err
+		}
+		if err := os.Symlink(target, link); err != nil {
+			return "", err
+		}
+	}
+	var b strings.Builder
+	b.WriteString("<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">\n<fontconfig>\n  <dir>")
+	xml.EscapeText(&b, []byte(links))
+	b.WriteString("</dir>\n  <cachedir>")
+	xml.EscapeText(&b, []byte(filepath.Join(dir, "fc-cache")))
+	b.WriteString("</cachedir>\n</fontconfig>\n")
+	path := filepath.Join(dir, "fonts.conf")
+	return path, os.WriteFile(path, []byte(b.String()), 0o644)
 }

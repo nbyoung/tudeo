@@ -1,9 +1,11 @@
 package fonts
 
 import (
+	"encoding/xml"
 	"os"
 	"path/filepath"
 	"reflect"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -137,5 +139,58 @@ func TestMissing(t *testing.T) {
 	}
 	if got := Missing(Sans, "📌📌📌"); len(got) != 1 {
 		t.Errorf("distinct runes: %U", got)
+	}
+}
+
+// T14 (0ed2): WriteConfig names one directory, which links exactly the set's three faces, and caches inside dir.
+func TestWriteConfig(t *testing.T) {
+	set, err := Install(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(t.TempDir(), "work & <more>")
+	for range 2 { // a second call in one directory replaces the links
+		path, err := set.WriteConfig(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if path != filepath.Join(dir, "fonts.conf") {
+			t.Fatalf("path %s", path)
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var conf struct {
+			Dirs   []string `xml:"dir"`
+			Caches []string `xml:"cachedir"`
+		}
+		if err := xml.Unmarshal(data, &conf); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(conf.Dirs, []string{filepath.Join(dir, "fonts")}) || !reflect.DeepEqual(conf.Caches, []string{filepath.Join(dir, "fc-cache")}) {
+			t.Fatalf("dirs %q, caches %q", conf.Dirs, conf.Caches)
+		}
+		if strings.Contains(string(data), "include") {
+			t.Error("the file includes another configuration")
+		}
+		entries, err := os.ReadDir(conf.Dirs[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, e := range entries {
+			target, err := os.Readlink(filepath.Join(conf.Dirs[0], e.Name()))
+			if err != nil {
+				t.Fatal(err)
+			}
+			got = append(got, target)
+		}
+		want := []string{set.Path(Bold), set.Path(Mono), set.Path(Sans)}
+		sort.Strings(got)
+		sort.Strings(want)
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("links %q, want %q", got, want)
+		}
 	}
 }

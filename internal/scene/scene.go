@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"image"
+	"math"
 	"sort"
 	"sync"
 	"time"
@@ -206,4 +207,17 @@ func Unregister(form string, f Fidelity) {
 	mu.Lock()
 	defer mu.Unlock()
 	delete(registry, slot{form, f})
+}
+
+// Fit returns where a picture of w×h units, w and h positive, lands when scaled to the largest size that fits box
+// whole, keeping its shape: the placed rectangle in whole pixels, centred in box, and the scale in pixels per unit.
+// It enlarges as readily as it shrinks; a caller that must not enlarge caps the scale and re-centres (0ed2 D8).
+func Fit(w, h float64, box image.Rectangle) (placed image.Rectangle, scale float64) {
+	scale = min(float64(box.Dx())/w, float64(box.Dy())/h)
+	pw := min(int(math.Round(w*scale)), box.Dx())
+	ph := min(int(math.Round(h*scale)), box.Dy())
+	pw, ph = max(pw, 1), max(ph, 1)  // an extreme shape keeps a pixel
+	x := box.Min.X + (box.Dx()-pw)/2 // an odd spare pixel falls to the right or bottom margin
+	y := box.Min.Y + (box.Dy()-ph)/2
+	return image.Rect(x, y, x+pw, y+ph), scale
 }
