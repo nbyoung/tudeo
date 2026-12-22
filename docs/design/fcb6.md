@@ -469,6 +469,11 @@ the hold. The prototype measures 4.4 s per scene serially on the reference host,
 a cold cut of `n` scenes costs about `ceil(n / 4) × 4.4 s` plus a second to join. A re-cut costs one segment per changed
 scene, and one narration per scene whose speech, voice or template changed.
 
+> **Amended at integrate (2026-12-22).** The model above predates the rendered forms. On the native host a cold cut
+> of the test piece at `--jobs 4` takes 32.1 to 32.9 s: synthesis dominates, since one Piper call spends about 10 s
+> of CPU in 1.3 s, so four workers share the host's threads and do not run in parallel at full speed. See
+> "Amendment at integrate (2026-12-22)".
+
 ## Conformance to the texts
 
 - **DESCRIPTION.md § 4.1 and M2.** The hold follows the one rule; D6 adds the rounding to whole frames.
@@ -534,8 +539,9 @@ Every test runs under `go test ./...` with no network and no clock: the end-to-e
 | ~~T23~~ | ~~A cut with `--captions off`: `Rendered` equals the scene count and `Synthesised` 0; a frame's strip region holds only the background colour~~ | ~~D6, D8, D14~~ Removed by S15 |
 
 Performance tests run by hand at integrate, on the reference host with Piper and the test piece. P1: a cold cut at
-`--jobs 4` takes at most 30 s. P2: a one-narration edit re-cuts in at most 8 s. P3: a re-cut with every segment cached
-takes at most 3 s. The legibility of cards and captions falls to validate, since only eyes judge it.
+`--jobs 4` takes at most 40 s (30 s before the amendment at integrate). P2: a one-narration edit re-cuts in at most 8 s.
+P3: a re-cut with every segment cached takes at most 3 s. The legibility of cards and captions falls to validate, since
+only eyes judge it.
 
 Two trials back the design: the seam measurement in D11, on the function demonstration's segments with `ffmpeg`
 7.1.5, and the measurement trial in D5, with `golang.org/x/image` v0.49.0 against DejaVu Sans 2.37. `gofmt` parses
@@ -864,3 +870,16 @@ forbid a session cloned at the cited commit and keep commits out of the key. The
 
 - **S20, `Scene.Sources` waits for a reader.** S11's assignment of `Scene.Sources` to 082b goes. The field arrives with
   the first renderer that reads a cited source, with S5's meaning unchanged.
+
+## Amendment at integrate (2026-12-22)
+
+The integrate gate, run on the native host (Linux Mint 22.3, Ryzen 7 2700X, 16 threads), measures a cold cut of the
+test piece at `--jobs 4` at 32.1 to 32.9 s, over P1's 30 s; P2 (4.4 to 4.5 s) and P3 (1.2 s) meet their limits. The
+owner rules on 2026-12-22 to record the difference:
+
+- **P1 becomes "at most 40 s".** A first cut still arrives far inside V1's five minutes.
+- **The model is restated.** A cold cut costs about the CPU time of its synthesis and rendering shared over the host's
+  threads, not `ceil(n / 4) × 4.4 s`: one Piper call spends about 10 s of CPU, and a cold cut of the ten-scene test
+  piece about 400 s, on about 12 of 16 threads. A re-cut keeps the per-segment model, as P2 confirms.
+
+[`docs/integrate/fcb6.md`](../integrate/fcb6.md) holds the measurements.
