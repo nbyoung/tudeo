@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -173,6 +174,21 @@ func TestStatus(t *testing.T) {
 	put(t, RecordPath(b.piece, "p"), "piece: q\nnext: 1\naudit: {date: 2026-12-01, brief: b-000000000000, prompt: audit/1, model: m}\n")
 	if _, err := Status(ctx, b.o); err == nil || !strings.Contains(err.Error(), `names the piece "q"`) {
 		t.Errorf("another piece: %v", err)
+	}
+}
+
+// T15: a source declared without a url is unaudited, and its reason names its id and each path (D12, D16).
+func TestStatusSourceWithoutURL(t *testing.T) {
+	b, _, _, _ := statusBench(t)
+	recordStatus(b)
+	put(t, filepath.Join(b.root, "programme.yaml"), "programme: demo\nlanguage: 1\nsources:\n  - { id: app }\n  - { id: lib }\n")
+	r := b.status(b.o)
+	want := []string{"no audit has read app:A.md", "no audit has read app:d", "no audit has read lib:L.md"}
+	if !slices.Equal(r.Reasons, want) {
+		t.Errorf("reasons %q, want %q", r.Reasons, want)
+	}
+	if head := "p: an audit may be due: " + strings.Join(want, "; ") + "\n"; !strings.HasPrefix(r.String(), head) {
+		t.Errorf("status:\n%s", r)
 	}
 }
 

@@ -32,9 +32,17 @@ type citedSource struct {
 	url  string
 }
 
+// sourceError is a cited source that has no URL to read it from.
+type sourceError struct {
+	cite Citation
+	msg  string
+}
+
+func (e *sourceError) Error() string { return "source " + e.cite.ID + e.msg }
+
 // sourcesOf returns the sources of a piece in order: the first citation of each id, with the URL that programme.yaml
 // gives it inside a workspace, or the piece's own outside one. A source without a URL is in missing.
-func (o Options) sourcesOf(pf *pieceFile) (out []citedSource, missing []error, warns []string) {
+func (o Options) sourcesOf(pf *pieceFile) (out []citedSource, missing []*sourceError, warns []string) {
 	urls := programmeURLs(o.Root)
 	seen := map[string]bool{}
 	for _, c := range pf.sources {
@@ -48,7 +56,7 @@ func (o Options) sourcesOf(pf *pieceFile) (out []citedSource, missing []error, w
 			u, ok := urls[c.ID]
 			switch {
 			case !ok:
-				missing = append(missing, fmt.Errorf("source %s: programme.yaml declares no such source", c.ID))
+				missing = append(missing, &sourceError{c, ": programme.yaml declares no such source"})
 				continue
 			case c.URL != "" && u != "" && c.URL != u:
 				warns = append(warns, warning(pf.file, c.Pos.Line, c.Pos.Col, "source %s: the piece's url differs from programme.yaml's, which serves", c.ID))
@@ -56,7 +64,7 @@ func (o Options) sourcesOf(pf *pieceFile) (out []citedSource, missing []error, w
 			url = u
 		}
 		if url == "" {
-			missing = append(missing, fmt.Errorf("source %s has no url", c.ID))
+			missing = append(missing, &sourceError{c, " has no url"})
 			continue
 		}
 		out = append(out, citedSource{c, url})
@@ -84,7 +92,11 @@ func Compose(ctx context.Context, o Options) (*Composed, error) {
 	cited, missing, warns := o.sourcesOf(pf)
 	c.Warnings = append(c.Warnings, warns...)
 	if len(missing) > 0 {
-		return nil, errors.Join(missing...)
+		errs := make([]error, len(missing))
+		for i, e := range missing {
+			errs[i] = e
+		}
+		return nil, errors.Join(errs...)
 	}
 	for _, s := range p.Scenes {
 		for _, x := range pf.scenes[s.ID].cites {

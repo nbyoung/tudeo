@@ -1056,3 +1056,8 @@ states in full (D10).
 ### The implementation's steps
 
 Steps 2 to 6 of the implementation notes land in one commit, since the prototype's package gives way at once.
+
+### The code brought to the design
+
+Two fixes at unit bring the code to D3 step 5, which pins every commit that the previous record's evidence names, and
+to D12 and D16, by which a source without a URL is unaudited and each reason names `<id>:<path>`.

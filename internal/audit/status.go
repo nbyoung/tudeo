@@ -264,8 +264,14 @@ func Status(ctx context.Context, o Options) (*Report, error) {
 			}
 		}
 	}
-	for _, e := range missing {
-		unaudited = append(unaudited, strings.TrimPrefix(strings.SplitN(e.Error(), ":", 2)[0], "source "))
+	for _, e := range missing { // no URL, so nothing of the source can have been read as it is cited now
+		paths, _ := pf.sourcePaths(e.cite)
+		for _, x := range paths {
+			unaudited = append(unaudited, e.cite.ID+":"+x)
+		}
+		if len(paths) == 0 {
+			unaudited = append(unaudited, e.cite.ID)
+		}
 	}
 
 	// The scenes.
