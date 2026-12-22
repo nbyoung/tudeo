@@ -1,4 +1,4 @@
 # status/3fac.yaml
-gate: implementation
+gate: unit
 state: nominal
-note: internal/audit implements docs/design/3fac.md D1 to D16; T1 to T19 pass on Debian 13 under WSL2
+note: T1 to T19 pass on Debian 13 under WSL2
