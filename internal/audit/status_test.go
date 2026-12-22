@@ -232,6 +232,16 @@ func TestSuggest(t *testing.T) {
 	if err != nil || len(s.Notes) == 0 || !strings.Contains(s.Notes[0], "cannot fetch") {
 		t.Errorf("a failed fetch: %+v %v", s, err)
 	}
+	// A stub: nothing to audit, so no suggestion and no error.
+	put(t, b.piece, "piece: p\nscenes: []\n")
+	if s, err = Suggest(ctx, b.o, true); err != nil || s.Due || len(s.Reasons) != 0 {
+		t.Errorf("a stub: %+v %v", s, err)
+	}
+	// Scenes that are no list make no stub.
+	put(t, b.piece, "piece: p\nscenes: none\n")
+	if _, err = Suggest(ctx, b.o, true); err == nil {
+		t.Error("scenes that are no list pass")
+	}
 	// No sources.
 	put(t, b.piece, "piece: p\nscenes:\n  - { id: a, form: text, narration: Hi. }\n")
 	if s, _ = Suggest(ctx, b.o, true); s.Due || len(s.Reasons) != 0 {

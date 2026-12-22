@@ -2,6 +2,7 @@ package audit
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"path/filepath"
 	"slices"
@@ -30,10 +31,14 @@ type Report struct {
 	Lines       []string // the indented lines below the first, in order
 	Mirrors     string   // "fetched now", or "as fetched <age> ago" for the oldest mirror read unfetched
 	Notes       []string // each fetch that failed
+	Stub        bool     // the piece is a stub: nothing to audit, so --status passes over it
 }
 
-// String returns the report as --status prints it.
+// String returns the report as --status prints it, or "" for a stub.
 func (r *Report) String() string {
+	if r.Stub {
+		return ""
+	}
 	var head string
 	switch r.Standing {
 	case NoSources:
@@ -71,6 +76,10 @@ func (o Options) Fetching(shared Options) Options {
 // It returns an error only when the piece or the record cannot be read, or the context ends.
 func Status(ctx context.Context, o Options) (*Report, error) {
 	pf, err := loadPiece(o.Piece)
+	var stub *StubError
+	if errors.As(err, &stub) {
+		return &Report{Piece: stub.Piece, File: o.Piece, Standing: NoSources, Stub: true}, nil
+	}
 	if err != nil {
 		return nil, err
 	}

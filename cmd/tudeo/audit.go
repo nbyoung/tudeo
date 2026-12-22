@@ -149,6 +149,11 @@ func auditStatus(ctx context.Context, paths []string, offline bool, cwd string, 
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
+		if err == nil && r.Stub { // nothing to audit: a note, and no line of the report
+			fmt.Fprintln(stderr, lang.Finding{File: r.File, Line: 1, Col: 1, Sev: lang.Note,
+				Msg: audit.StubNote})
+			continue
+		}
 		if printed {
 			fmt.Fprintln(stdout)
 		}

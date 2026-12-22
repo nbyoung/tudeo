@@ -139,6 +139,25 @@ func TestAudit(t *testing.T) {
 		t.Error("an interrupted composition leaves a state")
 	}
 
+	// T15, T17: a stub is valid (6d63 D12). --status passes over it with a note and exits 0; tudeo audit and tudeo
+	// brief audit stop.
+	const why = "a stub: the piece has no scenes yet, so there is nothing to audit"
+	for name, text := range map[string]string{"s": "piece: s\ngoals:\n  aim: A stub.\n", "e": "piece: e\nscenes: []\n"} {
+		stub := filepath.Join("pieces", name+".yaml")
+		write(t, ws, stub, text)
+		exit(exitError, stub+": "+why, "audit", stub)
+		exit(exitError, stub+": "+why, "brief", "audit", stub)
+		exit(exitError, stub+": "+why, "audit", stub, "--record", "f.yaml")
+		out = exit(0, stub+":1:1: note: "+why, "audit", "--status", stub, "--offline")
+		if strings.HasPrefix(out, name+": ") || strings.Contains(out, "\n"+name+": ") {
+			t.Errorf("a stub draws a report:\n%s", out)
+		}
+		if _, err := os.Stat(filepath.Join("cuts", "audit", name)); err == nil {
+			t.Errorf("a stub gets an audit directory")
+		}
+	}
+	exit(0, "p: audited ", "audit", "--status", "--offline")
+
 	// T15: every piece of the workspace, and a malformed record exits 1 after the others (D13).
 	write(t, ws, "pieces/q.yaml", strings.Replace(mustRead(t, ws, piece), "piece: p", "piece: q", 1))
 	write(t, ws, "pieces/p.audit.yaml", "piece: [\n")

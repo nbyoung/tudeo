@@ -45,7 +45,31 @@ type pieceFile struct {
 	warns   []string
 }
 
-// loadPiece reads a piece file. A piece with errors is an error that lists them.
+// StubError is a stub: a piece without scenes, which is valid (6d63 D12) and holds nothing to audit.
+type StubError struct{ File, Piece string }
+
+func (e *StubError) Error() string {
+	return e.File + ": " + StubNote
+}
+
+// StubNote says why a stub is not audited.
+const StubNote = "a stub: the piece has no scenes yet, so there is nothing to audit"
+
+// stubName returns the name of the piece that doc holds when it is a stub: `scenes` is absent or an empty list, and
+// no error concerns anything else.
+func stubName(doc *yamlx.Doc, found []lang.Finding) (string, bool) {
+	if v := yamlx.Value(doc.Root, "scenes"); v != nil && (v.Kind != yaml.SequenceNode || len(v.Content) > 0) {
+		return "", false
+	}
+	for _, f := range found {
+		if f.Sev == lang.Error && !(len(f.Loc) == 1 && f.Loc[0] == "scenes") {
+			return "", false
+		}
+	}
+	return scalarOf(doc.Root, "piece"), true
+}
+
+// loadPiece reads a piece file. A stub is a *StubError; another piece with errors is an error that lists them.
 func loadPiece(file string) (*pieceFile, error) {
 	data, err := os.ReadFile(file)
 	if err != nil {
@@ -53,6 +77,11 @@ func loadPiece(file string) (*pieceFile, error) {
 	}
 	p, found := lang.ReadPiece(file, data)
 	if p == nil {
+		if doc, _ := yamlx.Decode(file, data); doc != nil {
+			if name, ok := stubName(doc, found); ok {
+				return nil, &StubError{file, name}
+			}
+		}
 		var lines []string
 		for _, f := range found {
 			if f.Sev == lang.Error {
