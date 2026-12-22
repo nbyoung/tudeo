@@ -25,5 +25,4 @@ requires:
   - { id: "082b", from: design, to: design, text: The terminal forms' fields }
   - { id: "0ed2", from: design, to: design, text: The vector form's fields }
   - { id: "6ad6", from: design, to: design, text: The screen-capture form's fields }
-  - { id: "d28b", from: design, to: design, text: The photograph and video forms' fields }
 parent: { id: "2576", order: 15 }
