@@ -7,7 +7,7 @@ Legend: `tabloio gates`.
 | Id | Task | ❔ | 📝 | 📌 | 🔧 | 📐 | 🧱 | 📏 | 🔗 | 🌍 | 🚀 |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
-| [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
+| [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
@@ -30,7 +30,7 @@ Legend: `tabloio gates`.
 | Rows | Date | Note | From |
 |---|---|---|---|
 | `2576` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings | rolled up from `d28b` Photograph and video scenes |
-| `fcb6` | 2026-12-22 | Integrate is ready: the native host (Linux Mint 22.3) carries Go 1.27.1, ffmpeg 6.1.1, Graphviz 2.43, Piper 1.9.1, VHS 2.0.1 and Chromium, and tudeo doctor exits 0 there |  |
+| `fcb6` | 2026-12-22 | The suite passes on the native host (Linux Mint 22.3) at 5cef2cf; P1 32.1 to 32.9 s meets the 40 s of the design's amendment at integrate, P2 4.5 s and P3 1.2 s meet theirs; the Tableaux series' t01 cuts whole; the owner evaluates at validate |  |
 | `6d63` | 2026-12-22 | The suite passes on the native host (Linux Mint 22.3) at 5cef2cf; P1 0.1 s, P2 0.65 s over three sources, not five, and P3 28 ms meet their limits; the Tableaux series' t01 checks clean and cuts whole; the owner evaluates at validate |  |
 | `a214` | 2026-12-21 | T1 to T24 pass on Debian 13 under WSL2, none skipped; tudeo check on a fresh clone of tableaux-tudeo exits 0 with no finding |  |
 | `8f24` | 2026-12-21 | internal/brief, mirror.Tree, lang.Pieces and tudeo brief extract implement docs/design/8f24.md D1 to D17 and A2 to A4; T1 to T18 pass on Debian 13 under WSL2 |  |
