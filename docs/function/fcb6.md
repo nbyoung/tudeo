@@ -67,10 +67,10 @@ test skips without ffmpeg). CI (`.github/workflows/ci.yml`) runs `go vet` and `g
 
 ## Demonstration
 
-Environment: Debian 13 under WSL2, Go 1.27.1, Piper from `/home/nbyoung/Projects/Tudeo/venv/bin/piper`, voices
+Environment: Debian 13 under WSL2, Go 1.27.1, Piper from a virtual environment beside the workspace, voices
 `en_US-bryce-medium` (piece) and `en_US-ljspeech-medium` (the `close` scene). The test piece has ten scenes, a
 piece-level voice and pad, and on `close` a scene-level voice and a `2s` pad. The cut sits outside Git at
-`/home/nbyoung/Projects/Tudeo/cuts/fcb6-function/out/t01-plan-in-git.mp4`.
+`cuts/fcb6-function/out/t01-plan-in-git.mp4` under the Tudeo directory.
 
 | Run | Result |
 |---|---|
