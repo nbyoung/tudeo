@@ -301,6 +301,23 @@ func pad(env scene.Env) string {
 		env.Theme.Terminal.Background.FFmpeg())
 }
 
+// shellStartError is what VHS prints when it cannot start the recorded shell. Under load, its start of bash fails at
+// times with "operation not permitted", before the tape runs anything.
+const shellStartError = "could not start shell"
+
+// record runs vhs on the tape, and once more when VHS could not start its shell. A setup.done marker beside the tape
+// shows that the shell ran, so the tape's commands never run twice.
+func record(ctx context.Context, sess *session.Session, vhs, tape string) ([]byte, error) {
+	out, err := sess.Run(ctx, vhs, tape)
+	if err == nil || ctx.Err() != nil || !strings.Contains(string(out), shellStartError) {
+		return out, err
+	}
+	if _, serr := os.Stat(filepath.Join(filepath.Dir(tape), "setup.done")); serr == nil {
+		return out, err
+	}
+	return sess.Run(ctx, vhs, tape)
+}
+
 // Render runs VHS and writes the stage into env.Work.
 func (r *Renderer) Render(ctx context.Context, s scene.Scene, env scene.Env) (scene.Output, error) {
 	v := parse(r.form, s.Visual)
@@ -368,7 +385,7 @@ func (r *Renderer) renderStatic(ctx context.Context, env scene.Env, sess *sessio
 	}
 	rctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
-	if out, err := sess.Run(rctx, vhs, filepath.Join(tape, "scene.tape")); err != nil {
+	if out, err := record(rctx, sess, vhs, filepath.Join(tape, "scene.tape")); err != nil {
 		if ctx.Err() != nil {
 			return scene.Output{}, ctx.Err()
 		}
@@ -406,7 +423,7 @@ func (r *Renderer) renderSession(ctx context.Context, env scene.Env, sess *sessi
 	}
 	rctx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
-	_, runErr := sess.Run(rctx, vhs, filepath.Join(tape, "scene.tape"))
+	_, runErr := record(rctx, sess, vhs, filepath.Join(tape, "scene.tape"))
 	if ctx.Err() != nil {
 		return scene.Output{}, ctx.Err()
 	}

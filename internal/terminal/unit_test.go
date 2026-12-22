@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/nbyoung/tudeo/internal/scene"
+	"github.com/nbyoung/tudeo/internal/session"
 	"github.com/nbyoung/tudeo/internal/theme"
 )
 
@@ -391,6 +392,40 @@ wait`
 		}
 		if syscall.Kill(p, 0) == nil {
 			t.Errorf("process %d lives", p)
+		}
+	}
+}
+
+// A recording that fails because VHS cannot start its shell runs once more; no other failure does, and nor does one
+// whose shell has run.
+func TestRecordRetriesShellStart(t *testing.T) {
+	const refused = "could not start shell bash: fork/exec /usr/bin/bash: operation not permitted"
+	for _, c := range []struct {
+		name, body string
+		done, ok   bool
+		runs       int
+	}{
+		{"refused once", `[ "$n" -gt 1 ] || { echo '` + refused + `'; exit 1; }`, false, true, 2},
+		{"refused twice", `echo '` + refused + `'; exit 1`, false, false, 2},
+		{"another failure", `echo 'timeout'; exit 1`, false, false, 1},
+		{"after the shell ran", `echo '` + refused + `'; exit 1`, true, false, 1},
+	} {
+		dir := t.TempDir()
+		count := filepath.Join(dir, "count")
+		vhs := filepath.Join(fakeVHS(t, "echo x >>"+shq(count)+"\n"+"n=$(wc -l <"+shq(count)+")\n"+c.body), "vhs")
+		if c.done {
+			if err := os.WriteFile(filepath.Join(dir, "setup.done"), nil, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		sess, err := session.New(t.TempDir(), dir, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = record(context.Background(), sess, vhs, filepath.Join(dir, "scene.tape"))
+		b, _ := os.ReadFile(count)
+		if runs := strings.Count(string(b), "x"); (err == nil) != c.ok || runs != c.runs {
+			t.Errorf("%s: %d runs, %v", c.name, runs, err)
 		}
 	}
 }

@@ -176,7 +176,7 @@ func TestT16Grid(t *testing.T) {
 				os.WriteFile(filepath.Join(tape, "g.tape"), []byte(tp), 0o644)
 				ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 				defer cancel()
-				if _, err := sess.Run(ctx, "vhs", filepath.Join(tape, "g.tape")); err != nil {
+				if _, err := record(ctx, sess, "vhs", filepath.Join(tape, "g.tape")); err != nil {
 					t.Error(err)
 					return
 				}
