@@ -308,8 +308,9 @@ func auditText(ctx context.Context, src Mirror, p citingPiece, id, tip, pth stri
 			continue
 		}
 		covered := false
-		for _, n := range yamlx.Items(yamlx.Value(s, "paths")) {
-			if n.Value == pth || strings.HasPrefix(pth, strings.TrimSuffix(n.Value, "/")+"/") {
+		for _, e := range yamlx.Items(yamlx.Value(s, "paths")) {
+			n := yamlx.Value(e, "path") // the record's paths are { path, object, unread } (3fac D9)
+			if n != nil && (n.Value == pth || strings.HasPrefix(pth, strings.TrimSuffix(n.Value, "/")+"/")) {
 				covered = true
 			}
 		}

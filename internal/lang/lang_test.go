@@ -301,7 +301,8 @@ func TestExtensionFields(t *testing.T) {
 	for _, c := range []struct{ schema, src, want string }{
 		{"piece", "piece: a\nscenes:\n  - {id: x, form: text, x-n: 1}\n", "f.yaml:3:25: warning: scene x: unknown field \"x-n\" ignored\n"},
 		{"piece", "piece: a\ngoals: {x-n: 1}\n", "f.yaml:2:9: warning: goals: unknown field \"x-n\" ignored\n"},
-		{"audit", "piece: a\nnext: 1\naudit: {date: 2026-12-01, brief: b, recorder: r, model: m}\nx-n: 1\n", ""},
+		{"audit", "piece: a\nnext: 1\naudit: {date: 2026-12-01, brief: b-000000000000, prompt: audit/1, model: m}\nx-n: 1\n",
+			"f.yaml:4:1: warning: unknown field \"x-n\" ignored\n"},
 		{"takes", "piece: a\nx-n: 1\n", "f.yaml:2:1: warning: unknown field \"x-n\" ignored\n"},
 		{"config", "x-n: 1\n", "f.yaml:1:1: warning: unknown field \"x-n\" ignored\n"},
 	} {

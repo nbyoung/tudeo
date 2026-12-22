@@ -1,54 +1,106 @@
-# Tudeo language 1: the audit record, in pieces/<piece>.audit.yaml. 3fac owns each field's meaning and adds optional
-# fields; a malformed record warns in tudeo check (D10).
+# Tudeo language 1: the audit record, in pieces/<piece>.audit.yaml (3fac D9). It takes `additionalProperties: false`
+# at every level. `tudeo audit --record` writes it whole; the author sets each finding's disposition, and a malformed
+# record warns in tudeo check (6d63 D10).
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://raw.githubusercontent.com/nbyoung/tudeo/main/schemas/1/audit.schema.json
 title: Tudeo audit record
 type: object
 required: [piece, next, audit]
+additionalProperties: false
 properties:
   piece: { $ref: common.schema.json#/$defs/name }
   next: { type: integer, minimum: 1, x-tudeo-expect: a whole number from 1 }
   audit:
     type: object
     x-tudeo-expect: a mapping
-    required: [date, brief, recorder, model]
+    required: [date, brief, prompt, model]
+    additionalProperties: false
     properties:
       date: { type: string, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$', x-tudeo-expect: a date such as 2026-12-21 }
-      brief: { type: string }
-      recorder: { type: string }
+      brief: { type: string, pattern: '^b-[0-9a-f]{12}$', x-tudeo-expect: a brief's id such as b-3f9a0c21d4e7 }
+      prompt: { $ref: common.schema.json#/$defs/prompt }
       model: { type: string }
       sources:
         type: array
         items:
           type: object
-          required: [id, read]
+          required: [id, url, ref, read]
+          additionalProperties: false
           properties:
             id: { $ref: common.schema.json#/$defs/name }
             url: { type: string }
-            trunk: { type: string }
-            paths: { type: array, items: { $ref: common.schema.json#/$defs/path } }
+            ref: { type: string }
             cited: { type: string, pattern: '^[0-9a-f]{40}$', x-tudeo-expect: a commit of 40 hexadecimal digits }
             read: { type: string, pattern: '^[0-9a-f]{40}$', x-tudeo-expect: a commit of 40 hexadecimal digits }
-  scenes:
-    type: array
-    items:
-      type: object
-      required: [id, digest]
-      properties:
-        id: { $ref: common.schema.json#/$defs/name }
-        digest: { type: string, pattern: '^[0-9a-f]+$', x-tudeo-expect: hexadecimal digits }
+            paths:
+              type: array
+              items:
+                type: object
+                required: [path]
+                additionalProperties: false
+                properties:
+                  path: { $ref: common.schema.json#/$defs/path }
+                  object: { type: string, pattern: '^[0-9a-f]{40,64}$', x-tudeo-expect: a Git object's id }
+                  unread: { type: boolean }
+      scenes:
+        type: array
+        items:
+          type: object
+          required: [id]
+          additionalProperties: false
+          properties:
+            id: { $ref: common.schema.json#/$defs/name }
+            narration: { type: string, pattern: '^[0-9a-f]{8}$', x-tudeo-expect: 8 hexadecimal digits }
+            visual: { type: string, pattern: '^[0-9a-f]{8}$', x-tudeo-expect: 8 hexadecimal digits }
+            describe: { type: string, pattern: '^[0-9a-f]{8}$', x-tudeo-expect: 8 hexadecimal digits }
   findings:
     type: array
     items:
       type: object
-      required: [id, where, kind, claim, disposition]
+      required: [id, where, kind, claim]
+      additionalProperties: false
       properties:
-        id: { type: string, pattern: '^F[0-9]+$', x-tudeo-expect: a finding's id such as F1 }
-        where: { type: array, items: { $ref: common.schema.json#/$defs/name } }
-        kind: { enum: [contradicted, changed, tip-only, unsupported, uncited, imprecise] }
-        claim: { type: string }
-        evidence: { type: array, items: { type: string } }
+        id: { $ref: "#/$defs/id" }
+        where: { type: array, items: { $ref: common.schema.json#/$defs/name }, minItems: 1 }
+        kind: { $ref: "#/$defs/kind" }
+        claim: { type: string, minLength: 1 }
+        evidence:
+          type: array
+          items:
+            type: object
+            required: [source, commit, path, lines]
+            additionalProperties: false
+            properties:
+              source: { $ref: common.schema.json#/$defs/name }
+              commit: { type: string, pattern: '^[0-9a-f]{40}$', x-tudeo-expect: a commit of 40 hexadecimal digits }
+              path: { $ref: common.schema.json#/$defs/path }
+              lines: { type: string, pattern: '^[0-9]+-[0-9]+$', x-tudeo-expect: a line range such as 3-9 }
+        missing: { type: string }
         note: { type: string }
         suggestion: { type: string }
-        disposition: { type: string }
+        disposition: { enum: [open, fixed, dismissed] }
+        reason: { type: string, minLength: 1 }
+      allOf:
+        - if:
+            required: [disposition]
+            properties: { disposition: { const: dismissed } }
+          then: { required: [reason] }
+  previous:
+    type: array
+    items:
+      type: object
+      required: [id, answer]
+      additionalProperties: false
+      properties:
+        id: { $ref: "#/$defs/id" }
+        answer: { enum: [stands, gone] }
+        reason: { type: string }
+        cause:
+          type: array
+          items: { enum: [claim reworded, citation advanced, evidence changed] }
+        disposition: { enum: [open, fixed, dismissed] }
+        by: { $ref: "#/$defs/id" }
   notes: { type: string }
+$defs:
+  id: { type: string, pattern: '^F[0-9]+$', x-tudeo-expect: a finding's id such as F1 }
+  kind: { enum: [changed, tip-only, contradicted, unsupported, imprecise, uncited] }

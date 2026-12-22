@@ -203,12 +203,14 @@ func TestDriftNamesTheAudit(t *testing.T) {
 next: 2
 audit:
   date: 2026-12-20
-  brief: b
-  recorder: r
+  brief: b-000000000000
+  prompt: audit/1
   model: m
   sources:
     - id: app
-      paths: [README.md]
+      url: file:///app
+      ref: trunk
+      paths: [{ path: README.md }]
       read: %s
 `, read))
 	}

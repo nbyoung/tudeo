@@ -6,17 +6,23 @@
   "required": [
     "piece",
     "brief",
-    "model"
+    "model",
+    "sources"
   ],
+  "additionalProperties": false,
   "properties": {
     "piece": {
-      "type": "string"
+      "$ref": "common.schema.json#/$defs/name"
     },
     "brief": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^b-[0-9a-f]{12}$",
+      "x-tudeo-expect": "a brief's id such as b-3f9a0c21d4e7"
     },
     "model": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1,
+      "x-tudeo-expect": "the model's identifier"
     },
     "sources": {
       "type": "array",
@@ -27,19 +33,16 @@
           "read",
           "paths"
         ],
+        "additionalProperties": false,
         "properties": {
           "id": {
             "$ref": "common.schema.json#/$defs/name"
           },
           "cited": {
-            "type": "string",
-            "pattern": "^[0-9a-f]+$",
-            "x-tudeo-expect": "hexadecimal digits"
+            "$ref": "#/$defs/commit"
           },
           "read": {
-            "type": "string",
-            "pattern": "^[0-9a-f]+$",
-            "x-tudeo-expect": "hexadecimal digits"
+            "$ref": "#/$defs/commit"
           },
           "paths": {
             "type": "array",
@@ -59,6 +62,7 @@
           "kind",
           "claim"
         ],
+        "additionalProperties": false,
         "properties": {
           "where": {
             "anyOf": [
@@ -69,57 +73,231 @@
                 "type": "array",
                 "items": {
                   "$ref": "common.schema.json#/$defs/name"
-                }
+                },
+                "minItems": 1
               }
             ],
             "x-tudeo-expect": "a scene id or a list of scene ids"
           },
           "kind": {
             "enum": [
-              "contradicted",
               "changed",
               "tip-only",
+              "contradicted",
               "unsupported",
-              "uncited",
-              "imprecise"
+              "imprecise",
+              "uncited"
             ]
           },
           "claim": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "evidence": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "source": {
-                  "type": "string"
-                },
-                "commit": {
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                },
-                "lines": {
-                  "type": "string",
-                  "pattern": "^[0-9]+-[0-9]+$",
-                  "x-tudeo-expect": "a line range such as 3-9"
-                }
-              }
-            }
+            "$ref": "#/$defs/evidence"
+          },
+          "missing": {
+            "type": "string",
+            "minLength": 1
           },
           "note": {
             "type": "string"
           },
           "suggestion": {
             "type": "string"
+          },
+          "replaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "changed",
+                    "tip-only",
+                    "contradicted",
+                    "imprecise"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "evidence"
+              ],
+              "properties": {
+                "evidence": {
+                  "minItems": 1,
+                  "x-tudeo-expect": "at least one item of evidence for this kind"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "unsupported"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "maxItems": 0,
+                  "x-tudeo-expect": "empty",
+                  "since an unsupported claim has no evidence": null
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "uncited"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "missing"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "missing"
+                ]
+              },
+              "x-tudeo-expect": "`missing` only for the kind uncited"
+            }
+          }
+        ]
+      }
+    },
+    "previous": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "answer"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "answer": {
+            "enum": [
+              "stands",
+              "gone"
+            ]
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidence"
+          },
+          "note": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "answer"
+              ],
+              "properties": {
+                "answer": {
+                  "const": "stands"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "claim"
+              ]
+            }
+          }
+        ]
       }
     },
     "notes": {
       "type": "string"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^F[0-9]+$",
+      "x-tudeo-expect": "a finding's id such as F1"
+    },
+    "commit": {
+      "type": [
+        "string",
+        "integer",
+        "number"
+      ],
+      "pattern": "^[0-9a-f]+$",
+      "x-tudeo-expect": "hexadecimal digits"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "commit",
+          "path",
+          "lines"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "$ref": "common.schema.json#/$defs/name"
+          },
+          "commit": {
+            "$ref": "#/$defs/commit"
+          },
+          "path": {
+            "$ref": "common.schema.json#/$defs/path"
+          },
+          "lines": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "pattern": "^[0-9]+(-[0-9]+)?$",
+            "x-tudeo-expect": "a line or a range such as 3-9"
+          }
+        }
+      }
     }
   }
 }

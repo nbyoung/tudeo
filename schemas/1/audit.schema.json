@@ -8,6 +8,7 @@
     "next",
     "audit"
   ],
+  "additionalProperties": false,
   "properties": {
     "piece": {
       "$ref": "common.schema.json#/$defs/name"
@@ -23,9 +24,10 @@
       "required": [
         "date",
         "brief",
-        "recorder",
+        "prompt",
         "model"
       ],
+      "additionalProperties": false,
       "properties": {
         "date": {
           "type": "string",
@@ -33,10 +35,12 @@
           "x-tudeo-expect": "a date such as 2026-12-21"
         },
         "brief": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^b-[0-9a-f]{12}$",
+          "x-tudeo-expect": "a brief's id such as b-3f9a0c21d4e7"
         },
-        "recorder": {
-          "type": "string"
+        "prompt": {
+          "$ref": "common.schema.json#/$defs/prompt"
         },
         "model": {
           "type": "string"
@@ -47,8 +51,11 @@
             "type": "object",
             "required": [
               "id",
+              "url",
+              "ref",
               "read"
             ],
+            "additionalProperties": false,
             "properties": {
               "id": {
                 "$ref": "common.schema.json#/$defs/name"
@@ -56,14 +63,8 @@
               "url": {
                 "type": "string"
               },
-              "trunk": {
+              "ref": {
                 "type": "string"
-              },
-              "paths": {
-                "type": "array",
-                "items": {
-                  "$ref": "common.schema.json#/$defs/path"
-                }
               },
               "cited": {
                 "type": "string",
@@ -74,28 +75,61 @@
                 "type": "string",
                 "pattern": "^[0-9a-f]{40}$",
                 "x-tudeo-expect": "a commit of 40 hexadecimal digits"
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "path"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "path": {
+                      "$ref": "common.schema.json#/$defs/path"
+                    },
+                    "object": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{40,64}$",
+                      "x-tudeo-expect": "a Git object's id"
+                    },
+                    "unread": {
+                      "type": "boolean"
+                    }
+                  }
+                }
               }
             }
           }
-        }
-      }
-    },
-    "scenes": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "digest"
-        ],
-        "properties": {
-          "id": {
-            "$ref": "common.schema.json#/$defs/name"
-          },
-          "digest": {
-            "type": "string",
-            "pattern": "^[0-9a-f]+$",
-            "x-tudeo-expect": "hexadecimal digits"
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/name"
+              },
+              "narration": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}$",
+                "x-tudeo-expect": "8 hexadecimal digits"
+              },
+              "visual": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}$",
+                "x-tudeo-expect": "8 hexadecimal digits"
+              },
+              "describe": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}$",
+                "x-tudeo-expect": "8 hexadecimal digits"
+              }
+            }
           }
         }
       }
@@ -108,39 +142,60 @@
           "id",
           "where",
           "kind",
-          "claim",
-          "disposition"
+          "claim"
         ],
+        "additionalProperties": false,
         "properties": {
           "id": {
-            "type": "string",
-            "pattern": "^F[0-9]+$",
-            "x-tudeo-expect": "a finding's id such as F1"
+            "$ref": "#/$defs/id"
           },
           "where": {
             "type": "array",
             "items": {
               "$ref": "common.schema.json#/$defs/name"
-            }
+            },
+            "minItems": 1
           },
           "kind": {
-            "enum": [
-              "contradicted",
-              "changed",
-              "tip-only",
-              "unsupported",
-              "uncited",
-              "imprecise"
-            ]
+            "$ref": "#/$defs/kind"
           },
           "claim": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "evidence": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "object",
+              "required": [
+                "source",
+                "commit",
+                "path",
+                "lines"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "source": {
+                  "$ref": "common.schema.json#/$defs/name"
+                },
+                "commit": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{40}$",
+                  "x-tudeo-expect": "a commit of 40 hexadecimal digits"
+                },
+                "path": {
+                  "$ref": "common.schema.json#/$defs/path"
+                },
+                "lines": {
+                  "type": "string",
+                  "pattern": "^[0-9]+-[0-9]+$",
+                  "x-tudeo-expect": "a line range such as 3-9"
+                }
+              }
             }
+          },
+          "missing": {
+            "type": "string"
           },
           "note": {
             "type": "string"
@@ -149,13 +204,102 @@
             "type": "string"
           },
           "disposition": {
+            "enum": [
+              "open",
+              "fixed",
+              "dismissed"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "disposition"
+              ],
+              "properties": {
+                "disposition": {
+                  "const": "dismissed"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reason"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "previous": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "answer"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "answer": {
+            "enum": [
+              "stands",
+              "gone"
+            ]
+          },
+          "reason": {
             "type": "string"
+          },
+          "cause": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "claim reworded",
+                "citation advanced",
+                "evidence changed"
+              ]
+            }
+          },
+          "disposition": {
+            "enum": [
+              "open",
+              "fixed",
+              "dismissed"
+            ]
+          },
+          "by": {
+            "$ref": "#/$defs/id"
           }
         }
       }
     },
     "notes": {
       "type": "string"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^F[0-9]+$",
+      "x-tudeo-expect": "a finding's id such as F1"
+    },
+    "kind": {
+      "enum": [
+        "changed",
+        "tip-only",
+        "contradicted",
+        "unsupported",
+        "imprecise",
+        "uncited"
+      ]
     }
   }
 }
