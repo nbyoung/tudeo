@@ -1,4 +1,4 @@
 # status/082b.yaml
-gate: unit
+gate: integrate
 state: nominal
-note: T1 to T25 pass on Debian 13 under WSL2
+note: "Integrated on the native host at 12b43e3: tests pass; P1, P3, P4 met; P2 met as amended (clip plus 6 s there)"
