@@ -16,7 +16,7 @@ Legend: `tabloio gates`.
 | [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
-| [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
+| [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series |  | ⚪ | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |
@@ -39,7 +39,7 @@ Legend: `tabloio gates`.
 | `0ed2` | 2026-12-22 | Assembled at cb59082 on the native host; tests pass, P1, P2 and a diagram-edit re-cut meet their limits |  |
 | `6ad6` | 2026-12-22 | Assembled at cb59082 on the native host; real-browser tests pass with Chromium, P1 and P2 meet their limits |  |
 | `d28b` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
-| `043c` | 2026-12-22 | T1 to T19 pass on Debian 13 under WSL2 |  |
+| `043c` | 2026-12-22 | Integrated on the native host at cb59082: tests pass; P1 met as amended (8 s), P2 and P3 met |  |
 | `3fac` | 2026-12-22 | Assembled at cb59082 on the native host; tests pass, P1 to P3 meet their limits, P2 by 0.16 s at 20 pieces |  |
 | `6e8c` | 2026-12-21 | internal/doctor and tudeo doctor implement docs/mockups/6e8c rulings M1 to M5 in a fixed table of tools; their tests pass on Debian 13 under WSL2 with WSLg, where the demonstration ran as found and with PATH narrowed |  |
 | `cd86` | 2026-12-19 |  | `b3e7` Tableaux series in `https://github.com/nbyoung/tableaux-tudeo.git` at `757682b`, at ❔ undefined |
