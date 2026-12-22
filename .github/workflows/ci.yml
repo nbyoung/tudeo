@@ -4,7 +4,7 @@ on:
   pull_request:
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Graphviz 2.42, as on the hosts the gates accept; ubuntu-latest carries Graphviz 14
     steps:
       - uses: actions/checkout@v4
       - name: Install ffmpeg
