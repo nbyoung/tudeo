@@ -41,7 +41,7 @@ The brief raises three scenes of three forms: `gate-row` (vector, with a directi
 (terminal-interactive). The author of the prototype acted as the refining agent and followed the brief. The first cut of
 the revision showed the proxy card for `gate-row`, because the vector renderer on this base refuses an image outside the
 piece's directory; the agent copied the emoji beside the piece, as the brief says. The first still then showed an arrow
-under four gates only; the agent widened it and cut again. The final cut lasts about 161 s, with the three scenes rendered,
+under four gates only; the agent widened it and cut again. A cut lasts 160 to 161 s, since the voice varies between renders, with the three scenes rendered,
 no warning, and the narration word for word.
 
 The files sit outside Git, in `cuts/1caa-function/` under the Tudeo directory: `list.txt`, `brief.md`,
