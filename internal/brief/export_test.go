@@ -40,7 +40,7 @@ func TestExport(t *testing.T) {
 	}
 
 	dir := filepath.Join(t.TempDir(), "src")
-	ex, fs, err := ExportSource(ctx, m, pin, dir, []string{"docs/b.md", "docs/deep", "nothing.md", "/etc/passwd", "../x", "docs/b.md"})
+	ex, fs, err := ExportSource(ctx, m, pin, dir, []string{"docs/b.md", "docs/deep", "nothing.md", "/etc/passwd", "../x", "docs/../docs/deep/c.md", "docs/b.md"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,10 +66,10 @@ func TestExport(t *testing.T) {
 	if ex.Bytes != int64(len("one\n")+len("bee\n")+len("see\n")) {
 		t.Errorf("bytes %d", ex.Bytes)
 	}
-	if len(fs) != 3 {
+	if len(fs) != 4 {
 		t.Fatalf("findings %v", fs)
 	}
-	for i, want := range []string{"nothing.md at " + pin[:12], `"/etc/passwd" leaves the source`, `"../x" leaves the source`} {
+	for i, want := range []string{"nothing.md at " + pin[:12], `"/etc/passwd" leaves the source`, `"../x" leaves the source`, `"docs/../docs/deep/c.md" leaves the source`} {
 		if !strings.Contains(fs[i].Msg, want) || !strings.Contains(fs[i].Msg, "src") || len(fs[i].Loc) != 1 {
 			t.Errorf("finding %d: %+v", i, fs[i])
 		}

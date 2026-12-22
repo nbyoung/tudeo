@@ -106,7 +106,7 @@ func ExportSource(ctx context.Context, m *mirror.Mirror, commit, dir string, rea
 	}
 	for _, p := range read {
 		clean := path.Clean(strings.TrimSuffix(p, "/"))
-		if clean == "." || unsafe(clean) {
+		if unsafe(p) || clean == "." {
 			fs = append(fs, lang.Finding{Sev: lang.Warning, Loc: []string{p},
 				Msg: fmt.Sprintf("%s: %q leaves the source; not exported", id, p)})
 			continue
