@@ -99,6 +99,9 @@ properties:
         fidelity:
           enum: [proxy, sketch, rendered, final]
           x-tudeo-effect: proxy applies
+        prompt:
+          $ref: common.schema.json#/$defs/prompt
+          description: The version of the refinement prompt that raised the scene, such as refine/1.
         visual:
           type: object
           x-tudeo-expect: a mapping

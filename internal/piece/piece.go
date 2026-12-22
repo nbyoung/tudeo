@@ -418,6 +418,8 @@ func (ps *parser) scene(n *yaml.Node, loc []string) (Scene, bool) {
 			} else {
 				ps.ignore(l)
 			}
+		case "prompt":
+			ps.match(v, l, promptRe)
 		case "narration":
 			if ps.text(v, l) {
 				s.Narration = v.Value
