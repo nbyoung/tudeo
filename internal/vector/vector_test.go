@@ -217,6 +217,7 @@ func TestSmallest(t *testing.T) {
 		{`<g id="graph0" class="graph" transform="scale(0.5 0.5) rotate(0) translate(4 4)"><g><text font-size="26">a</text></g></g>`, 13},
 		{`<g transform="scale(0.5)"><text font-size="26">a</text></g>`, 26},
 		{`<rect width="4"/>`, 0},
+		{`<g style="font-size:12px"><path d="M0 0h4v4z"/></g>`, 0},
 		{`<text font-size="2em">a</text>`, 0},
 	} {
 		if got := smallest(doc(c.inner)); got != c.want {
