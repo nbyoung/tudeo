@@ -1,4 +1,4 @@
 # status/3fac.yaml
-gate: unit
+gate: integrate
 state: nominal
-note: T1 to T19 pass on Debian 13 under WSL2
+note: Assembled at cb59082 on the native host; tests pass, P1 to P3 meet their limits, P2 by 0.16 s at 20 pieces
