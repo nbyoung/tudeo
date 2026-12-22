@@ -1,0 +1,15 @@
+digraph tree {
+  node [shape=box];
+  subgraph cluster_all {
+    style=filled; fillcolor="#663d8040"; label="The whole tree";
+    root [label="0001\nRoot\nOne"];
+    subgraph cluster_part {
+      style=filled; label="One part";
+      part [label="0002\nPart\nTwo"];
+      left [label="0003\nLeft leaf\nOne"];
+      right [label="0004\nRight leaf\nTwo"];
+    }
+    other [label="0005\nOther\nOne"];
+  }
+  root -> part; root -> other; part -> left; part -> right;
+}
