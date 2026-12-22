@@ -1,5 +1,4 @@
 # status/fcb6.yaml
 gate: unit
 state: nominal
-reason: blocked
 note: "Integrate is ready: the native host (Linux Mint 22.3) carries Go 1.27.1, ffmpeg 6.1.1, Graphviz 2.43, Piper 1.9.1, VHS 2.0.1 and Chromium, and tudeo doctor exits 0 there"
