@@ -1,4 +1,4 @@
 # status/0ed2.yaml
-gate: design
+gate: implementation
 state: nominal
-note: Q1 to Q3 (a), D9's helper shared with 38b5 (bb05fa7); the owner reviewed the design in 6143aaa
+note: internal/vector implements docs/design/0ed2.md D1 to D13 as vector/2, with scene.Fit and fonts.WriteConfig; T1 to T23 pass on Debian 13 under WSL2
