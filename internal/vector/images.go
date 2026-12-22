@@ -126,8 +126,18 @@ func hasXMLDeclaration(data []byte) bool {
 	return ok && len(rest) > 0 && strings.IndexByte(" \t\r\n", rest[0]) >= 0
 }
 
+// sharesLine reports whether an SVG's <svg stands on the line that ends its XML declaration.
+func sharesLine(data []byte) bool {
+	_, rest, ok := bytes.Cut(data, []byte("?>"))
+	if !ok {
+		return false
+	}
+	line, _, _ := bytes.Cut(rest, []byte("\n"))
+	return bytes.Contains(line, []byte("<svg"))
+}
+
 // checkImages checks, before layout, each image that a DOT source names: it lies inside bound, its kind is one that
-// inlines, and an SVG starts with the XML declaration that dot 2.42 needs to load it (D7).
+// inlines, and an SVG starts with an XML declaration on a line of its own, which dot 2.42 needs to load it (D7).
 func checkImages(bound, pieceDir string, src []byte, refs []string) error {
 	for _, ref := range refs {
 		data, err := readImage(bound, pieceDir, ref)
@@ -144,6 +154,9 @@ func checkImages(bound, pieceDir string, src []byte, refs []string) error {
 		}
 		if kind == "image/svg+xml" && !hasXMLDeclaration(data) {
 			return fmt.Errorf(`the image %s needs an XML declaration as its first line, <?xml version="1.0" encoding="UTF-8"?>, before dot can load it`, ref)
+		}
+		if kind == "image/svg+xml" && sharesLine(data) {
+			return fmt.Errorf("the image %s has <svg on the line of its XML declaration, where dot draws nothing; put <svg on the next line", ref)
 		}
 	}
 	return nil

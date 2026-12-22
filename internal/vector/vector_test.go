@@ -345,6 +345,28 @@ func TestXMLDeclaration(t *testing.T) {
 	}
 }
 
+// T11: an SVG image whose <svg shares a line with its XML declaration, which dot would draw as nothing, fails.
+func TestSharedLine(t *testing.T) {
+	root := fixture(t)
+	dir := filepath.Join(root, "pieces")
+	write(t, root, "brand/emoji/line.svg", `<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>`)
+	write(t, dir, "a.dot", `digraph { a [image="../brand/emoji/line.svg"] }`)
+	_, err := (Renderer{}).Render(context.Background(), vscene(dir, "a.dot"), scene.Env{Fonts: installed(t), Work: t.TempDir(), Theme: theme.Default()})
+	want := "a.dot: the image ../brand/emoji/line.svg has <svg on the line of its XML declaration, where dot draws nothing; put <svg on the next line"
+	if err == nil || err.Error() != want {
+		t.Errorf("error %v", err)
+	}
+	for data, shared := range map[string]bool{
+		"<?xml version=\"1.0\"?> <svg/>":    true,
+		"<?xml version=\"1.0\"?>\n<svg/>":   false,
+		"<?xml version=\"1.0\"?>\r\n<svg/>": false,
+	} {
+		if sharesLine([]byte(data)) != shared {
+			t.Errorf("%q", data)
+		}
+	}
+}
+
 // D5: a label that dot measures in the mono face draws in it, inside its box.
 func TestMonoFits(t *testing.T) {
 	needDot(t)

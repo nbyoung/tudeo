@@ -98,7 +98,8 @@ func TestCutFailures(t *testing.T) {
 // T21: a cached still repeats its warning; an image edit re-renders that scene alone; a theme edit re-renders all.
 func TestCutCache(t *testing.T) {
 	e := newCutEnv(t)
-	image := `<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="#ff0000"/></svg>`
+	image := `<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="#ff0000"/></svg>`
 	write(t, e.dir, "i.svg", image)
 	write(t, e.dir, "image.dot", `digraph { a [image="i.svg"] }`)
 	write(t, e.dir, "small.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 500"><text x="0" y="40" font-size="8">tiny</text></svg>`)
