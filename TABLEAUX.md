@@ -11,13 +11,13 @@ Legend: `tabloio gates`.
 | [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
 | [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
-| [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
+| [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
-| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
-| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
+| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
+| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
-| [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
+| [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series |  | ⚪ | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
@@ -34,11 +34,13 @@ Legend: `tabloio gates`.
 | `6d63` | 2026-12-22 | The suite passes on the native host (Linux Mint 22.3) at 5cef2cf; P1 0.1 s, P2 0.65 s over three sources, not five, and P3 28 ms meet their limits; the Tableaux series' t01 checks clean and cuts whole; the owner evaluates at validate |  |
 | `a214` | 2026-12-21 | T1 to T24 pass on Debian 13 under WSL2, none skipped; tudeo check on a fresh clone of tableaux-tudeo exits 0 with no finding |  |
 | `8f24` | 2026-12-22 | T1 to T18 pass on Debian 13 under WSL2 |  |
-| `38b5` `043c` `3fac` | 2026-12-22 | T1 to T19 pass on Debian 13 under WSL2 |  |
+| `38b5` | 2026-12-22 | Assembled at cb59082 on the native host; tests pass, P1 and P2 meet their limits, the series cut draws every card |  |
 | `082b` | 2026-12-22 | T1 to T25 pass on Debian 13 under WSL2 |  |
-| `0ed2` | 2026-12-22 | T1 to T23 pass on Debian 13 under WSL2 |  |
-| `6ad6` | 2026-12-22 | T1 to T21 pass with none skipped on Debian 13 under WSL2 with a Windows-side Chrome 159, against internal/capture as capture/2 and internal/session; the design states the code's silent choices at unit |  |
+| `0ed2` | 2026-12-22 | Assembled at cb59082 on the native host; tests pass, P1, P2 and a diagram-edit re-cut meet their limits |  |
+| `6ad6` | 2026-12-22 | Assembled at cb59082 on the native host; real-browser tests pass with Chromium, P1 and P2 meet their limits |  |
 | `d28b` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
+| `043c` | 2026-12-22 | T1 to T19 pass on Debian 13 under WSL2 |  |
+| `3fac` | 2026-12-22 | Assembled at cb59082 on the native host; tests pass, P1 to P3 meet their limits, P2 by 0.16 s at 20 pieces |  |
 | `6e8c` | 2026-12-21 | internal/doctor and tudeo doctor implement docs/mockups/6e8c rulings M1 to M5 in a fixed table of tools; their tests pass on Debian 13 under WSL2 with WSLg, where the demonstration ran as found and with PATH narrowed |  |
 | `cd86` | 2026-12-19 |  | `b3e7` Tableaux series in `https://github.com/nbyoung/tableaux-tudeo.git` at `757682b`, at ❔ undefined |
 | `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
