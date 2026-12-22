@@ -1002,3 +1002,57 @@ Either way, a finding without evidence binds to its claim alone, the cause and t
 and a `stands` answer that rewords the claim lapses the dismissal. Recommendation: (b), since it keeps the author's
 dismissals standing across the routine commits of the first pieces' sources, which is the cost (a) would make the
 audit's most frequent noise.
+
+## Notes at unit (2026-12-22)
+
+These notes state what the implementation does where this design is silent, where an assumed interface proves false
+and where an example differs from the code. They change no decision.
+
+### Choices where the design is silent
+
+- **A stub.** 6d63 D12 makes a piece without scenes valid, so it is a piece with nothing to audit. `--status` passes
+  over it, with or without the piece named: it prints `<file>:1:1: note: a stub: the piece has no scenes yet, so there
+  is nothing to audit` on standard error, prints no report line, which leaves M6's vocabulary as it is, reads no
+  record and exits 0 on the stub's account. `Status` returns a `Report` with `Stub` set, and `Suggest` suggests
+  nothing. `tudeo audit`, `tudeo brief audit` and `--record` stop with exit 1 and `<file>: a stub: the piece has no
+  scenes yet, so there is nothing to audit`.
+- **A citation of the trunk's tip** gives the brief one commit, though D3's table gives a commit citation two: the two
+  are the same text. The record then holds no `cited`, and `changed` and `tip-only` do not apply to that source.
+- **A source with no trunk** whose citation is absent, or names no one commit, is an error that names the source.
+- **The citation advanced** (D10), where the record gives a source one commit, means that a commit or tag citation now
+  resolves to another commit than the one the audit read.
+- **A failed fetch.** `Report` and `Suggestion` carry `Notes`, one per failed fetch. `--status` prints each as a
+  warning, and `tudeo voice` and `tudeo publish` print each as a note (043c T18).
+- **A dismissal on a second recording.** When the first recording lapses a dismissal, a second recording against the
+  same brief takes the dismissal from the baseline again, so both reach one result.
+- **A findings file without a `brief` line** stays where it is when a command composes.
+- **The `scenes` line** of `--status` reads `none changed` when no scene is changed, new, removed or renamed.
+- **The package's surface** beyond the design: `ReadSources` for 043c D14, `Options.Shared` and `Options.Fetching` for
+  one fetch of each mirror across pieces, `RecordFindings`, and the errors `Rejected`, `RecordError` and `StubError`.
+
+### Assumed interfaces
+
+- **A1 is false.** `piece.Piece` holds no title, sources, `open` list or cites. `internal/audit` reads them from the
+  YAML document through `yamlx`, beside `lang.ReadPiece`.
+- **A2 is false.** `lang` has no `ReadFile`. The audit decodes with `yamlx.Decode` and validates with `lang.Validate`;
+  for a findings file it makes every schema finding an error.
+- **A4 is false.** `workspace.Find` gives no sources. `internal/audit` reads their ids and URLs from `programme.yaml`
+  itself.
+- **A7 is false.** Besides `audit.date` and `audit.sources[].read`, the drift line reads
+  `audit.sources[].paths[].path`, to find whether the audit covers the path that drifts.
+
+### The mirror
+
+`internal/mirror` gains two things beyond D3's four reads: `Info`, which returns a commit's date and subject for the
+brief, and `Diff`, which takes a second path, so a renamed file's diff compares its two names.
+
+### The brief's size
+
+D6 estimates about 200 lines. The briefs measure more. The trial at implementation measures 322 to 355 lines, 13 to
+15 KB. A measurement at unit, on the first Tableaux piece with three sources, four paths and 11 scenes, gives 335
+lines and 11 KB for a first audit, and 605 lines and 17 KB with a previous audit of nine findings, which the brief
+states in full (D10).
+
+### The implementation's steps
+
+Steps 2 to 6 of the implementation notes land in one commit, since the prototype's package gives way at once.
