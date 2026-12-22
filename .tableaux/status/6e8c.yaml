@@ -1,4 +1,5 @@
 # status/6e8c.yaml
 gate: function
 state: nominal
-note: internal/doctor and tudeo doctor implement docs/mockups/6e8c rulings M1 to M5 in a fixed table of tools; their tests pass on Debian 13 under WSL2 with WSLg, where the demonstration ran as found and with PATH narrowed
+reason: review
+note: The design in docs/design/6e8c.md awaits review; it asks no question
