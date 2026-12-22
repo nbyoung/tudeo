@@ -1,4 +1,4 @@
 # status/38b5.yaml
-gate: unit
+gate: integrate
 state: nominal
-note: T1 to T19 pass on Debian 13 under WSL2
+note: Assembled at cb59082 on the native host; tests pass, P1 and P2 meet their limits, the series cut draws every card
