@@ -15,20 +15,23 @@ import (
 )
 
 const briefUsage = `usage: tudeo brief extract <piece.yaml> [--offline] [--out DIR]
+       tudeo brief refine <piece.yaml> [SCENE ...] [--direct SCENE=TEXT]... [--out DIR]
        tudeo brief audit <piece.yaml> [--no-fetch | --record FILE | --status]`
 
 // runBrief runs `tudeo brief` (8f24 D2): extract, and audit (3fac).
 func runBrief(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if len(args) == 0 {
-		return usageError{"brief takes a subcommand: extract or audit\n" + briefUsage}
+		return usageError{"brief takes a subcommand: extract, refine or audit\n" + briefUsage}
 	}
 	switch args[0] {
 	case "audit":
 		return runAudit(ctx, args[1:], stdout, stderr, true)
 	case "extract":
 		return runExtract(ctx, args[1:], stdout, stderr)
+	case "refine":
+		return runRefine(ctx, args[1:], stdout, stderr)
 	}
-	return usageError{fmt.Sprintf("unknown brief subcommand %q: extract or audit\n%s", args[0], briefUsage)}
+	return usageError{fmt.Sprintf("unknown brief subcommand %q: extract, refine or audit\n%s", args[0], briefUsage)}
 }
 
 func runExtract(ctx context.Context, args []string, stdout, stderr io.Writer) error {

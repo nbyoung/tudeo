@@ -21,7 +21,8 @@ func TestPromptVersion(t *testing.T) {
 	if *update {
 		body, _ := readPrompt(promptFile(Extract))
 		common, _ := readPrompt("common.md")
-		line := Extract + " " + PromptDigest(body, common) + "\n"
+		refine, _ := readPrompt("refine-1.md")
+		line := Extract + " " + PromptDigest(body, common) + "\n" + Refine + " " + PromptDigest(refine, common) + "\n"
 		if err := os.WriteFile(filepath.Join(pkgDir, "prompt", "versions.txt"), []byte(line), 0o644); err != nil {
 			t.Fatal(err)
 		}
