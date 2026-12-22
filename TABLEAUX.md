@@ -4,24 +4,24 @@
 
 Legend: `tabloio gates`.
 
-| Id | Task | ❔ | 📝 | 📌 | 🔧 | 📐 | 🧱 | 📏 | 🔗 | 🌍 | 🚀 ×0 |
+| Id | Task | ❔ | 📝 | 📌 | 🔧 | 📐 | 🧱 | 📏 | 🔗 | 🌍 | 🚀 |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
-| [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
-| [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 |  |
-| [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
-| [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
-| [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
-| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
-| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
-| [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
-| [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 |  |
-| [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series |  | ⚪ | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |  |
-| [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`2576`](.tableaux/tasks/2576.yaml) | **Tudeo** |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`fcb6`](.tableaux/tasks/fcb6.yaml) | &nbsp;&nbsp;Walking skeleton |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
+| [`6d63`](.tableaux/tasks/6d63.yaml) | &nbsp;&nbsp;Tudeo languages |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
+| [`a214`](.tableaux/tasks/a214.yaml) | &nbsp;&nbsp;Visual motifs |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
+| [`8f24`](.tableaux/tasks/8f24.yaml) | &nbsp;&nbsp;Extraction brief |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`38b5`](.tableaux/tasks/38b5.yaml) | &nbsp;&nbsp;Text scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`082b`](.tableaux/tasks/082b.yaml) | &nbsp;&nbsp;Terminal scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`0ed2`](.tableaux/tasks/0ed2.yaml) | &nbsp;&nbsp;Vector scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`6ad6`](.tableaux/tasks/6ad6.yaml) | &nbsp;&nbsp;Screen-capture scenes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series |  | ⚪ | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |
+| [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 
 ❔ undefined · 📝 defined · 📌 mockup · 🔧 function · 📐 design · 🧱 implementation · 📏 unit · 🔗 integrate · 🌍 validate · 🚀 release · ⚪ undefined · 🟢 nominal · ⛔ blocked · 🤖 an agent contributes · 👀 a reviewer accepts · 🪆 a subproject does the work.
 
@@ -31,7 +31,7 @@ Legend: `tabloio gates`.
 |---|---|---|---|
 | `2576` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings | rolled up from `d28b` Photograph and video scenes |
 | `fcb6` | 2026-12-22 | Integrate is ready: the native host (Linux Mint 22.3) carries Go 1.27.1, ffmpeg 6.1.1, Graphviz 2.43, Piper 1.9.1, VHS 2.0.1 and Chromium, and tudeo doctor exits 0 there |  |
-| `6d63` | 2026-12-20 | T1 to T27 pass on Debian 13 under WSL2 with ffmpeg, git and dot present; tudeo check of the Tableaux workspace passes online and offline; the takes schema now states D10 |  |
+| `6d63` | 2026-12-22 | The suite passes on the native host (Linux Mint 22.3) at 5cef2cf; P1 0.1 s, P2 0.65 s over three sources, not five, and P3 28 ms meet their limits; the Tableaux series' t01 checks clean and cuts whole; the owner evaluates at validate |  |
 | `a214` | 2026-12-21 | T1 to T24 pass on Debian 13 under WSL2, none skipped; tudeo check on a fresh clone of tableaux-tudeo exits 0 with no finding |  |
 | `8f24` | 2026-12-21 | internal/brief, mirror.Tree, lang.Pieces and tudeo brief extract implement docs/design/8f24.md D1 to D17 and A2 to A4; T1 to T18 pass on Debian 13 under WSL2 |  |
 | `38b5` | 2026-12-21 | internal/text, media.SVG and DrawSVG, fonts.Missing and Scene.Bookend implement docs/design/38b5.md D1 to D15 as the vector scenes' rulings amend D11; T1 to T19 pass on Debian 13 under WSL2 |  |
