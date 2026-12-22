@@ -1,3 +1,4 @@
 gate: function
 state: nominal
-note: tudeo brief refine lists each scene's reach and composes prompt refine/1; an agent followed one brief to a cut with three raised scenes (docs/function/1caa.md)
+reason: review
+note: The design in docs/design/1caa.md awaits review; it asks no question
