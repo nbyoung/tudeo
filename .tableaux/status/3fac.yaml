@@ -1,4 +1,4 @@
 # status/3fac.yaml
-gate: design
+gate: implementation
 state: nominal
-note: Q1 (b), a dismissal's evidence changes by passage (159e57b); the owner reviewed the design in 41a1b3f
+note: internal/audit implements docs/design/3fac.md D1 to D16; T1 to T19 pass on Debian 13 under WSL2
