@@ -21,7 +21,7 @@ Legend: `tabloio gates`.
 | [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series |  | ⚪ | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |  |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
-| [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
+| [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief |  |  |  | 🟢 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 |  |
 
 ❔ undefined · 📝 defined · 📌 mockup · 🔧 function · 📐 design · 🧱 implementation · 📏 unit · 🔗 integrate · 🌍 validate · 🚀 release · ⚪ undefined · 🟢 nominal · ⛔ blocked · 🤖 an agent contributes · 👀 a reviewer accepts · 🪆 a subproject does the work.
 
@@ -44,6 +44,6 @@ Legend: `tabloio gates`.
 | `6e8c` | 2026-12-21 | internal/doctor and tudeo doctor implement docs/mockups/6e8c rulings M1 to M5 in a fixed table of tools; their tests pass on Debian 13 under WSL2 with WSLg, where the demonstration ran as found and with PATH narrowed |  |
 | `cd86` | 2026-12-19 |  | `b3e7` Tableaux series in `https://github.com/nbyoung/tableaux-tudeo.git` at `757682b`, at ❔ undefined |
 | `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
-| `1caa` | 2026-12-21 | M1 to M9 ruled as recommended (bad2e2c); the owner reviewed the mockup in 635ddff |  |
+| `1caa` | 2026-12-22 | tudeo brief refine lists each scene's reach and composes prompt refine/1; an agent followed one brief to a cut with three raised scenes (docs/function/1caa.md) |  |
 
 Command: `tabloio tableau --ref main --window 1 --level glance`
