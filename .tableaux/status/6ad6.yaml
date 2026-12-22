@@ -1,4 +1,4 @@
 # status/6ad6.yaml
-gate: unit
+gate: integrate
 state: nominal
-note: T1 to T21 pass with none skipped on Debian 13 under WSL2 with a Windows-side Chrome 159, against internal/capture as capture/2 and internal/session; the design states the code's silent choices at unit
+note: Assembled at cb59082 on the native host; real-browser tests pass with Chromium, P1 and P2 meet their limits
