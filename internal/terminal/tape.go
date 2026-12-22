@@ -15,8 +15,9 @@ import (
 )
 
 const (
-	staticMin, staticMax = 24, 40 // a static scene's type, in px
-	interactivePx        = 24     // an interactive scene's type: the first piece's longest view fits (111 columns)
+	staticMin, staticMax = 24, 40  // a static scene's type, in px
+	staticSettle         = "200ms" // frames VHS records between Show and the still
+	interactivePx        = 24      // an interactive scene's type: the first piece's longest view fits (111 columns)
 	lineHeight           = 1.2
 
 	monoAdvance = 1233.0 / 2048 // DejaVu Sans Mono's advance, in em
@@ -130,8 +131,11 @@ func staticTape(t *theme.Theme, w, h int, tape string, px int) (string, error) {
 	if !ok {
 		return "", fmt.Errorf("quote cannot write %s into the tape", tape+"/still.png")
 	}
+	// The Sleep makes VHS record several frames after Show: with one frame, VHS's encode of its discarded clip never
+	// ends under ffmpeg 6.1.1 (overlay shortest=1 over an endless colour source), and the scene times out.
 	return hd + strings.Join([]string{
-		"Hide", src, "Enter", "Wait@" + sentinelWait + " /" + sentinelWords + "$/", "Show", "Screenshot " + shot, "",
+		"Hide", src, "Enter", "Wait@" + sentinelWait + " /" + sentinelWords + "$/", "Show", "Sleep " + staticSettle,
+		"Screenshot " + shot, "",
 	}, "\n"), nil
 }
 

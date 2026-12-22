@@ -13,4 +13,5 @@ Type "source '/work/tape/show.sh'"
 Enter
 Wait@10s /tudeo-ready$/
 Show
+Sleep 200ms
 Screenshot "/work/tape/still.png"
