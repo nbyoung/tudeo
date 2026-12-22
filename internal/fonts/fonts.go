@@ -100,8 +100,6 @@ var (
 	parseOnce sync.Once
 	parsed    [3]*opentype.Font
 	parseErr  error
-	mu        sync.Mutex
-	faces     = map[[2]int]xfont.Face{}
 )
 
 func face(f Face, size int) xfont.Face {
@@ -116,17 +114,12 @@ func face(f Face, size int) xfont.Face {
 	if parseErr != nil {
 		panic("fonts: embedded font does not parse: " + parseErr.Error())
 	}
-	mu.Lock()
-	defer mu.Unlock()
-	k := [2]int{int(f), size}
-	if fc, ok := faces[k]; ok {
-		return fc
-	}
+	// A new face each call: an opentype.Face holds a scratch buffer and is not safe for concurrent use, and the cut
+	// renders scenes in parallel (--jobs). The parsed font is shared; making a face costs one small allocation.
 	fc, err := opentype.NewFace(parsed[f], &opentype.FaceOptions{Size: float64(size), DPI: 72, Hinting: xfont.HintingNone})
 	if err != nil {
 		panic("fonts: " + err.Error())
 	}
-	faces[k] = fc
 	return fc
 }
 
