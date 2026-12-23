@@ -176,6 +176,7 @@ func (f *FFmpeg) DrawSVG(ctx context.Context, s SVG, out string) error {
 	}
 	vf := fmt.Sprintf("format=rgba,pad=%d:%d:%d:%d:color=%s,format=%s", s.Canvas.X, s.Canvas.Y, s.At.Min.X, s.At.Min.Y, pad, format)
 	args := []string{"-hide_banner", "-loglevel", "error", "-y", "-i", src, "-vf", vf, "-frames:v", "1", out}
+	trace(f.ffmpeg, args)
 	cmd := exec.CommandContext(ctx, f.ffmpeg, args...)
 	var errb bytes.Buffer
 	cmd.Stderr = &errb

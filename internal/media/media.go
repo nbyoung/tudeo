@@ -29,6 +29,7 @@ func Probe(ctx context.Context) (*FFmpeg, error) {
 	if f.ffprobe, err = exec.LookPath("ffprobe"); err != nil {
 		return nil, fmt.Errorf("ffprobe is not on PATH")
 	}
+	trace(f.ffmpeg, []string{"-version"})
 	out, err := exec.CommandContext(ctx, f.ffmpeg, "-version").Output()
 	if err != nil {
 		return nil, fmt.Errorf("ffmpeg -version: %w", err)
@@ -48,6 +49,7 @@ func Tail(s string) string {
 
 func run(ctx context.Context, bin string, args ...string) ([]byte, error) {
 	var out, errb bytes.Buffer
+	trace(bin, args)
 	cmd := exec.CommandContext(ctx, bin, args...)
 	cmd.Stdout, cmd.Stderr = &out, &errb
 	if err := cmd.Run(); err != nil {
@@ -70,7 +72,9 @@ func (f *FFmpeg) Run(ctx context.Context, args ...string) error {
 // filter such as loudnorm prints its measurement. A failure returns the tail of the standard error (043c D8).
 func (f *FFmpeg) Report(ctx context.Context, args ...string) (string, error) {
 	var errb bytes.Buffer
-	cmd := exec.CommandContext(ctx, f.ffmpeg, append([]string{"-hide_banner", "-nostats", "-y"}, args...)...)
+	args = append([]string{"-hide_banner", "-nostats", "-y"}, args...)
+	trace(f.ffmpeg, args)
+	cmd := exec.CommandContext(ctx, f.ffmpeg, args...)
 	cmd.Stderr = &errb
 	if err := cmd.Run(); err != nil {
 		if ctx.Err() != nil {
