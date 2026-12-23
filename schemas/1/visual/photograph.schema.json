@@ -12,7 +12,7 @@
     "source": {
       "$ref": "../common.schema.json#/$defs/path",
       "x-tudeo-file": "media",
-      "description": "A file under the media directory."
+      "description": "The photograph's file under the media directory. The cut shows it whole inside the theme's margin on its background."
     }
   }
 }

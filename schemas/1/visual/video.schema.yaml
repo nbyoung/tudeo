@@ -14,4 +14,16 @@ properties:
   source:
     $ref: ../common.schema.json#/$defs/path
     x-tudeo-file: media
-    description: A file under the media directory.
+    description: The clip's file under the media directory. The cut shows it whole inside the theme's margin on its background.
+  trim:
+    type: object
+    x-tudeo-expect: a mapping of in and out
+    additionalProperties: false
+    description: The one span of the clip that the scene shows, muted. A second span is a second scene.
+    properties:
+      in:
+        $ref: ../common.schema.json#/$defs/duration
+        description: Where the span starts; absent, the clip's start.
+      out:
+        $ref: ../common.schema.json#/$defs/duration
+        description: Where the span ends; absent, the clip's end.

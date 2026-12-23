@@ -17,6 +17,7 @@ import (
 	"github.com/nbyoung/tudeo/internal/config"
 	"github.com/nbyoung/tudeo/internal/cut"
 	"github.com/nbyoung/tudeo/internal/lang"
+	_ "github.com/nbyoung/tudeo/internal/picture" // registers the photograph and video forms
 	"github.com/nbyoung/tudeo/internal/piece"
 	_ "github.com/nbyoung/tudeo/internal/proxy"    // registers the proxy renderer of every form
 	_ "github.com/nbyoung/tudeo/internal/terminal" // registers the terminal forms at rendered fidelity
