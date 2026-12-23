@@ -270,6 +270,10 @@ in the producer's `describe`, as M2 rules.
 
 ### D8. The prompt and its version (M9, unknowns 6 and 7)
 
+> **Amended at implementation (2026-12-22).** The prompt is `refine-3.md` (`refine/3`): the hand-back's `ffmpeg`
+> gains `-nostdin` (D16), a change of wording, so the version rises by this rule. Read `refine/2` below as `refine/3`,
+> and D19's step as `refine/4`. See "Notes at implementation (2026-12-22)".
+
 The prompt is `prompt/refine-2.md`, embedded beside `extract-2.md`, a `text/template` that includes the `yaml-rules`
 partial of `common.md` (8f24 D17). The prototype's `refine-1.md` goes, and Git keeps it.
 
@@ -505,6 +509,10 @@ the prompt's version rises with the wording (D8). T6 fails when a visual schema 
 
 ### D16. The hand-back (M7, unknowns 10 and 11, 6e8c A2)
 
+> **Amended at implementation (2026-12-22).** The prompt is `refine-3.md` (`refine/3`): the hand-back's `ffmpeg`
+> gains `-nostdin` (D16), a change of wording, so the version rises by this rule. Read `refine/2` below as `refine/3`,
+> and D19's step as `refine/4`. See "Notes at implementation (2026-12-22)".
+
 The brief's last section asks the agent, from the workspace root, in this order:
 
 1. To run `tudeo check --offline <piece>` and clear every error and warning about what it changed.
@@ -577,6 +585,10 @@ no file, as `tudeo: warning: <message>`. The listing prints the configuration's 
 report line.
 
 ### D19. Photographs and video: what d28b's design adds (the owner's ruling of 2026-12-22)
+
+> **Amended at implementation (2026-12-22).** The prompt is `refine-3.md` (`refine/3`): the hand-back's `ffmpeg`
+> gains `-nostdin` (D16), a change of wording, so the version rises by this rule. Read `refine/2` below as `refine/3`,
+> and D19's step as `refine/4`. See "Notes at implementation (2026-12-22)".
 
 The owner rules on 2026-12-22 that this design no longer waits for d28b's: the prompt carries one section per form it
 raises (M6), so d28b's design adds the photograph and video sections when it lands. Until then a photograph or video
@@ -873,3 +885,15 @@ direction:
   neither changes a renderer or the cut.
 - **`Describe` for an `anyOf`** (A1): an addition to 6d63 D21's output for a case that design leaves unstated, which no
   existing brief's text reaches.
+
+## Notes at implementation (2026-12-22)
+
+- **`-nostdin` and `refine/3`.** The hand-back's loop reads the cut's `id at` lines from a pipe, and `ffmpeg` reads the
+  same standard input for its key presses: `ffmpeg` 6.1.1, on CI and on the native host, took the first letter of the
+  next scene's id, so a still named `ast.png` stood for `last`. The brief's `ffmpeg` command gains `-nostdin`, and T13
+  runs the commands against an `ffmpeg` that takes that byte unless `-nostdin` is given. The prompt's wording changes,
+  so it becomes `refine-3.md` (`refine/3`) under D8's rule; `refine/2` never left `main`'s unit of work. d28b's
+  photograph and video sections (D19) step it to `refine/4`.
+- **T14 reads the cut's warnings whole.** A browser without its sandbox prints a stack trace, which the cut quotes in
+  its fallback warning across several lines. T14 matches the whole output, and a fake browser that prints such a trace
+  proves it.
