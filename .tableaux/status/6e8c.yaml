@@ -1,4 +1,4 @@
 # status/6e8c.yaml
-gate: implementation
+gate: unit
 state: nominal
-note: internal/doctor, cmd/tudeo, internal/media, internal/vector and the README's Installing section implement docs/design/6e8c.md D1 to D16; T1 to T22 pass on Debian 13 under WSL2
+note: T1 to T22 pass on Debian 13 under WSL2, as do gofmt, go vet and the whole suite, with no skip; H1 reports every row ok but obs, which the host lacks
