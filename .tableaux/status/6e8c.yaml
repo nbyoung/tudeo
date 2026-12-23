@@ -1,5 +1,4 @@
 # status/6e8c.yaml
-gate: function
+gate: design
 state: nominal
-reason: review
-note: The design in docs/design/6e8c.md awaits review; it asks no question
+note: No questions; the Windows OBS row reduced to presence at review (61fdc65); the owner reviewed the design in d170f4b
