@@ -24,7 +24,7 @@ func runDoctor(args []string, stdout, stderr io.Writer) int {
 	for _, f := range findings {
 		fmt.Fprintln(stderr, "tudeo: configuration: "+f.Msg)
 	}
-	r := doctor.Run(context.Background(), cfg)
+	r := doctor.Run(context.Background(), doctor.Options{Config: cfg, Tudeo: version()})
 	r.Write(stdout)
 	return r.ExitCode()
 }

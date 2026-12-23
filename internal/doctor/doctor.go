@@ -1,61 +1,203 @@
 // Package doctor reports which tools a host has and what each enables (6e8c M1 to M5).
 //
-// This is a functional prototype: the fixed table of tools, the probes and the report's layout are the smallest that
-// show the rulings can be met. Each probe reads a version or a listing; none runs a trial and none contacts OBS (M3).
+// Each row reads what the design that owns the tool exports, and no probe runs a trial or contacts OBS (M3). The
+// probes run one after another, in the fixed table's order, each under a limit (6e8c D12).
 package doctor
 
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
+	"image"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
+	"github.com/nbyoung/tudeo/internal/capture"
 	"github.com/nbyoung/tudeo/internal/config"
+	"github.com/nbyoung/tudeo/internal/media"
+	"github.com/nbyoung/tudeo/internal/scene"
+	"github.com/nbyoung/tudeo/internal/terminal"
+	"github.com/nbyoung/tudeo/internal/vector"
 )
 
 // State is a tool's state (M2).
 type State string
 
-// The three states. A tool that is old counts as missing for the forms it enables.
+// The three states. ok: found, new enough, with every feature tudeo uses. old: found, but below a minimum or
+// lacking a feature tudeo uses. missing: not found, or it does not run.
 const (
 	OK      State = "ok"
 	Old     State = "old"
 	Missing State = "missing"
 )
 
-// Group names where a row belongs: a cut's tools and the capture tools are reported apart.
+// Group is where a row prints; the report prints the groups in this order.
+type Group int
+
 const (
-	Cut     = "cut"
-	Capture = "capture"
+	Cut     Group = iota // what tudeo cut runs
+	Source               // git, for check, brief extract, audit and publish
+	Capture              // OBS, which records by hand
 )
+
+var groupTitles = []string{Cut: "Cut tools", Source: "Source tools", Capture: "Capture tools"}
 
 // Row is one tool's line.
 type Row struct {
 	Name    string
-	Group   string
+	Group   Group
 	State   State
-	Version string // empty when none is known
+	Version string // "" when none is known; printed as "-"
 	Enables string // what the tool enables
-	Reason  string // why the state is not ok, or a note on an ok row
-	Install string // one command that installs the tool, where one command serves
-	Fatal   bool   // a state other than ok makes the exit status 1 (M2): ffmpeg alone
+	Reason  string // why the state is not ok; on an ok row, a note (the voices, a Windows browser)
+	Install string // one command that installs the tool; printed only when State is not ok (M4)
+	Fatal   bool   // a state other than ok makes the exit status 1 (M2): ffmpeg and ffprobe
+}
+
+// Host describes the machine (unknown 9).
+type Host struct {
+	Distribution string // PRETTY_NAME from /etc/os-release, else "Linux"
+	Arch         string // runtime.GOARCH
+	Kind         string // "native", "WSL2", "WSL2 with WSLg" or "WSL1 (not supported)"
 }
 
 // Report is the whole report.
 type Report struct {
-	Host      string
-	Rows      []Row
-	MediaRoot string // empty when the configuration names none
-	MediaOK   bool   // MediaRoot exists as a directory
-	Findings  []string
+	Tudeo     string // tudeo's version, as tudeo version prints it
+	Host      Host
+	Config    string // config.Path()
+	ConfigSet bool   // the file exists
+	Rows      []Row  // in the order of the fixed table (D2)
+	MediaRoot string // the configuration's media_root, "" when unset
+	MediaDir  bool   // MediaRoot names a directory that exists
+	MediaFile bool   // MediaRoot names something that is not a directory
+}
+
+// Options holds what Run needs.
+type Options struct {
+	Config config.Config
+	Tudeo  string
+	Each   time.Duration // each probe's limit; 0 means 10 s (D12)
+	Limit  time.Duration // the run's limit; 0 means 30 s (D12)
+}
+
+// The places and lookups that describe the host; tests point them at fakes.
+var (
+	osReleasePath     = "/etc/os-release"
+	kernelReleasePath = "/proc/sys/kernel/osrelease"
+	wslgPath          = "/mnt/wslg"
+	obsWindowsPath    = "/mnt/c/Program Files/obs-studio/bin/64bit/obs64.exe"
+	emojiFont         = terminal.EmojiFont
+	findBrowser       = capture.Find
+)
+
+// tool is one line of the fixed table.
+type tool struct {
+	name    string
+	group   Group
+	enables string
+	install string // "" when no one command serves
+	fatal   bool
+	probe   func(*prober, context.Context) result
+}
+
+// result is what a probe learns of its tool.
+type result struct {
+	state     State
+	version   string
+	reason    string
+	noInstall bool // the table's install command does not serve this case
+}
+
+func ok(version, note string) result { return result{state: OK, version: version, reason: note} }
+
+func missing(reason string) result { return result{state: Missing, reason: reason} }
+
+const (
+	installFFmpeg = "sudo apt install ffmpeg"
+	installOBS    = "sudo apt install obs-studio"
+)
+
+// table is the fixed table of D2 (M5): it alone decides which rows exist, and their order.
+var table = []tool{
+	{"ffmpeg", Cut, "every cut: encoding, the proxy card and the segments", installFFmpeg, true, (*prober).ffmpeg},
+	{"ffprobe", Cut, "every cut: durations and streams", installFFmpeg, true, (*prober).ffprobe},
+	{"synthesiser", Cut, "narration for scenes without a take", "", false, (*prober).synthesiser},
+	{"svg decoder", Cut, "vector scenes, and lockups on text cards", "", false, (*prober).svgDecoder},
+	{"dot", Cut, "vector scenes", "sudo apt install graphviz", false, (*prober).dot},
+	{"vhs", Cut, "terminal scenes", "go install charm.land/vhs/v2@latest", false, (*prober).vhs},
+	{"emoji font", Cut, "colour emoji in terminal scenes", "sudo apt install fonts-noto-color-emoji", false, (*prober).emoji},
+	{"browser", Cut, "screen-capture scenes", "sudo apt install chromium", false, (*prober).browser},
+	{"git", Source, "sources: check, brief extract, audit, publish", "sudo apt install git", false, (*prober).git},
+	{"obs", Capture, "application captures, recorded by hand", installOBS, false, (*prober).obs},
+}
+
+// prober holds what the probes share.
+type prober struct {
+	o    Options
+	host Host
+
+	ffm   *media.FFmpeg // the pair that the ffmpeg row probes
+	ffErr error
+
+	envDone bool
+	env     scene.Env
+	envErr  error
+	cleanup func()
+}
+
+// Run probes every tool of the fixed table in order and returns the report. It never fails: a probe that fails
+// gives its row a state and a reason.
+func Run(ctx context.Context, o Options) Report {
+	if o.Each <= 0 {
+		o.Each = 10 * time.Second
+	}
+	if o.Limit <= 0 {
+		o.Limit = 30 * time.Second
+	}
+	r := Report{Tudeo: o.Tudeo, Host: host(), Config: config.Path(), MediaRoot: o.Config.MediaRoot}
+	_, err := os.Stat(r.Config)
+	r.ConfigSet = err == nil
+	if r.MediaRoot != "" {
+		if st, err := os.Stat(r.MediaRoot); err == nil {
+			r.MediaDir, r.MediaFile = st.IsDir(), !st.IsDir()
+		}
+	}
+	p := &prober{o: o, host: r.Host}
+	defer func() {
+		if p.cleanup != nil {
+			p.cleanup()
+		}
+	}()
+	ctx, cancel := context.WithTimeout(ctx, o.Limit)
+	defer cancel()
+	for _, t := range table {
+		var res result
+		switch ctx.Err() {
+		case nil:
+			res = t.probe(p, ctx)
+		case context.DeadlineExceeded:
+			res = result{state: Missing, noInstall: true,
+				reason: "not probed: doctor's " + span(o.Limit) + " limit ran out"}
+		default: // an interrupt: the command prints no report
+			res = result{state: Missing, noInstall: true, reason: "not probed: interrupted"}
+		}
+		row := Row{Name: t.name, Group: t.group, State: res.state, Version: res.version, Enables: t.enables,
+			Reason: res.reason, Install: t.install, Fatal: t.fatal}
+		if res.noInstall {
+			row.Install = ""
+		}
+		r.Rows = append(r.Rows, row)
+	}
+	return r
 }
 
 // ExitCode is 1 when a fatal row is not ok, else 0 (M2).
@@ -68,351 +210,459 @@ func (r Report) ExitCode() int {
 	return 0
 }
 
-// Minimums holds the version floors; a tool without one has no `old` state by version (M3).
-const MinVHS = "2.0.0" // 082b M9; a stand-in until internal/terminal's own constant lands
-
-// The encoders and filters that the cut uses (M3): internal/cut's segment call, the proxy card and the text form.
-var (
-	needEncoders = []string{"libx264", "aac"}
-	needFilters  = []string{"drawtext", "drawbox", "overlay", "scale", "pad", "apad", "fps", "format", "color"}
-)
-
-// Run probes every tool of the fixed table (M5) and returns the report. cfg supplies the synthesiser template, the
-// voices directory, the browser key and media_root.
-func Run(ctx context.Context, cfg config.Config) Report {
-	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
-	defer cancel()
-	r := Report{Host: host()}
-	ff := ffmpegRows(ctx)
-	r.Rows = append(r.Rows, ff...)
-	r.Rows = append(r.Rows, synthRow(ctx, cfg))
-	r.Rows = append(r.Rows, gitRow(ctx), dotRow(ctx), vhsRow(ctx), ttydRow(ctx), browserRow(ctx, cfg), emojiRow(), obsRow(ctx))
-	if cfg.MediaRoot != "" {
-		r.MediaRoot = cfg.MediaRoot
-		st, err := os.Stat(cfg.MediaRoot)
-		r.MediaOK = err == nil && st.IsDir()
-	}
-	return r
-}
-
-// Write prints the report: a host line, one line per tool in two groups, and the media line (M1).
+// Write prints the report (D11).
 func (r Report) Write(w io.Writer) {
-	fmt.Fprintln(w, "Host     "+r.Host)
-	for _, g := range []struct{ id, title string }{{Cut, "Cut tools"}, {Capture, "Capture tools"}} {
-		fmt.Fprintln(w, g.title)
+	home, _ := os.UserHomeDir()
+	fmt.Fprintln(w, "Tudeo    "+r.Tudeo)
+	fmt.Fprintf(w, "Host     %s, %s, %s\n", r.Host.Distribution, r.Host.Arch, r.Host.Kind)
+	conf := tilde(r.Config, home)
+	if !r.ConfigSet {
+		conf += " (absent; the defaults serve)"
+	}
+	fmt.Fprintln(w, "Config   "+conf)
+	name, version := 0, 0
+	for _, row := range r.Rows {
+		name = max(name, len([]rune(row.Name)))
+		version = max(version, len([]rune(shown(row.Version))))
+	}
+	for g, title := range groupTitles {
+		titled := false
 		for _, row := range r.Rows {
-			if row.Group != g.id {
+			if row.Group != Group(g) {
 				continue
 			}
-			ver := row.Version
-			if ver == "" {
-				ver = "-"
+			if !titled {
+				fmt.Fprintln(w, title)
+				titled = true
 			}
-			line := fmt.Sprintf("  %-8s %-14s %-22s %s", row.State, row.Name, ver, row.Enables)
+			line := fmt.Sprintf("  %-9s%-*s%-*s%s", row.State, name+2, row.Name, version+2, shown(row.Version), row.Enables)
 			fmt.Fprintln(w, strings.TrimRight(line, " "))
+			const indent = "           " // the name's column
 			if row.Reason != "" {
-				fmt.Fprintln(w, "           "+row.Reason)
+				fmt.Fprintln(w, strings.TrimRight(indent+tilde(oneLine(row.Reason), home), " "))
 			}
 			if row.Install != "" && row.State != OK {
-				fmt.Fprintln(w, "           install: "+row.Install)
+				fmt.Fprintln(w, indent+"install: "+row.Install)
 			}
 		}
 	}
+	media := tilde(r.MediaRoot, home)
 	switch {
 	case r.MediaRoot == "":
-		fmt.Fprintln(w, "Media    media_root is not set")
-	case r.MediaOK:
-		fmt.Fprintln(w, "Media    "+r.MediaRoot+" exists")
+		media = "media_root is not set"
+	case r.MediaDir:
+		media += " exists"
+	case r.MediaFile:
+		media += " is not a directory"
 	default:
-		fmt.Fprintln(w, "Media    "+r.MediaRoot+" does not exist")
+		media += " does not exist"
 	}
+	fmt.Fprintln(w, "Media    "+media)
 }
 
-func host() string {
-	name := "linux"
-	if b, err := os.ReadFile("/etc/os-release"); err == nil {
+func shown(version string) string {
+	if version == "" {
+		return "-"
+	}
+	return version
+}
+
+func oneLine(s string) string {
+	var out []string
+	for _, l := range strings.Split(s, "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			out = append(out, l)
+		}
+	}
+	return strings.Join(out, " ")
+}
+
+// tilde writes each path in s that lies at or under home as ~ or ~/….
+func tilde(s, home string) string {
+	if home == "" || home == "/" {
+		return s
+	}
+	// A path begins at the start of s or after a space, a quote or a bracket, and home ends at a separator or at the
+	// path's end.
+	re := regexp.MustCompile(`(^|[\s"'(=])` + regexp.QuoteMeta(strings.TrimSuffix(home, "/")) + `(/|$|[\s"',;:)])`)
+	return re.ReplaceAllString(s, "${1}~${2}")
+}
+
+// host reads the distribution, the architecture and the kind (D11).
+func host() Host {
+	h := Host{Distribution: "Linux", Arch: runtime.GOARCH, Kind: "native"}
+	if b, err := os.ReadFile(osReleasePath); err == nil {
 		for _, l := range strings.Split(string(b), "\n") {
-			if v, ok := strings.CutPrefix(l, "PRETTY_NAME="); ok {
-				name = strings.Trim(v, `"`)
+			if v, found := strings.CutPrefix(l, "PRETTY_NAME="); found {
+				h.Distribution = strings.Trim(v, `"'`)
 			}
 		}
 	}
-	kind := "native"
-	if b, err := os.ReadFile("/proc/sys/kernel/osrelease"); err == nil &&
-		strings.Contains(strings.ToLower(string(b)), "microsoft") {
-		kind = "WSL2"
-		if _, err := os.Stat("/mnt/wslg"); err == nil {
-			kind = "WSL2 with WSLg"
+	b, err := os.ReadFile(kernelReleasePath)
+	switch {
+	case err != nil:
+	case strings.Contains(string(b), "microsoft-standard"):
+		h.Kind = "WSL2"
+		if _, err := os.Stat(wslgPath); err == nil {
+			h.Kind = "WSL2 with WSLg"
+		}
+	case strings.Contains(string(b), "Microsoft"):
+		h.Kind = "WSL1 (not supported)"
+	}
+	return h
+}
+
+// lateError says that a probe reached a limit.
+type lateError string
+
+func (e lateError) Error() string { return string(e) }
+
+func late(err error) bool {
+	var l lateError
+	return errors.As(err, &l)
+}
+
+// span writes a limit as the report does, such as "10 s".
+func span(d time.Duration) string {
+	if d%time.Second == 0 {
+		return fmt.Sprintf("%d s", d/time.Second)
+	}
+	return d.String()
+}
+
+// grace is how long a probe past its limit has to stop its program before doctor leaves it behind.
+const grace = 500 * time.Millisecond
+
+// limited runs f under one probe's limit (D12). A failure at a limit returns a lateError that names the program. f
+// runs apart, so that a program that keeps a pipe open after its end cannot hold the report.
+func limited[T any](p *prober, ctx context.Context, program string, f func(context.Context) (T, error)) (T, error) {
+	cctx, cancel := context.WithTimeout(ctx, p.o.Each)
+	defer cancel()
+	type answer struct {
+		v   T
+		err error
+	}
+	ch := make(chan answer, 1)
+	go func() {
+		v, err := f(cctx)
+		ch <- answer{v, err}
+	}()
+	var a answer
+	select {
+	case a = <-ch:
+	case <-cctx.Done():
+		select {
+		case a = <-ch:
+		case <-time.After(grace):
+			a.err = cctx.Err()
 		}
 	}
-	return name + ", " + kind
+	if a.err != nil && cctx.Err() != nil {
+		switch ctx.Err() {
+		case nil:
+			return a.v, lateError(program + " did not answer within " + span(p.o.Each))
+		case context.DeadlineExceeded:
+			return a.v, lateError(program + " did not answer before doctor's " + span(p.o.Limit) + " limit ran out")
+		}
+	}
+	return a.v, a.err
 }
 
-// output runs a program and returns its combined output.
-func output(ctx context.Context, bin string, args ...string) (string, error) {
-	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	var b bytes.Buffer
-	cmd := exec.CommandContext(cctx, bin, args...)
-	cmd.Stdout, cmd.Stderr = &b, &b
-	err := cmd.Run()
-	return b.String(), err
+// output runs a program, with an empty standard input, and returns its combined output.
+func (p *prober) output(ctx context.Context, bin string, args ...string) (string, error) {
+	return limited(p, ctx, filepath.Base(bin), func(ctx context.Context) (string, error) {
+		var b bytes.Buffer
+		cmd := exec.CommandContext(ctx, bin, args...)
+		cmd.Stdout, cmd.Stderr = &b, &b
+		cmd.WaitDelay = grace / 2
+		err := cmd.Run()
+		if errors.Is(err, exec.ErrWaitDelay) && ctx.Err() == nil {
+			err = nil // the program ended and left a child that holds its pipes
+		}
+		return b.String(), err
+	})
 }
 
-var numRe = regexp.MustCompile(`\d+(\.\d+)*`)
+var numRe = regexp.MustCompile(`\d+(\.\d+)+`)
 
 // firstVersion returns the first dotted number in s.
 func firstVersion(s string) string { return numRe.FindString(s) }
 
-// older reports whether version v is below min, comparing dotted numbers.
-func older(v, min string) bool {
-	a, b := strings.Split(v, "."), strings.Split(min, ".")
-	for i := 0; i < len(a) || i < len(b); i++ {
-		var x, y int
-		if i < len(a) {
-			x, _ = strconv.Atoi(a[i])
+// present probes a program that stands on PATH: it is ok when a run of args succeeds.
+func (p *prober) present(ctx context.Context, name string, args ...string) result {
+	path, err := exec.LookPath(name)
+	if err != nil {
+		return missing(name + " is not on PATH")
+	}
+	out, err := p.output(ctx, path, args...)
+	switch {
+	case late(err):
+		return missing(err.Error())
+	case err != nil:
+		return missing(path + " does not run: " + err.Error())
+	}
+	return ok(firstVersion(out), "")
+}
+
+// ffmpeg reads media.Probe, then the encoders and filters (D3, D4).
+func (p *prober) ffmpeg(ctx context.Context) result {
+	p.ffm, p.ffErr = limited(p, ctx, "ffmpeg", media.Probe)
+	if p.ffErr != nil {
+		_, noFFmpeg := exec.LookPath("ffmpeg")
+		_, noFFprobe := exec.LookPath("ffprobe")
+		switch {
+		case noFFmpeg != nil:
+			return missing("ffmpeg is not on PATH")
+		case noFFprobe != nil:
+			res := p.present(ctx, "ffmpeg", "-version")
+			if res.state == OK {
+				res.reason = "its encoders and filters go unchecked until ffprobe is installed"
+			}
+			return res
 		}
-		if i < len(b) {
-			y, _ = strconv.Atoi(b[i])
-		}
-		if x != y {
-			return x < y
+		return missing(p.ffErr.Error())
+	}
+	version := firstVersion(p.ffm.Version)
+	lacks, err := limited(p, ctx, "ffmpeg", p.ffm.Lacks)
+	switch {
+	case late(err):
+		return missing(err.Error())
+	case err != nil:
+		return result{state: Old, version: version, reason: "cannot list its encoders and filters: " + err.Error()}
+	case len(lacks) > 0:
+		return result{state: Old, version: version, reason: "lacks " + strings.Join(lacks, ", ")}
+	}
+	return ok(version, "")
+}
+
+func (p *prober) ffprobe(ctx context.Context) result { return p.present(ctx, "ffprobe", "-version") }
+
+var assignRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
+
+// synthesiser names the program that the synth template starts, and the voices that the template reads (D5).
+func (p *prober) synthesiser(ctx context.Context) result {
+	cfg := p.o.Config
+	word := ""
+	for _, f := range strings.Fields(cfg.Synth) {
+		if !assignRe.MatchString(f) {
+			word = f
+			break
 		}
 	}
-	return false
-}
-
-func missing(name, group, enables, install string) Row {
-	return Row{Name: name, Group: group, State: Missing, Enables: enables, Install: install, Reason: "not on PATH"}
-}
-
-// simple probes a program that prints its version on one run.
-func simple(ctx context.Context, name, group, enables, install, bin string, args ...string) Row {
+	if word == "" {
+		return missing("the synth template is empty")
+	}
+	bin := word
+	for _, prefix := range []string{"~/", "$HOME/", "${HOME}/"} {
+		if rest, found := strings.CutPrefix(word, prefix); found {
+			home, _ := os.UserHomeDir()
+			bin = filepath.Join(home, rest)
+		}
+	}
 	path, err := exec.LookPath(bin)
 	if err != nil {
-		return missing(name, group, enables, install)
+		return missing(word + " (from the synth template) is not on PATH")
 	}
-	out, err := output(ctx, path, args...)
-	if err != nil && strings.TrimSpace(out) == "" {
-		return Row{Name: name, Group: group, State: Missing, Enables: enables, Install: install,
-			Reason: path + " does not run: " + err.Error()}
-	}
-	return Row{Name: name, Group: group, State: OK, Version: firstVersion(out), Enables: enables}
-}
-
-func ffmpegRows(ctx context.Context) []Row {
-	const cutEnables = "every cut: video and audio encoding"
-	const install = "sudo apt install ffmpeg"
-	ffprobe := simple(ctx, "ffprobe", Cut, "every cut: durations and streams", install, "ffprobe", "-version")
-	path, err := exec.LookPath("ffmpeg")
-	if err != nil {
-		row := missing("ffmpeg", Cut, cutEnables, install)
-		row.Fatal = true
-		return []Row{row, ffprobe}
-	}
-	out, err := output(ctx, path, "-hide_banner", "-version")
-	if err != nil {
-		return []Row{{Name: "ffmpeg", Group: Cut, State: Missing, Fatal: true, Enables: cutEnables, Install: install,
-			Reason: path + " does not run: " + err.Error()}, ffprobe}
-	}
-	row := Row{Name: "ffmpeg", Group: Cut, State: OK, Version: firstVersion(out), Enables: cutEnables, Fatal: true}
-	enc, _ := output(ctx, path, "-hide_banner", "-encoders")
-	fil, _ := output(ctx, path, "-hide_banner", "-filters")
-	var lacks []string
-	for _, n := range needEncoders {
-		if !hasName(enc, n) {
-			lacks = append(lacks, "encoder "+n)
+	version := filepath.Base(path)
+	// A Windows program might open a window, so doctor never runs one.
+	if !strings.HasSuffix(strings.ToLower(path), ".exe") {
+		if out, err := p.output(ctx, path, "--version"); err == nil {
+			if v := firstVersion(out); v != "" {
+				version += " " + v
+			}
 		}
 	}
-	for _, n := range needFilters {
-		if !hasName(fil, n) {
-			lacks = append(lacks, "filter "+n)
+	if !strings.Contains(cfg.Synth, "{voices_dir}") {
+		return ok(version, "")
+	}
+	var voices []string
+	entries, _ := os.ReadDir(cfg.VoicesDir)
+	for _, e := range entries {
+		if v, found := strings.CutSuffix(e.Name(), ".onnx"); found {
+			voices = append(voices, v)
 		}
-	}
-	if len(lacks) > 0 {
-		row.State, row.Reason, row.Install = Old, "lacks "+strings.Join(lacks, ", "), install
-	}
-	dec, _ := output(ctx, path, "-hide_banner", "-decoders")
-	svg := Row{Name: "svg decoder", Group: Cut, State: OK, Version: "librsvg", Enables: "vector scenes at rendered fidelity"}
-	if !hasName(dec, "librsvg") {
-		svg.State, svg.Version, svg.Reason = Missing, "", "ffmpeg lacks the librsvg decoder; vector scenes take their proxy cards"
-		svg.Install = "sudo apt install ffmpeg"
-	}
-	return []Row{row, ffprobe, svg}
-}
-
-// hasName reports whether a listing of `ffmpeg -encoders`, `-filters` or `-decoders` holds the name as a field.
-func hasName(listing, name string) bool {
-	for _, l := range strings.Split(listing, "\n") {
-		f := strings.Fields(l)
-		if len(f) >= 2 && f[1] == name {
-			return true
-		}
-	}
-	return false
-}
-
-func gitRow(ctx context.Context) Row {
-	return simple(ctx, "git", Cut, "sources: mirrors, citations and drift", "sudo apt install git", "git", "--version")
-}
-
-func dotRow(ctx context.Context) Row {
-	return simple(ctx, "dot", Cut, "vector scenes drawn from Graphviz", "sudo apt install graphviz", "dot", "-V")
-}
-
-func ttydRow(ctx context.Context) Row {
-	return simple(ctx, "ttyd", Cut, "terminal scenes, where VHS needs it", "sudo apt install ttyd", "ttyd", "--version")
-}
-
-func vhsRow(ctx context.Context) Row {
-	const enables = "terminal scenes at rendered fidelity"
-	const install = "go install github.com/charmbracelet/vhs@latest"
-	row := simple(ctx, "vhs", Cut, enables, install, "vhs", "--version")
-	if row.State == OK && (row.Version == "" || older(row.Version, MinVHS)) {
-		row.State = Old
-		row.Reason = "version " + row.Version + " is below the minimum " + MinVHS
-		row.Install = install
-	}
-	return row
-}
-
-// synthRow probes the executable that the configured template starts and counts the voices in the voices directory.
-func synthRow(ctx context.Context, cfg config.Config) Row {
-	const enables = "narration"
-	words := strings.Fields(cfg.Synth)
-	if len(words) == 0 {
-		return Row{Name: "synthesiser", Group: Cut, State: Missing, Enables: enables, Reason: "the synth template is empty"}
-	}
-	bin := words[0]
-	path, err := exec.LookPath(bin)
-	if err != nil {
-		return Row{Name: "synthesiser", Group: Cut, State: Missing, Enables: enables,
-			Reason: bin + " (from the synth template) is not on PATH"}
-	}
-	row := Row{Name: "synthesiser", Group: Cut, State: OK, Enables: enables}
-	row.Version = filepath.Base(path)
-	if out, err := output(ctx, path, "--version"); err == nil {
-		if v := firstVersion(out); v != "" {
-			row.Version = filepath.Base(path) + " " + v
-		}
-	}
-	voices, _ := filepath.Glob(filepath.Join(cfg.VoicesDir, "*.onnx"))
-	for i, v := range voices {
-		voices[i] = strings.TrimSuffix(filepath.Base(v), ".onnx")
 	}
 	sort.Strings(voices)
+	found := "no voices in " + cfg.VoicesDir
+	if len(voices) > 0 {
+		found = "voices: " + strings.Join(voices, ", ")
+	}
+	if _, err := os.Stat(filepath.Join(cfg.VoicesDir, cfg.DefaultVoice+".onnx")); err != nil {
+		return result{state: Missing, version: version,
+			reason: "the default voice " + cfg.DefaultVoice + " is not in " + cfg.VoicesDir + "; " + found}
+	}
+	return ok(version, found)
+}
+
+// probeEnv builds, once, the environment that the renderers' probes read (D15).
+func (p *prober) probeEnv(ctx context.Context) (scene.Env, error) {
+	if p.envDone {
+		return p.env, p.envErr
+	}
+	p.envDone = true
+	type built struct {
+		env  scene.Env
+		done func()
+	}
+	b, err := limited(p, ctx, "ffmpeg", func(ctx context.Context) (built, error) {
+		env, done, err := ProbeEnv(ctx)
+		if err == nil && ctx.Err() != nil {
+			done()
+			return built{}, ctx.Err()
+		}
+		return built{env, done}, err
+	})
+	p.env, p.cleanup, p.envErr = b.env, b.done, err
+	return p.env, p.envErr
+}
+
+const needsPair = "needs ffmpeg and ffprobe"
+
+// tinySVG is the 8×8 document that the vector renderer's probe draws.
+const tinySVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#ffffff"/></svg>`
+
+// svgDecoder draws the vector probe's document by itself, so that a host without dot still learns of the decoder (D6).
+func (p *prober) svgDecoder(ctx context.Context) result {
+	env, err := p.probeEnv(ctx)
 	switch {
-	case len(voices) == 0:
-		row.Reason = "no voices in " + cfg.VoicesDir
-	default:
-		row.Reason = "voices: " + strings.Join(voices, ", ")
+	case err != nil:
+		return missing(err.Error())
+	case env.FFmpeg == nil:
+		return missing(needsPair)
 	}
-	return row
-}
-
-var browserNames = []string{"chromium", "chromium-browser", "google-chrome-stable", "google-chrome", "chrome"}
-
-// browserRow follows 6ad6 D9: the `browser` key, else the first Chromium-family program on PATH. A stand-in for
-// capture.Find, whose exported form this prototype does not use.
-func browserRow(ctx context.Context, cfg config.Config) Row {
-	const enables = "screen-capture scenes at rendered fidelity"
-	const install = "sudo apt install chromium"
-	miss := func(reason string) Row {
-		return Row{Name: "browser", Group: Cut, State: Missing, Enables: enables, Reason: reason, Install: install}
+	dir := filepath.Join(env.Work, "svg")
+	conf, err := env.Fonts.WriteConfig(dir)
+	if err != nil {
+		return missing(err.Error())
 	}
-	bin := cfg.Browser
+	_, err = limited(p, ctx, "ffmpeg", func(ctx context.Context) (struct{}, error) {
+		return struct{}{}, env.FFmpeg.DrawSVG(ctx, media.SVG{Doc: []byte(tinySVG), Canvas: image.Pt(8, 8),
+			At: image.Rect(0, 0, 8, 8), Fontconfig: conf}, filepath.Join(dir, "probe.png"))
+	})
 	switch {
-	case strings.Contains(bin, "/"):
-		if _, err := os.Stat(bin); err != nil {
-			return miss("the browser key names " + bin + ", which is not there")
-		}
-	case bin != "":
-		p, err := exec.LookPath(bin)
-		if err != nil {
-			return miss("the browser key names " + bin + ", which is not on PATH")
-		}
-		bin = p
-	default:
-		for _, n := range browserNames {
-			if p, err := exec.LookPath(n); err == nil {
-				bin = p
-				break
-			}
-		}
-		if bin == "" {
-			return miss("no browser key and none of " + strings.Join(browserNames, ", ") + " is on PATH")
-		}
+	case late(err):
+		return missing(err.Error())
+	case err != nil:
+		return missing(vector.ErrNoSVG.Error())
 	}
-	win := strings.HasSuffix(strings.ToLower(bin), ".exe")
-	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(cctx, bin, "--version")
-	cmd.Env = os.Environ()
-	if win {
-		sock := os.Getenv("WSL_INTEROP")
-		if _, err := os.Stat(sock); sock == "" || err != nil {
-			sock = ""
-			socks, _ := filepath.Glob("/run/WSL/*_interop")
-			for _, s := range socks {
-				p := exec.CommandContext(cctx, "/mnt/c/Windows/System32/cmd.exe", "/c", "ver")
-				p.Env = append(os.Environ(), "WSL_INTEROP="+s)
-				if p.Run() == nil {
-					sock = s
-					break
-				}
-			}
-		}
-		if sock == "" {
-			return miss("the browser " + bin + " is a Windows program and no WSL interop socket answers")
-		}
-		cmd.Env = append(os.Environ(), "WSL_INTEROP="+sock)
-	}
-	out, err := cmd.Output()
-	line, _, _ := strings.Cut(strings.TrimSpace(strings.ReplaceAll(string(out), "\r", "")), "\n")
-	if err != nil || line == "" {
-		return miss(bin + " --version fails")
-	}
-	row := Row{Name: "browser", Group: Cut, State: OK, Version: line, Enables: enables}
-	if win {
-		row.Reason = "Windows, through WSL interop"
-	}
-	return row
+	return ok("librsvg", "")
 }
 
-// emojiRow looks for the host's Noto Color Emoji (082b D5). A stand-in for terminal.EmojiFont.
-func emojiRow() Row {
-	const enables = "colour emoji in terminal scenes"
-	const install = "sudo apt install fonts-noto-color-emoji"
-	const debian = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
-	if _, err := os.Stat(debian); err == nil {
-		return Row{Name: "emoji font", Group: Cut, State: OK, Version: "Noto Color Emoji", Enables: enables, Reason: debian}
-	}
-	if fc, err := exec.LookPath("fc-list"); err == nil {
-		out, _ := exec.Command(fc, "Noto Color Emoji", "file").Output()
-		if f, _, _ := strings.Cut(strings.TrimSpace(string(out)), ":"); f != "" {
-			return Row{Name: "emoji font", Group: Cut, State: OK, Version: "Noto Color Emoji", Enables: enables, Reason: f}
+// dotVersion returns the number in dot's version line, or an error when dot does not run.
+func (p *prober) dotVersion(ctx context.Context) (string, error) {
+	line, err := limited(p, ctx, "dot", func(ctx context.Context) (string, error) {
+		if line := vector.DotVersion(ctx); line != "" {
+			return line, nil
 		}
-	}
-	return Row{Name: "emoji font", Group: Cut, State: Missing, Enables: enables, Install: install,
-		Reason: "terminal scenes draw emoji as blanks or boxes"}
+		return "", errors.New("dot does not run")
+	})
+	return firstVersion(line), err
 }
 
-// obsRow reports OBS by presence and version alone (M5): a native program on PATH, else a Windows install under
-// WSL2, whose version a prototype does not read. It starts no connection (M3).
-func obsRow(ctx context.Context) Row {
-	const enables = "application captures, recorded by hand"
-	if p, err := exec.LookPath("obs"); err == nil {
-		row := Row{Name: "obs", Group: Capture, State: OK, Enables: enables}
-		if out, err := output(ctx, p, "--version"); err == nil {
-			line, _, _ := strings.Cut(strings.TrimSpace(out), "\n")
-			row.Version = firstVersion(line)
+// dot runs the probe that the cut runs (D6).
+func (p *prober) dot(ctx context.Context) result {
+	env, err := p.probeEnv(ctx)
+	if err != nil {
+		return missing(err.Error())
+	}
+	if env.FFmpeg == nil { // the probe's third step needs the pair
+		const reason = "the probe of its text layout needs ffmpeg and ffprobe"
+		if _, err := exec.LookPath("dot"); err != nil {
+			return missing(reason)
 		}
-		return row
+		version, err := p.dotVersion(ctx)
+		switch {
+		case late(err):
+			return missing(err.Error())
+		case err != nil:
+			return missing(reason)
+		}
+		return ok(version, reason)
 	}
-	const win = "/mnt/c/Program Files/obs-studio/bin/64bit/obs64.exe"
-	if _, err := os.Stat(win); err == nil {
-		return Row{Name: "obs", Group: Capture, State: OK, Enables: enables, Reason: "Windows install; version not read"}
+	_, err = limited(p, ctx, "dot", func(ctx context.Context) (struct{}, error) {
+		return struct{}{}, vector.Renderer{}.Probe(ctx, env)
+	})
+	switch {
+	case err == nil, errors.Is(err, vector.ErrNoSVG): // the svg decoder's row reports the decoder
+		version, _ := p.dotVersion(ctx)
+		return ok(version, "")
+	case errors.Is(err, vector.ErrNoPango):
+		version, _ := p.dotVersion(ctx)
+		return result{state: Old, version: version, reason: err.Error(), noInstall: true}
+	case errors.Is(err, vector.ErrNoDot), late(err):
+		return missing(err.Error())
 	}
-	return Row{Name: "obs", Group: Capture, State: Missing, Enables: enables,
-		Reason: "not on PATH and no Windows install at the usual path; install OBS Studio on either side"}
+	return result{state: Missing, reason: err.Error(), noInstall: true}
+}
+
+// vhs compares VHS's version with the renderers' minimum (D7).
+func (p *prober) vhs(ctx context.Context) result {
+	type answer struct {
+		line    string
+		version [3]int
+	}
+	a, err := limited(p, ctx, "vhs", func(ctx context.Context) (answer, error) {
+		line, major, minor, patch, err := terminal.VHSVersion(ctx, "vhs")
+		return answer{line, [3]int{major, minor, patch}}, err
+	})
+	switch {
+	case late(err), err != nil && a.line == "":
+		return missing(err.Error())
+	case err != nil:
+		return result{state: Old, reason: fmt.Sprintf("vhs reports no version: %q; tudeo needs %s or later", a.line, terminal.MinVHS)}
+	}
+	var min [3]int
+	fmt.Sscanf(terminal.MinVHS, "%d.%d.%d", &min[0], &min[1], &min[2])
+	version := fmt.Sprintf("%d.%d.%d", a.version[0], a.version[1], a.version[2])
+	for i, v := range a.version {
+		if v > min[i] {
+			break
+		}
+		if v < min[i] {
+			return result{state: Old, version: version, reason: "version " + version + " is below the minimum " + terminal.MinVHS}
+		}
+	}
+	return ok(version, "")
+}
+
+func (p *prober) emoji(context.Context) result {
+	if emojiFont() == "" {
+		return missing("terminal scenes draw emoji in monochrome, as blanks or as boxes")
+	}
+	return ok("Noto Color Emoji", "")
+}
+
+// browser resolves the browser as the cut does (D8).
+func (p *prober) browser(ctx context.Context) result {
+	b, err := limited(p, ctx, "the browser", findBrowser)
+	if err != nil {
+		return missing(err.Error())
+	}
+	note := ""
+	if b.Windows {
+		note = "Windows, through WSL interop"
+	}
+	return ok(b.Version, note)
+}
+
+// git runs `git --version` and nothing else (D9).
+func (p *prober) git(ctx context.Context) result { return p.present(ctx, "git", "--version") }
+
+// obs reports OBS by presence and version alone (D10). It connects to nothing, and runs no Windows program.
+func (p *prober) obs(ctx context.Context) result {
+	if path, err := exec.LookPath("obs"); err == nil {
+		out, err := p.output(ctx, path, "--version")
+		if late(err) {
+			return missing(err.Error())
+		}
+		return ok(firstVersion(out), "")
+	}
+	if !strings.HasPrefix(p.host.Kind, "WSL2") {
+		return missing("obs is not on PATH")
+	}
+	if st, err := os.Stat(obsWindowsPath); err == nil && st.Mode().IsRegular() {
+		return ok("Windows", "")
+	}
+	return result{state: Missing, noInstall: true,
+		reason: "obs is not on PATH, and OBS Studio is not at " + obsWindowsPath + "; install it on Windows or in WSL2"}
 }
