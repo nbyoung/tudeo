@@ -1,0 +1,19 @@
+t2 (pieces/t2.yaml): 17 scenes
+   1  list      text                  proxy     can reach rendered   the list draws its own words
+   2  card      text                  rendered  at rendered already  the card draws its own words
+   3  bare      text                  proxy     cannot rise          the scene holds no words to draw; the producer writes its heading or points
+   4  close     text                  final     at final already     the card draws its own words
+   5  lines     terminal-static       proxy     stays at proxy       no VHS 2 found; see tudeo doctor
+   6  blank     terminal-static       proxy     cannot rise          the scene holds no lines; the producer writes them
+   7  staged    terminal-interactive  proxy     can reach rendered   has a session; revise it only on a direction; runs commands
+   8  unstaged  terminal-interactive  proxy     can reach rendered   needs a session that stages the run; runs commands
+   9  idle      terminal-interactive  proxy     cannot rise          the scene holds no steps; the producer writes its commands
+  10  drawn     vector                proxy     can reach rendered   draws diagrams/drawn.dot; revise it only on a direction
+  11  undrawn   vector                proxy     can reach rendered   needs its diagram source diagrams/undrawn.dot
+  12  sketch    vector                proxy     can reach rendered   needs a diagram source
+  13  served    screen-capture        proxy     can reach rendered   has a serve command and a url; revise them only on a direction; runs commands
+  14  public    screen-capture        proxy     can reach rendered   draws its url; runs commands
+  15  page      screen-capture        proxy     can reach rendered   needs a serve command and a url; runs commands
+  16  photo     photograph            proxy     cannot rise          no renderer of the form in this tudeo; d28b's implementation brings one
+  17  clip      video                 proxy     cannot rise          no renderer of the form in this tudeo; d28b's implementation brings one
+raise scenes with: tudeo brief refine pieces/t2.yaml <scene>... [--direct SCENE=TEXT]... [--out DIR]

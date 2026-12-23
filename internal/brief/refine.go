@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -13,6 +14,8 @@ import (
 	"text/template"
 	"time"
 
+	"github.com/nbyoung/tudeo/internal/config"
+	"github.com/nbyoung/tudeo/internal/doctor"
 	"github.com/nbyoung/tudeo/internal/lang"
 	"github.com/nbyoung/tudeo/internal/piece"
 	"github.com/nbyoung/tudeo/internal/scene"
@@ -32,34 +35,50 @@ type Direct struct{ Scene, Text string }
 
 // RefineOptions govern one run of `tudeo brief refine`.
 type RefineOptions struct {
-	Scenes  []string // the chosen scenes' ids; none lists every scene and stops (M1)
-	Directs []Direct
-	Out     string // the brief's directory; "" for <root>/cuts/refine/<piece>
-	Tool    string
-	Now     func() time.Time
-	Log     io.Writer
-	Usable  func(scene.Renderer) bool // whether a renderer runs on this host; nil probes it
+	Scenes  []string         // the chosen scenes' ids as given; none lists the scenes and writes nothing (M1)
+	Directs []Direct         // in the order given
+	Out     string           // the brief's directory; "" for <root>/cuts/refine/<piece>
+	Config  config.Config    // what a cut would read: media_root among it (D4)
+	Tool    string           // tudeo's version, as `tudeo version` prints it
+	Now     func() time.Time // the clock for the header's date; nil for time.Now
+	Log     io.Writer        // the report (D18)
+	// Probe asks one renderer whether it runs on this host; nil calls its Prober. Tests replace it.
+	Probe func(ctx context.Context, r scene.Renderer, env scene.Env) error
 }
 
-// RefineResult is what one run wrote: a listing, or a brief.
+// Reach is one scene's line of the listing, and its row in the brief (1caa M1, D4, D5).
+type Reach struct {
+	N        int // the scene's place in the piece, from 1
+	ID, Form string
+	Now      scene.Fidelity // the fidelity the piece requests
+	Can      scene.Fidelity // the highest fidelity a renderer that runs on this host delivers
+	Why      string         // the failed probe's message when Can is proxy for want of a tool; "" otherwise
+	Need     string         // what the agent writes, by D5's table
+	Refused  string         // why no brief can raise the scene (D5); "" when one can
+	Runs     bool           // a cut at rendered fidelity runs the scene's commands (082b D10, 6ad6 M5)
+}
+
+// RefineResult is what one run did.
 type RefineResult struct {
-	Listing string // set when no scene is chosen
-	Dir     string
-	Brief   []byte
+	Scenes   []Reach // every scene, in piece order
+	Listing  string  // the listing, set when no scene is chosen; nothing is written then
+	Dir      string  // the brief's directory, as displayed
+	Brief    []byte  // the brief, also <Dir>/brief.md
+	Lines    int
+	Findings []lang.Finding // every warning the run gave, the piece's check included
 }
 
-// ErrScene reports a scene argument that the piece cannot serve.
+// ErrScene reports a scene argument that names no scene of the piece.
 var ErrScene = errors.New("no such scene")
 
+// noFFmpeg is why every scene stays at proxy without ffmpeg (D4).
+const noFFmpeg = "ffmpeg and ffprobe are needed for any cut"
+
 type refScene struct {
-	N                int
-	ID, Form         string
-	Now, Target      string
-	Reach, Need      string
-	Task             string
-	reach, fidelity  scene.Fidelity
-	visual           map[string]any
-	unavailableCause error
+	N           int
+	ID, Form    string
+	Now, Target string
+	Task        string
 }
 
 type direction struct{ Scene, Quoted string }
@@ -121,24 +140,46 @@ func RunRefine(ctx context.Context, root, pieceFile string, o RefineOptions) (Re
 	if err != nil {
 		return res, err
 	}
-	scenes := reaches(ctx, p, pieceDir, o.Usable)
+	ws, err := workspace.Find(pieceFile, root)
+	if err != nil {
+		return res, err
+	}
+	ser, _ := ws.Series(p.Name, p.Series, workspace.Place{File: rel, Pos: p.Pos, SeriesPos: p.SeriesPos})
+	env, done, err := probeEnv(ctx, ws, o.Config, p, ser)
+	if err != nil {
+		return res, err
+	}
+	defer done()
+	probe := o.Probe
+	if probe == nil {
+		probe = callProber
+	}
+	res.Scenes = reaches(ctx, p, env, probe)
+	if err := ctx.Err(); err != nil {
+		return res, err
+	}
+	if env.FFmpeg == nil {
+		f := lang.Finding{Sev: lang.Warning, Msg: noFFmpeg + "; tudeo doctor names them"}
+		res.Findings = append(res.Findings, f)
+		logf("tudeo: %s: %s", f.Sev, f.Msg)
+	}
 
 	if len(o.Scenes) == 0 {
 		if len(o.Directs) > 0 {
 			return res, fmt.Errorf("--direct names a scene to raise; name the scenes")
 		}
-		res.Listing = listing(rel, scenes)
+		res.Listing = listing(p.Name, rel, res.Scenes)
 		return res, nil
 	}
 	chosen := map[string]bool{}
 	for _, id := range o.Scenes {
-		if !slices.ContainsFunc(scenes, func(s refScene) bool { return s.ID == id }) {
+		if !slices.ContainsFunc(res.Scenes, func(s Reach) bool { return s.ID == id }) {
 			return res, fmt.Errorf("%s holds no scene %q: %w", rel, id, ErrScene)
 		}
 		chosen[id] = true
 	}
 	v := &refineView{Piece: p.Name, Title: text(doc.Root, "title"), PieceFile: rel, Prompt: Refine, Tool: o.Tool,
-		Date: o.Now().Format("2006-01-02"), Total: len(scenes), Open: texts(yamlx.Value(doc.Root, "open"))}
+		Date: o.Now().Format("2006-01-02"), Total: len(res.Scenes), Open: texts(yamlx.Value(doc.Root, "open"))}
 	for _, d := range o.Directs {
 		if !chosen[d.Scene] {
 			return res, fmt.Errorf("--direct %s: the scene is not among those to raise: %w", d.Scene, ErrScene)
@@ -152,20 +193,25 @@ func RunRefine(ctx context.Context, root, pieceFile string, o RefineOptions) (Re
 	v.OpenFence = Fence(strings.Join(v.Open, "\n"))
 	seen := map[string]bool{}
 	var ids []string
-	for _, s := range scenes {
-		if !chosen[s.ID] {
-			v.Others = append(v.Others, s.ID)
+	for _, r := range res.Scenes {
+		if !chosen[r.ID] {
+			v.Others = append(v.Others, r.ID)
 			continue
 		}
-		s.Target = "rendered"
-		if s.fidelity > scene.Rendered {
+		s := refScene{N: r.N, ID: r.ID, Form: r.Form, Now: r.Now.String(), Target: "rendered", Task: r.Need}
+		if r.Now > scene.Rendered {
 			s.Target = "stays " + s.Now
 		}
-		if s.reach == scene.Proxy {
-			logf("tudeo: warning: scene %q cannot rise on this host: %s", s.ID, s.Need)
+		if r.Refused != "" {
+			s.Task = r.Refused
 		}
-		if s.Form == "terminal-interactive" || s.Form == "screen-capture" {
-			logf("tudeo: %s runs commands when it is cut, in a throwaway directory that is no sandbox", s.ID)
+		if r.Refused == "" && r.Can == scene.Proxy {
+			f := lang.Finding{Sev: lang.Warning, Msg: fmt.Sprintf("scene %q stays at proxy on this host: %s; tudeo doctor names the tool", r.ID, r.Why)}
+			res.Findings = append(res.Findings, f)
+			logf("tudeo: %s: %s", f.Sev, f.Msg)
+		}
+		if r.Runs {
+			logf("tudeo: %s runs commands when it is cut, in a throwaway directory that is no sandbox", r.ID)
 		}
 		seen[s.Form] = true
 		ids = append(ids, s.ID)
@@ -193,119 +239,165 @@ func RunRefine(ctx context.Context, root, pieceFile string, o RefineOptions) (Re
 		return res, err
 	}
 	res.Dir, res.Brief = filepath.ToSlash(dir), b
-	logf("tudeo: raising %d of %d scenes to rendered: %s", len(ids), len(scenes), strings.Join(ids, ", "))
+	logf("tudeo: raising %d of %d scenes to rendered: %s", len(ids), len(res.Scenes), strings.Join(ids, ", "))
 	logf("tudeo: the brief carries %d of %d form sections: %s", len(v.Forms), len(formOrder), strings.Join(v.Forms, ", "))
 	logf("tudeo: brief written to %s: %d lines, prompt %s", filepath.ToSlash(filepath.Join(dir, "brief.md")),
 		bytes.Count(b, []byte("\n")), Refine)
 	return res, nil
 }
 
-// builderName is the builder of a series' demonstration repository, beside its pieces.
-const builderName = "build-demo.sh"
+// probeEnv returns the environment a cut of p would probe with: doctor.ProbeEnv's fonts, installed in a temporary
+// directory, and its probed ffmpeg, nil when media.Probe fails (6e8c D15); then the piece's resolved theme, never
+// nil (S5, a214 D11), and its media directory, "" when none resolves (S6). done removes the directory.
+func probeEnv(ctx context.Context, ws workspace.Workspace, cfg config.Config, p *piece.Piece, s workspace.Series) (env scene.Env, done func(), err error) {
+	env, done, err = doctor.ProbeEnv(ctx)
+	if err != nil {
+		return scene.Env{}, nil, err
+	}
+	env.Theme, _ = motif.Load(ws.Root, s.Theme, motif.Ref{File: s.File, Line: s.ThemePos.Line, Col: s.ThemePos.Col})
+	env.Media, _ = ws.MediaDir(cfg.MediaRoot, p, s)
+	return env, done, nil
+}
 
-// reaches gives each scene the fidelity it can reach on this host and what the agent must write for it (M1).
-func reaches(ctx context.Context, p *piece.Piece, pieceDir string, usable func(scene.Renderer) bool) []refScene {
+// callProber asks a renderer that implements Prober whether it runs on this host; any other runs.
+func callProber(ctx context.Context, r scene.Renderer, env scene.Env) error {
+	if pr, ok := r.(scene.Prober); ok {
+		return pr.Probe(ctx, env)
+	}
+	return nil
+}
+
+// reaches probes every renderer of the piece's forms once and gives each scene its reach (D4) and its need (D5).
+// Without ffmpeg it probes nothing, since a probe may draw through it and no cut runs without it.
+func reaches(ctx context.Context, p *piece.Piece, env scene.Env, probe func(context.Context, scene.Renderer, scene.Env) error) []Reach {
+	pieceDir := filepath.Dir(p.File)
 	probed := map[string]error{}
-	probe := func(r scene.Renderer) error {
-		err, done := probed[r.Name()]
-		if !done {
-			if pr, ok := r.(scene.Prober); ok {
-				err = pr.Probe(ctx, scene.Env{})
-			}
-			probed[r.Name()] = err
-		}
-		return err
-	}
-	if usable == nil {
-		usable = func(r scene.Renderer) bool { return probe(r) == nil }
-	}
-	var out []refScene
-	for i, sc := range p.Scenes {
-		f, _ := scene.ParseFidelity(sc.Fidelity)
-		s := refScene{N: i + 1, ID: sc.ID, Form: sc.Form, Now: f.String(), fidelity: f, visual: sc.Visual}
-		_, s.reach = scene.Lookup(sc.Form, scene.Final, usable)
-		s.Task = needs(sc.Form, sc.Visual, pieceDir)
-		switch {
-		case s.reach == scene.Proxy:
-			why := "no renderer of the form runs"
+	if env.FFmpeg != nil {
+		for _, sc := range p.Scenes {
 			for _, r := range scene.Renderers(sc.Form) {
-				if err := probed[r.Name()]; err != nil {
-					why = strings.Join(strings.Fields(err.Error()), " ")
+				if _, done := probed[r.Name()]; !done {
+					probed[r.Name()] = probe(ctx, r, env)
 				}
 			}
-			s.Reach, s.Need = "stays at proxy", why
-		case f >= s.reach:
-			s.Reach, s.Need = "at "+f.String()+" already", s.Task
-		default:
-			s.Reach, s.Need = "can reach "+s.reach.String(), s.Task
 		}
-		out = append(out, s)
+	}
+	usable := func(r scene.Renderer) bool { return probed[r.Name()] == nil }
+	var out []Reach
+	for i, sc := range p.Scenes {
+		now, _ := scene.ParseFidelity(sc.Fidelity)
+		r := Reach{N: i + 1, ID: sc.ID, Form: sc.Form, Now: now}
+		r.Need, r.Refused, r.Runs = needs(sc.Form, sc.Visual, pieceDir)
+		if env.FFmpeg == nil {
+			r.Can, r.Why = scene.Proxy, noFFmpeg
+		} else {
+			_, r.Can = scene.Lookup(sc.Form, scene.Final, usable)
+			if r.Can == scene.Proxy {
+				for _, x := range scene.Renderers(sc.Form) {
+					if err := probed[x.Name()]; err != nil {
+						r.Why = strings.Join(strings.Fields(err.Error()), " ")
+						break
+					}
+				}
+			}
+		}
+		out = append(out, r)
 	}
 	return out
 }
 
-// needs says what the agent writes for a scene of a form, from the fields its visual block holds.
-func needs(form string, v map[string]any, pieceDir string) string {
-	has := func(k string) bool { x, ok := v[k]; return ok && x != nil && x != "" }
+// needs is D5's table: what the agent writes for a scene of a form, from the fields its visual block holds; why no
+// brief can raise it, if none can; and whether a cut at rendered fidelity runs its commands.
+func needs(form string, v map[string]any, pieceDir string) (need, refused string, runs bool) {
+	has := func(k string) bool {
+		switch x := v[k].(type) {
+		case nil:
+			return false
+		case string:
+			return x != ""
+		case []any:
+			return len(x) > 0
+		}
+		return true
+	}
 	switch form {
 	case "text":
 		switch {
 		case has("points"):
-			return "the list draws its own fields"
+			return "the list draws its own words", "", false
 		case has("heading") || has("subheading"):
-			return "the card draws its own fields"
+			return "the card draws its own words", "", false
 		}
-		return "needs a heading or points"
+		return "", "the scene holds no words to draw; the producer writes its heading or points", false
 	case "terminal-static":
 		if has("lines") {
-			return "the terminal draws its lines"
+			return "the terminal draws its lines", "", false
 		}
-		return "needs lines"
+		return "", "the scene holds no lines; the producer writes them", false
 	case "terminal-interactive":
 		sess, _ := v["session"].(map[string]any)
 		switch {
 		case !has("steps"):
-			return "needs steps and a session; runs commands"
-		case sess["setup"] == nil:
-			return "needs a session; runs commands"
+			return "", "the scene holds no steps; the producer writes its commands", true
+		case sess["setup"] != nil && sess["setup"] != "":
+			return "has a session; revise it only on a direction", "", true
 		}
-		return "has a session; runs commands"
+		return "needs a session that stages the run", "", true
 	case "vector":
 		name, _ := v["source"].(string)
 		if name == "" {
-			return "needs a diagram source"
+			return "needs a diagram source", "", false
 		}
-		if _, err := os.Stat(filepath.Join(pieceDir, name)); err != nil {
-			return "needs its diagram source " + name + ", which does not exist"
+		if st, err := os.Stat(filepath.Join(pieceDir, name)); err != nil || st.IsDir() {
+			return "needs its diagram source " + name, "", false
 		}
-		return "draws its diagram source " + name
+		return "draws " + name + "; revise it only on a direction", "", false
 	case "screen-capture":
 		if has("serve") && has("url") {
-			return "has a serve command and a url; runs commands"
+			return "has a serve command and a url; revise them only on a direction", "", true
 		}
-		if has("url") {
-			return "draws its url"
+		if s, _ := v["url"].(string); !has("serve") {
+			if u, err := url.Parse(s); err == nil && u.IsAbs() {
+				return "draws its url", "", true
+			}
 		}
-		return "needs a serve command and a url; runs commands"
+		return "needs a serve command and a url", "", true
 	case "photograph", "video":
-		return "needs a file the producer supplies under the media directory"
+		return "", "no renderer of the form in this tudeo; d28b's implementation brings one", false
 	}
-	return "an unknown form"
+	return "", "the form is not one of language 1's", false
 }
 
-func listing(rel string, scenes []refScene) string {
+// listing is D6's listing of a piece's scenes.
+func listing(name, rel string, scenes []Reach) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "tudeo: name the scenes to raise; %s holds %s:\n", rel, plural(len(scenes), "scene"))
+	fmt.Fprintf(&b, "%s (%s): %s\n", name, rel, plural(len(scenes), "scene"))
 	idw, fw := 0, 0
 	for _, s := range scenes {
 		idw, fw = max(idw, len(s.ID)), max(fw, len(s.Form))
 	}
 	for _, s := range scenes {
-		fmt.Fprintf(&b, "  %2d  %-*s  %-*s  %-8s  %s: %s\n", s.N, idw, s.ID, fw, s.Form, s.Now, s.Reach, s.Need)
+		var reach, last string
+		switch {
+		case s.Refused != "":
+			reach, last = "cannot rise", s.Refused
+		case s.Can == scene.Proxy:
+			reach, last = "stays at proxy", s.Why
+		case s.Now >= s.Can:
+			reach, last = "at "+s.Now.String()+" already", s.Need
+		default:
+			reach, last = "can reach "+s.Can.String(), s.Need
+		}
+		if s.Runs && s.Refused == "" && s.Can > scene.Proxy {
+			last += "; runs commands"
+		}
+		fmt.Fprintf(&b, "%4d  %-*s  %-*s  %-8s  %-19s  %s\n", s.N, idw, s.ID, fw, s.Form, s.Now, reach, last)
 	}
-	b.WriteString("usage: tudeo brief refine <piece.yaml> <scene>... [--direct SCENE=TEXT ...] [--out DIR]\n")
+	fmt.Fprintf(&b, "raise scenes with: tudeo brief refine %s <scene>... [--direct SCENE=TEXT]... [--out DIR]\n", rel)
 	return b.String()
 }
+
+// builderName is the builder of a series' demonstration repository, beside its pieces.
+const builderName = "build-demo.sh"
 
 // house fills the view's house style (M6) and the brand's colours, from the series and the programme.
 func house(root, rel string, p *piece.Piece, v *refineView, logf func(string, ...any)) error {

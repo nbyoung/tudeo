@@ -5,13 +5,17 @@ import (
 	"context"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/nbyoung/tudeo/internal/config"
 	"github.com/nbyoung/tudeo/internal/lang"
+	"github.com/nbyoung/tudeo/internal/piece"
 	"github.com/nbyoung/tudeo/internal/scene"
+	"github.com/nbyoung/tudeo/internal/workspace"
 
 	_ "github.com/nbyoung/tudeo/internal/capture"
 	_ "github.com/nbyoung/tudeo/internal/proxy"
@@ -73,32 +77,195 @@ func refine(t *testing.T, root string, o RefineOptions) (RefineResult, error) {
 	t.Helper()
 	o.Tool = "v0.0.0-test"
 	o.Now = func() time.Time { return fixedNow }
-	if o.Usable == nil {
-		o.Usable = func(scene.Renderer) bool { return true } // no test depends on the host's tools
+	if o.Probe == nil {
+		o.Probe = allRun // no test depends on the host's tools
 	}
 	return RunRefine(context.Background(), root, filepath.Join(root, "pieces", "r1.yaml"), o)
 }
 
-// M1: without scene ids, each scene's reach and need, and no brief.
-func TestRefineList(t *testing.T) {
+func allRun(context.Context, scene.Renderer, scene.Env) error { return nil }
+
+// needTools skips a test whose probes need ffmpeg: without it every scene stays at proxy (D4).
+func needTools(t *testing.T) {
+	t.Helper()
+	for _, tool := range []string{"ffmpeg", "ffprobe"} {
+		if _, err := exec.LookPath(tool); err != nil {
+			t.Skip(tool + " is absent")
+		}
+	}
+}
+
+const reachPiece = `piece: t2
+title: Every row
+scenes:
+  - { id: list, form: text, visual: { heading: H, points: [one] }, narration: a }
+  - { id: card, form: text, fidelity: rendered, visual: { subheading: S }, narration: b }
+  - { id: bare, form: text, visual: {}, narration: c }
+  - { id: close, form: text, fidelity: final, visual: { heading: H }, narration: d }
+  - { id: lines, form: terminal-static, visual: { lines: ["$ ls"] }, narration: e }
+  - { id: blank, form: terminal-static, visual: {}, narration: f }
+  - id: staged
+    form: terminal-interactive
+    visual: { session: { setup: [cd demo] }, steps: [{ type: ls }] }
+    narration: g
+  - { id: unstaged, form: terminal-interactive, visual: { steps: [{ type: ls }] }, narration: h }
+  - { id: idle, form: terminal-interactive, visual: {}, narration: i }
+  - { id: drawn, form: vector, visual: { describe: D, source: diagrams/drawn.dot }, narration: j }
+  - { id: undrawn, form: vector, visual: { describe: D, source: diagrams/undrawn.dot }, narration: k }
+  - { id: sketch, form: vector, visual: { describe: D }, narration: l }
+  - { id: served, form: screen-capture, visual: { serve: "srv {port}", url: / }, narration: m }
+  - { id: public, form: screen-capture, visual: { url: "https://example.org/" }, narration: n }
+  - { id: page, form: screen-capture, visual: { describe: D, url: /x }, narration: o }
+  - { id: photo, form: photograph, visual: { describe: D }, narration: p }
+  - { id: clip, form: video, visual: { describe: D }, narration: q }
+`
+
+func reachFixture(t *testing.T) string {
+	t.Helper()
 	root := refineFixture(t)
-	res, err := refine(t, root, RefineOptions{})
+	put(t, root, "pieces/t2.yaml", reachPiece)
+	put(t, root, "pieces/diagrams/drawn.dot", "digraph { a }\n")
+	return root
+}
+
+// T2: the listing: each row of D5's table, each reach of D4's table and D6's columns; nothing is written.
+func TestRefineList(t *testing.T) {
+	needTools(t)
+	root := reachFixture(t)
+	t.Chdir(root)
+	probe := func(_ context.Context, r scene.Renderer, _ scene.Env) error {
+		if strings.HasPrefix(r.Name(), "terminal-static/") {
+			return errors.New("no VHS 2 found;\nsee tudeo doctor")
+		}
+		return nil
+	}
+	var log bytes.Buffer
+	res, err := RunRefine(context.Background(), ".", "pieces/t2.yaml", RefineOptions{Probe: probe, Log: &log})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"holds 7 scenes", "card", "can reach rendered: the card draws its own fields",
-		"can reach rendered: needs a diagram source", "can reach rendered: the terminal draws its lines",
-		"can reach rendered: needs a session; runs commands", "can reach rendered: needs a serve command and a url",
-		"stays at proxy:", "usage: tudeo brief refine"} {
-		if !strings.Contains(res.Listing, want) {
-			t.Errorf("the listing lacks %q:\n%s", want, res.Listing)
+	golden(t, "t2.listing.txt", res.Listing)
+	if res.Brief != nil || res.Dir != "" || len(res.Scenes) != 17 {
+		t.Errorf("result %+v", res)
+	}
+	if _, err := os.Stat("cuts"); !os.IsNotExist(err) {
+		t.Error("a listing wrote under cuts")
+	}
+}
+
+// T5: every form of language 1 has a row of D5's table; a form with a renderer above proxy has a prompt section and
+// no refusal of a full block; every other form refuses.
+func TestEveryFormHasARow(t *testing.T) {
+	full := map[string]map[string]any{
+		"text":                 {"heading": "H"},
+		"terminal-static":      {"lines": []any{"x"}},
+		"terminal-interactive": {"steps": []any{map[string]any{"type": "ls"}}},
+	}
+	for _, form := range lang.Forms {
+		need, refused, _ := needs(form, full[form], t.TempDir())
+		if (need == "") == (refused == "") || strings.Contains(refused, "not one of language 1's") {
+			t.Errorf("%s: no row: need %q, refused %q", form, need, refused)
+		}
+		rs := scene.Renderers(form)
+		if rs[0].Name() == "proxy/1" {
+			if refused == "" {
+				t.Errorf("%s: no renderer above proxy, and no refusal", form)
+			}
+			continue
+		}
+		if refused != "" {
+			t.Errorf("%s: a renderer above proxy, and a full block refuses: %s", form, refused)
+		}
+		b, err := composeRefine(&refineView{Forms: []string{form}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(b), "### 4.1 "+form+"\n") || !strings.Contains(string(b), "| Field |") {
+			t.Errorf("%s: the prompt has no section", form)
 		}
 	}
-	if res.Brief != nil {
-		t.Error("a listing wrote a brief")
+	if _, refused, _ := needs("hologram", nil, "."); refused != "the form is not one of language 1's" {
+		t.Errorf("an unknown form: %q", refused)
 	}
-	if _, err := os.Stat(filepath.Join(root, "cuts")); !os.IsNotExist(err) {
-		t.Error("a listing wrote under cuts")
+}
+
+// recorder is a renderer of a test form, above proxy, that records the environment its probe sees.
+type recorder struct{ env *scene.Env }
+
+func (recorder) Name() string                                                { return "zz-t10/1" }
+func (recorder) Check(scene.Scene) []string                                  { return nil }
+func (recorder) Key(context.Context, scene.Scene, scene.Env) (string, error) { return "", nil }
+func (recorder) Render(context.Context, scene.Scene, scene.Env) (scene.Output, error) {
+	return scene.Output{}, errors.New("not rendered")
+}
+func (r recorder) Probe(_ context.Context, env scene.Env) error { *r.env = env; return nil }
+
+// T10: the probes see what a cut's probes see; the vector renderer's probe runs; a failed probe warns and keeps the
+// scene; without ffmpeg nothing is probed and one warning says so.
+func TestReach(t *testing.T) {
+	needTools(t)
+	var seen scene.Env
+	scene.Register("zz-t10", scene.Rendered, recorder{&seen})
+	t.Cleanup(func() { scene.Unregister("zz-t10", scene.Rendered) })
+	root := refineFixture(t)
+	media := t.TempDir()
+	p := &piece.Piece{File: filepath.Join(root, "pieces", "r1.yaml"), Name: "r1", Media: "m", Scenes: []piece.Scene{
+		{ID: "a", Form: "zz-t10"}, {ID: "b", Form: "vector", Visual: map[string]any{"describe": "D"}}}}
+	ws, err := workspace.Find(p.File, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ser, _ := ws.Series(p.Name, "", workspace.Place{})
+	env, done, err := probeEnv(context.Background(), ws, config.Config{MediaRoot: media}, p, ser)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := reaches(context.Background(), p, env, callProber) // the vector probe panicked on an empty environment
+	if seen.Fonts == nil || seen.FFmpeg == nil || seen.Theme == nil || seen.Theme.Name != "calm" || seen.Media != filepath.Join(media, "m") {
+		t.Errorf("the probe saw %+v", seen)
+	}
+	if got[0].Can != scene.Rendered || got[1].Can == scene.Rendered && got[1].Why != "" || got[1].Can == scene.Proxy && got[1].Why == "" {
+		t.Errorf("reaches %+v", got)
+	}
+	work := env.Work
+	done()
+	if _, err := os.Stat(work); !os.IsNotExist(err) {
+		t.Errorf("done left %s", work)
+	}
+
+	fail := func(_ context.Context, r scene.Renderer, _ scene.Env) error {
+		if strings.HasPrefix(r.Name(), "vector/") {
+			return errors.New("dot is not on PATH")
+		}
+		return nil
+	}
+	var log bytes.Buffer
+	res, err := refine(t, root, RefineOptions{Scenes: []string{"row"}, Probe: fail, Log: &log})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `tudeo: warning: scene "row" stays at proxy on this host: dot is not on PATH; tudeo doctor names the tool`
+	if !strings.Contains(log.String(), want) || !strings.Contains(string(res.Brief), "`row`") {
+		t.Errorf("log:\n%s", log.String())
+	}
+
+	t.Setenv("PATH", t.TempDir())
+	probes := 0
+	log.Reset()
+	res, err = refine(t, root, RefineOptions{Log: &log, Probe: func(context.Context, scene.Renderer, scene.Env) error {
+		probes++
+		return nil
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if probes != 0 || strings.Count(log.String(), "warning") != 1 || !strings.Contains(log.String(), "tudeo doctor") {
+		t.Errorf("%d probes; log:\n%s", probes, log.String())
+	}
+	for _, r := range res.Scenes {
+		if r.Can != scene.Proxy || r.Why != noFFmpeg {
+			t.Errorf("without ffmpeg: %+v", r)
+		}
 	}
 }
 
