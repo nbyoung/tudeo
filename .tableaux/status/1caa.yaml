@@ -1,3 +1,3 @@
-gate: design
+gate: implementation
 state: nominal
-note: No questions; accepted as written; the owner reviewed the design in 9626ea8
+note: internal/brief, cmd/tudeo and lang.Describe implement docs/design/1caa.md D1 to D20 and A1, with D19's photograph and video sections left to d28b; T1 to T16 pass on Debian 13 under WSL2
