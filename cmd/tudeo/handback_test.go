@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"runtime"
 	"slices"
 	"sort"
 	"strconv"
@@ -306,7 +307,7 @@ func briefWarnings(t *testing.T, brief string) (failed, unavailable *regexp.Rege
 		for _, hole := range []string{"<id>", "<name>", "<form>", "<f>"} {
 			p = strings.ReplaceAll(p, regexp.QuoteMeta(hole), "("+`[^ "]+`+")")
 		}
-		return regexp.MustCompile(strings.ReplaceAll(p, regexp.QuoteMeta("(…)"), `\((?s:.*)\)`))
+		return regexp.MustCompile(strings.ReplaceAll(p, regexp.QuoteMeta("(…)"), `\((?s:.*?)\)`))
 	}
 	return pattern(`scene "<id>": renderer`), pattern("renderer <name> is unavailable")
 }
@@ -373,19 +374,23 @@ func TestRoundTrip(t *testing.T) {
 		if err := cmd.Run(); err != nil {
 			t.Fatalf("tudeo cut: %v\n%s", err, errb.String())
 		}
+		// A warning's reason may run over several lines, as a browser's stack trace does, so the patterns read the whole
+		// output and not one line of it.
+		said := errb.String()
 		fell = map[string]string{}
-		for _, line := range strings.Split(errb.String(), "\n") {
-			switch {
-			case failed.MatchString(line):
-				fell[failed.FindStringSubmatch(line)[1]] = "failed"
-			case unavailable.MatchString(line):
-				m := unavailable.FindStringSubmatch(line)
-				for id, f := range forms {
-					if f == m[2] && m[3] == "proxy" {
-						fell[id] = "unavailable"
-					}
+		for _, m := range failed.FindAllStringSubmatch(said, -1) {
+			fell[m[1]] = "failed"
+		}
+		for _, m := range unavailable.FindAllStringSubmatch(said, -1) {
+			for id, f := range forms {
+				if f == m[2] && m[3] == "proxy" {
+					fell[id] = "unavailable"
 				}
-			case strings.Contains(line, "proxy card"), strings.Contains(line, "is unavailable"):
+			}
+		}
+		rest := unavailable.ReplaceAllString(failed.ReplaceAllString(said, ""), "")
+		for _, line := range strings.Split(rest, "\n") {
+			if strings.Contains(line, "proxy card") || strings.Contains(line, "is unavailable") {
 				t.Errorf("a fallback in other words: %s", line)
 			}
 		}
@@ -421,6 +426,28 @@ func TestRoundTrip(t *testing.T) {
 		t.Errorf("a DOT syntax error: %v", fell)
 	}
 	bput(t, root, "pieces/diagrams/gate-row.dot", "digraph { a }\n")
+	if runtime.GOOS != "windows" {
+		broken := filepath.Join(t.TempDir(), "chromium")
+		script := "#!/bin/sh\n[ \"$1\" = --version ] && { echo Chromium 1; exit 0; }\n" +
+			"printf 'No usable sandbox! (see the notes)\\n#0 0x1\\n[end of stack trace]\\n' >&2\nexit 1\n"
+		if err := os.WriteFile(broken, []byte(script), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		cfg := os.Getenv("TUDEO_CONFIG")
+		text := repoFile(t, cfg)
+		if i := strings.Index(text, "browser: "); i >= 0 {
+			text = text[:i]
+		}
+		other := filepath.Join(t.TempDir(), "config.yaml")
+		if err := os.WriteFile(other, []byte(text+"browser: "+strconv.Quote(broken)+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("TUDEO_CONFIG", other)
+		if fell := delivered(); fell["front-ends"] != "failed" {
+			t.Errorf("a browser that draws nothing: %v", fell)
+		}
+		t.Setenv("TUDEO_CONFIG", cfg)
+	}
 	path := t.TempDir()
 	for _, tool := range []string{"ffmpeg", "ffprobe", "dot", "sh", "wc", "tr", "awk", "python3", "mkdir"} {
 		if p, err := exec.LookPath(tool); err == nil {
