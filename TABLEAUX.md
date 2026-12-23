@@ -21,7 +21,7 @@ Legend: `tabloio gates`.
 | [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series |  | ⚪ | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
-| [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
 
 ❔ undefined · 📝 defined · 📌 mockup · 🔧 function · 📐 design · 🧱 implementation · 📏 unit · 🔗 integrate · 🌍 validate · 🚀 release · ⚪ undefined · 🟢 nominal · ⛔ blocked · 🤖 an agent contributes · 👀 a reviewer accepts · 🪆 a subproject does the work.
 
@@ -44,6 +44,6 @@ Legend: `tabloio gates`.
 | `6e8c` | 2026-12-22 | internal/doctor, cmd/tudeo, internal/media, internal/vector and the README's Installing section implement docs/design/6e8c.md D1 to D16; T1 to T22 pass on Debian 13 under WSL2 |  |
 | `cd86` | 2026-12-19 |  | `b3e7` Tableaux series in `https://github.com/nbyoung/tableaux-tudeo.git` at `757682b`, at ❔ undefined |
 | `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
-| `1caa` | 2026-12-22 | internal/brief, cmd/tudeo and lang.Describe implement docs/design/1caa.md D1 to D20 and A1, with D19's photograph and video sections left to d28b; T1 to T16 pass on Debian 13 under WSL2 |  |
+| `1caa` | 2026-12-22 | T1 to T16 and A1's test pass on Debian 13 under WSL2, none skipped, and go test ./... passes whole |  |
 
 Command: `tabloio tableau --ref main --window 1 --level glance`
