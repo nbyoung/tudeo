@@ -1,3 +1,3 @@
-gate: unit
+gate: integrate
 state: nominal
-note: T1 to T16 and A1's test pass on Debian 13 under WSL2, none skipped, and go test ./... passes whole
+note: "Assembled at 7c6bf91 on the native host: 452 tests pass, P1 and P2 hold and the hand-back's commands write all three stills under ffmpeg 6.1.1"
