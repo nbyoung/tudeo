@@ -114,6 +114,9 @@ func Describe(name string) []Field {
 			if typ == "" {
 				typ = typeName(cur)
 			}
+			if typ == "" {
+				typ = alternatives(curBase, cur)
+			}
 		}
 		if !top {
 			out = append(out, Field{Path: path, Type: typ, Required: required, Values: enum, Description: desc, When: when})
@@ -165,6 +168,29 @@ func Describe(name string) []Field {
 	}
 	walk(base, root, "", false, "", true)
 	return out
+}
+
+// alternatives names the type of an anyOf whose every alternative refers to a common definition, such as
+// "text or texts" (1caa D9); it returns "" for any other schema.
+func alternatives(base string, s *yaml.Node) string {
+	var names []string
+	for _, a := range yamlx.Items(yamlx.Value(s, "anyOf")) {
+		u, err := url.Parse(base)
+		if err != nil {
+			return ""
+		}
+		r, err := u.Parse(scalarOf(a, "$ref"))
+		if err != nil {
+			return ""
+		}
+		doc, frag, _ := strings.Cut(r.String(), "#")
+		name, ok := strings.CutPrefix(frag, "/$defs/")
+		if !ok || !strings.HasSuffix(doc, "/common.schema.json") {
+			return ""
+		}
+		names = append(names, name)
+	}
+	return strings.Join(names, " or ")
 }
 
 func scalarOf(n *yaml.Node, key string) string {

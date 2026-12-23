@@ -448,3 +448,26 @@ func TestPieces(t *testing.T) {
 		}
 	}
 }
+
+// 1caa A1, D9: a field whose schema is an anyOf of common definitions takes their names; any other anyOf, such as the
+// theme's palette, keeps no type.
+func TestDescribeAnyOf(t *testing.T) {
+	typ := func(schema, path string) string {
+		for _, f := range Describe(schema) {
+			if f.Path == path {
+				return f.Type
+			}
+		}
+		t.Fatalf("Describe(%s) lacks %s", schema, path)
+		return ""
+	}
+	for _, c := range []struct{ schema, path, want string }{
+		{"visual/terminal-interactive", "session.setup", "text or texts"},
+		{"piece", "scenes[].visual.session.setup", "text or texts"},
+		{"theme", "terminal.palette", ""},
+	} {
+		if got := typ(c.schema, c.path); got != c.want {
+			t.Errorf("%s %s: type %q, want %q", c.schema, c.path, got, c.want)
+		}
+	}
+}
