@@ -18,7 +18,7 @@ Legend: `tabloio gates`.
 | [`d28b`](.tableaux/tasks/d28b.yaml) | &nbsp;&nbsp;Photograph and video scenes |  |  | 🟢 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 | [`043c`](.tableaux/tasks/043c.yaml) | &nbsp;&nbsp;Narration takes |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
 | [`3fac`](.tableaux/tasks/3fac.yaml) | &nbsp;&nbsp;Content audit |  |  |  |  |  |  |  | 🟢 | 🤖👀 | 🤖👀 |
-| [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  |  |  |  | 🟢 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
+| [`6e8c`](.tableaux/tasks/6e8c.yaml) | &nbsp;&nbsp;Platform support |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
 | [`cd86`](.tableaux/tasks/cd86.yaml) | &nbsp;&nbsp;Tableaux series |  | ⚪ | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 | 🪆 |
 | [`78c5`](.tableaux/tasks/78c5.yaml) | &nbsp;&nbsp;OKOS series | ⚪⛔ | 🤖👀 | 🤖👀 | 🤖 | 🤖👀 | 🤖 | 🤖 | 🤖 | 🤖👀 | 🤖👀 |
 | [`1caa`](.tableaux/tasks/1caa.yaml) | &nbsp;&nbsp;Refinement brief |  |  |  |  |  |  | 🟢 | 🤖 | 🤖👀 | 🤖👀 |
@@ -41,7 +41,7 @@ Legend: `tabloio gates`.
 | `d28b` | 2026-12-17 | The owner accepted the mockup; docs/DESCRIPTION.md § 16 records the rulings |  |
 | `043c` | 2026-12-22 | Integrated on the native host at cb59082: tests pass; P1 met as amended (8 s), P2 and P3 met |  |
 | `3fac` | 2026-12-22 | Assembled at cb59082 on the native host; tests pass, P1 to P3 meet their limits, P2 by 0.16 s at 20 pieces |  |
-| `6e8c` | 2026-12-22 | internal/doctor, cmd/tudeo, internal/media, internal/vector and the README's Installing section implement docs/design/6e8c.md D1 to D16; T1 to T22 pass on Debian 13 under WSL2 |  |
+| `6e8c` | 2026-12-22 | T1 to T22 pass on Debian 13 under WSL2, as do gofmt, go vet and the whole suite, with no skip; H1 reports every row ok but obs, which the host lacks |  |
 | `cd86` | 2026-12-19 |  | `b3e7` Tableaux series in `https://github.com/nbyoung/tableaux-tudeo.git` at `757682b`, at ❔ undefined |
 | `78c5` | 2026-12-14 | The definition waits on the production repository its subproject field names (TQ7) |  |
 | `1caa` | 2026-12-22 | T1 to T16 and A1's test pass on Debian 13 under WSL2, none skipped, and go test ./... passes whole |  |
