@@ -22,10 +22,11 @@ project, and no release exists yet. The first milestone is a scratch cut of one 
 `tudeo` builds from source on Debian 13 or a derivative, natively or under WSL2. These steps give it every tool it
 runs:
 
-1. Install the packages, and `chromium` too where no Windows browser serves:
+1. Install the packages, and `chromium` too where no Windows browser serves (Debian and Linux Mint package it; Ubuntu
+   ships it as a snap):
 
    ```sh
-   sudo apt install git ffmpeg graphviz fonts-noto-color-emoji python3-venv
+   sudo apt install git ffmpeg graphviz fonts-noto-color-emoji python3-venv wget
    ```
 
 2. Install Go 1.27 from [go.dev](https://go.dev/doc/install). A derivative's own Go package may be older.
@@ -60,8 +61,15 @@ runs:
    go install ./cmd/tudeo
    ```
 
-6. Run `tudeo doctor`. Its rows say what is still missing, and give the command that installs it where one command
+6. Where a default does not suit, write `~/.config/tudeo/config.yaml`; [`schemas/1/config.schema.yaml`](schemas/1/config.schema.yaml)
+   states its keys. Under WSL2, `browser` names a Windows Chromium-family browser, such as
+   `/mnt/c/Program Files/Google/Chrome/Application/chrome.exe`; `synth` names `piper` where its `bin` is not on
+   `PATH`; `media_root` holds recorded takes and other media.
+7. Run `tudeo doctor`. Its rows say what is still missing, and give the command that installs it where one command
    serves.
+
+A series' own tools, such as the Tableaux series' `tabloio` and `tableaud`, belong to its repository, which says how to
+install them.
 
 OBS Studio records application captures by hand. It is optional, and you install it yourself.
 
