@@ -17,6 +17,54 @@ against its sources rather than a gate before every cut.
 Tudeo is in planning. Its plan lives in [`.tableaux/`](.tableaux) as a [Tableaux](https://github.com/nbyoung/tableaux)
 project, and no release exists yet. The first milestone is a scratch cut of one real piece about Tableaux.
 
+## Installing
+
+`tudeo` builds from source on Debian 13 or a derivative, natively or under WSL2. These steps give it every tool it
+runs:
+
+1. Install the packages, and `chromium` too where no Windows browser serves:
+
+   ```sh
+   sudo apt install git ffmpeg graphviz fonts-noto-color-emoji python3-venv
+   ```
+
+2. Install Go 1.27 from [go.dev](https://go.dev/doc/install). A derivative's own Go package may be older.
+3. Install VHS 2, which lands in `$(go env GOPATH)/bin`; put that directory on `PATH`:
+
+   ```sh
+   go install charm.land/vhs/v2@latest
+   ```
+
+4. Install Piper 1.9.1 in a virtual environment, and either put its `bin` directory on `PATH` or name `piper` in the
+   `synth` template of the configuration:
+
+   ```sh
+   python3 -m venv ~/piper
+   ~/piper/bin/pip install piper-tts==1.9.1
+   ```
+
+   Then download the two voices into `~/.local/share/piper-voices`:
+
+   ```sh
+   mkdir -p ~/.local/share/piper-voices
+   cd ~/.local/share/piper-voices
+   voices=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US
+   for voice in bryce ljspeech; do
+     wget "$voices/$voice/medium/en_US-$voice-medium.onnx" "$voices/$voice/medium/en_US-$voice-medium.onnx.json"
+   done
+   ```
+
+5. In a clone of this repository, build and install `tudeo`:
+
+   ```sh
+   go install ./cmd/tudeo
+   ```
+
+6. Run `tudeo doctor`. Its rows say what is still missing, and give the command that installs it where one command
+   serves.
+
+OBS Studio records application captures by hand. It is optional, and you install it yourself.
+
 ## Building
 
 `go build -o tudeo ./cmd/tudeo` (or `go install ./cmd/tudeo`) builds the executable; `tudeo cut <piece.yaml>` needs
