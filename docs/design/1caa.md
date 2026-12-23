@@ -561,8 +561,9 @@ stills in the default directory, left a directory of stills without a brief that
 refused to replace, as the demonstration met.
 
 `Replace` builds the directory under a fresh name and swaps it into place, replacing a directory only when it is
-absent, empty, or holds a `brief.md` whose first line starts `# Refinement brief:` (8f24 D6, D17), which `Replaceable`
-checks before the probes run. A new brief therefore removes the last round's stills and log with the last brief: they
+absent, empty, or holds a `brief.md` whose first line starts `# Refinement brief:` (8f24 D6, D17). `Replaceable`
+checks an `--out` directory after the probes and the choice (D1, step 4), and `Replace` checks either directory again
+when it swaps the brief in (step 6). A new brief therefore removes the last round's stills and log with the last brief: they
 show a visual the new round changes. Any other directory stops the command, `<dir> holds no refinement brief; name a
 new or empty directory`, so `--out .` never deletes a workspace.
 
@@ -581,8 +582,8 @@ tudeo: brief written to cuts/refine/t02-passes-gates/brief.md: 168 lines, prompt
 
 A chosen scene that stays at proxy on this host adds `tudeo: warning: scene "<id>" stays at proxy on this host: <Why>;
 tudeo doctor names the tool`. A finding about a file prints as `<file>:<line>:<column>: warning: <message>`; one about
-no file, as `tudeo: warning: <message>`. The listing prints the configuration's findings and the check's, and no other
-report line.
+no file, as `tudeo: warning: <message>`. The listing prints the configuration's findings, the check's and, where
+`ffmpeg` or `ffprobe` is missing, D4's warning, and no other report line.
 
 ### D19. Photographs and video: what d28b's design adds (the owner's ruling of 2026-12-22)
 
@@ -892,8 +893,46 @@ direction:
   same standard input for its key presses: `ffmpeg` 6.1.1, on CI and on the native host, took the first letter of the
   next scene's id, so a still named `ast.png` stood for `last`. The brief's `ffmpeg` command gains `-nostdin`, and T13
   runs the commands against an `ffmpeg` that takes that byte unless `-nostdin` is given. The prompt's wording changes,
-  so it becomes `refine-3.md` (`refine/3`) under D8's rule; `refine/2` never left `main`'s unit of work. d28b's
-  photograph and video sections (D19) step it to `refine/4`.
+  so it becomes `refine-3.md` (`refine/3`) under D8's rule. No piece and no brief outside this task's own tests and
+  demonstration used `refine/2`. d28b's photograph and video sections (D19) step the prompt to `refine/4`.
 - **T14 reads the cut's warnings whole.** A browser without its sandbox prints a stack trace, which the cut quotes in
   its fallback warning across several lines. T14 matches the whole output, and a fake browser that prints such a trace
   proves it.
+
+## Notes at unit (2026-12-22)
+
+- **The `--out` check's place.** The command keeps D1's numbered order: it probes (step 3), checks the scene ids and the
+  directions, and only then checks that an `--out` directory may be replaced (step 4). A directory that holds no
+  refinement brief therefore stops the run after the probes. The default directory has no check at step 4; `Replace`
+  checks either directory at step 6. D17's sentence now says so.
+- **The missing-`ffmpeg` warning.** It prints in the listing and in the brief alike (D4, D20). D18's sentence on the
+  listing now says so.
+- **The brand.** It comes from the theme alone (D13). The prototype's fallback to `programme.yaml`'s `brand` goes. The
+  brief's table of slots lists D13's seven: `background`, `panel`, `rule`, `text`, `terminal.background`,
+  `terminal.text` and `terminal.prompt`.
+- **The report without a series, a brand or a style.** The first line says `no series` in place of `series <name>`. The
+  second says `no brand` where the theme names none, and `no style` where the brief carries no style section; a theme
+  that names a brand whose file is missing or unreadable gives `brand <name> (0 colours)`. A theme that does not
+  resolve shows as `default`. Each missing brand or brand file also warns.
+- **`; runs commands` in the listing.** It follows the need (D6). A line whose last column holds a failed probe's
+  message or a refusal carries no need, and so no `; runs commands`.
+- **The `open` items.** The brief quotes each item on one line, with its runs of space and its line breaks as single
+  spaces.
+- **Paths in the hand-back's commands.** They are relative to the workspace's root where the brief's directory lies
+  inside it, and absolute otherwise; a path that the shell would split or expand stands in quotes (D16).
+- **Later versions.** `refine/3` and `refine-3.md` stand wherever this design writes `refine/2` and `refine-2.md`, in
+  D1's code, D11, T3 and the Interfaces table among others.
+- **T4 and lists.** A list item's path, such as `points[]`, counts as its list's field, so the prompt names `points`
+  and no `points[]`.
+- **T14 and CI's browser.** The runner on `ubuntu-24.04` carries a browser that runs without its sandbox, so T14's CI
+  expectation and "Execution environments", which say that CI has no browser, do not hold. Where the browser's probe
+  passes, T14 accepts a rendered screen capture or the `failed` warning, since a browser without its sandbox can fail to
+  draw. It reads the cut's warnings whole, since such a browser's reason runs over several lines.
+- **The piece schema's example.** The description of `scenes[].prompt` still gives `refine/1`. It stays: it names a
+  version that existed, and the schema is 6d63's.
+- **The tests by row.** `internal/brief` holds `TestRefineGolden` (T1), `TestRefineList` (T2), `TestPromptVersion`
+  (T3), `TestRefinePromptNamesDescribedFields` (T4), `TestEveryFormHasARow` (T5), `TestRefineCues` (T6),
+  `TestRefineInputs` (T7), `TestRefineChoice` (T8), `TestRefineDirections` (T9), `TestReach` (T10),
+  `TestRefineHouseStyle` (T11), `TestRefineDirectory` (T12) and `TestRefineExamples` (T16). `cmd/tudeo` holds
+  `TestHandBackStills` (T13), `TestRoundTrip` (T14) and `TestBriefRefine` (T15), which also proves T1's standard output
+  and T9's exit statuses. `TestDescribeAnyOf` in `internal/lang` proves A1.
