@@ -1,4 +1,4 @@
 # status/6e8c.yaml
-gate: design
+gate: implementation
 state: nominal
-note: No questions; the Windows OBS row reduced to presence at review (61fdc65); the owner reviewed the design in d170f4b
+note: internal/doctor, cmd/tudeo, internal/media, internal/vector and the README's Installing section implement docs/design/6e8c.md D1 to D16; T1 to T22 pass on Debian 13 under WSL2
