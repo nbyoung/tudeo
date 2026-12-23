@@ -1,0 +1,41 @@
+# The fixture of 6e8c T6: one scene of each registered form at rendered fidelity, one silent scene, and one proxy card
+# that a placed take reads. TestNeeds writes the workspace around it: the series `calm` with a lockup, `net.dot`,
+# `serve.sh`, the takes record and the take.
+piece: needs
+title: What a cut passes to ffmpeg
+series: calm
+voice: test-voice
+pad: 0.2s
+scenes:
+  - id: opening
+    form: text
+    fidelity: rendered
+    visual: { heading: Needs, subheading: Every form }
+    narration: "A card with a lockup."
+  - id: layout
+    form: terminal-static
+    fidelity: rendered
+    visual: { lines: ["$ ls", "a.txt  b.txt"] }
+    narration: "A static terminal."
+  - id: typing
+    form: terminal-interactive
+    fidelity: rendered
+    visual:
+      steps:
+        - { wait: 0.3s }
+        - { type: echo needs }
+    narration: "A terminal session."
+  - id: graph
+    form: vector
+    fidelity: rendered
+    visual: { source: net.dot, describe: Two nodes and one edge }
+  - id: page
+    form: screen-capture
+    fidelity: rendered
+    visual: { describe: A page, serve: 'sh "$TUDEO_PIECE_DIR/serve.sh" {port}', url: / }
+    narration: "A page in a browser."
+  - id: spoken
+    form: text
+    fidelity: proxy
+    visual: { heading: A take }
+    narration: "A recorded take reads this card."
