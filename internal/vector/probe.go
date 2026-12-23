@@ -14,11 +14,11 @@ import (
 	"github.com/nbyoung/tudeo/internal/scene"
 )
 
-// The probe's messages, which `tudeo doctor` reports too (D12).
+// The probe's messages (D12), which tudeo doctor maps to its rows.
 var (
-	errNoDot   = errors.New("dot is not on PATH")
-	errNoPango = errors.New("dot cannot measure DejaVu Sans; its text layout plugin is missing")
-	errNoSVG   = errors.New("ffmpeg cannot decode SVG; it needs the librsvg decoder")
+	ErrNoDot   = errors.New("dot is not on PATH")
+	ErrNoPango = errors.New("dot cannot measure DejaVu Sans; its text layout plugin is missing")
+	ErrNoSVG   = errors.New("ffmpeg cannot decode SVG; it needs the librsvg decoder")
 )
 
 const tinySVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#ffffff"/></svg>`
@@ -26,7 +26,7 @@ const tinySVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect
 // Probe checks that dot runs, measures DejaVu Sans through the private fontconfig, and that ffmpeg decodes SVG.
 func (Renderer) Probe(ctx context.Context, env scene.Env) error {
 	if _, err := exec.LookPath("dot"); err != nil {
-		return errNoDot
+		return ErrNoDot
 	}
 	dir, err := os.MkdirTemp("", "tudeo-vector-probe-")
 	if err != nil {
@@ -47,7 +47,7 @@ func (Renderer) Probe(ctx context.Context, env scene.Env) error {
 		return ctx.Err()
 	}
 	if err != nil || !resolved(errb.String(), dir) {
-		return errNoPango
+		return ErrNoPango
 	}
 	setDotVersion(firstLine(errb.String()))
 	err = env.FFmpeg.DrawSVG(ctx, media.SVG{Doc: []byte(tinySVG), Canvas: image.Pt(8, 8), At: image.Rect(0, 0, 8, 8),
@@ -56,7 +56,7 @@ func (Renderer) Probe(ctx context.Context, env scene.Env) error {
 		return ctx.Err()
 	}
 	if err != nil {
-		return errNoSVG
+		return ErrNoSVG
 	}
 	return nil
 }

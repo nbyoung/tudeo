@@ -32,6 +32,9 @@ func setDotVersion(line string) {
 	version.line = line
 }
 
+// DotVersion returns dot's version line, such as "dot - graphviz version 2.42.4 (0)", or "" when dot does not run.
+func DotVersion(ctx context.Context) string { return dotVersion(ctx) }
+
 // dotVersion returns dot's version line, or "" when dot does not run.
 func dotVersion(ctx context.Context) string {
 	version.Lock()
