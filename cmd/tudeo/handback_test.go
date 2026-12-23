@@ -108,7 +108,7 @@ var shBlockRe = regexp.MustCompile("(?ms)^( *)```sh\n(.*?)^ *```$")
 // T13 (1caa): the hand-back's commands, taken from a composed brief and run under sh, write one still of the whole
 // frame for each raised scene, the frame at the middle of the scene's place in the cut.
 func TestHandBackStills(t *testing.T) {
-	needCut(t, "go", "awk", "sh")
+	needCut(t, "go", "awk", "sh", "dd")
 	bin := buildTudeo(t)
 	cutConfig(t)
 	root := t.TempDir()
@@ -127,6 +127,16 @@ func TestHandBackStills(t *testing.T) {
 		t.Fatal("the brief holds no commands")
 	}
 	script := strings.ReplaceAll("\n"+m[2], "\n"+m[1], "\n")
+	// FFmpeg reads its standard input for keys, and some builds take a byte of it even from a short run, which in the
+	// commands' loop is the next scene's id. This ffmpeg takes that byte on every host, unless -nostdin tells it not to.
+	real, err := exec.LookPath("ffmpeg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	greedy := "#!/bin/sh\ncase \" $* \" in *\" -nostdin \"*) ;; *) dd bs=1 count=1 >/dev/null 2>&1 ;; esac\nexec '" + real + "' \"$@\"\n"
+	if err := os.WriteFile(filepath.Join(bin, "ffmpeg"), []byte(greedy), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	cmd := exec.Command("sh", "-c", script)
 	cmd.Env = append(os.Environ(), "PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	if out, err := cmd.CombinedOutput(); err != nil {
@@ -236,7 +246,7 @@ func permitted(before, after string, r refinement) (bad []string) {
 			}
 			continue
 		}
-		if n["fidelity"] != "rendered" || n["prompt"] != "refine/2" {
+		if n["fidelity"] != "rendered" || n["prompt"] != "refine/3" {
 			note(id + ": not marked as raised")
 		}
 		for k := range n {

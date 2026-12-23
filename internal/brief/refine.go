@@ -30,7 +30,7 @@ import (
 
 // Refine is the refinement prompt's version, which the brief's header names and each raised scene's `prompt` records
 // (1caa M9).
-const Refine = "refine/2"
+const Refine = "refine/3"
 
 const refineFirst = "# Refinement brief:"
 
@@ -678,7 +678,7 @@ func composeRefine(v *refineView, rec *[]named) ([]byte, error) {
 	return b.Bytes(), nil
 }
 
-// refineFile returns the name of the file that holds the prompt of a refinement version, such as refine-2.md.
+// refineFile returns the name of the file that holds the prompt of a refinement version, such as refine-3.md.
 func refineFile(version string) string {
 	return "refine-" + strings.TrimPrefix(version, "refine/") + ".md"
 }

@@ -51,7 +51,7 @@ func TestPromptVersion(t *testing.T) {
 		}
 	}
 	// The refinement prompt's line has its own message, and the extraction's still holds (1caa D8).
-	if Refine != "refine/2" || refineFile(Refine) != "refine-2.md" {
+	if Refine != "refine/3" || refineFile(Refine) != "refine-3.md" {
 		t.Errorf("constant %s, file %s", Refine, refineFile(Refine))
 	}
 	changed := func(name string) ([]byte, error) {

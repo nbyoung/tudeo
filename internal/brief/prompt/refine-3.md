@@ -305,7 +305,7 @@ Do these in order, from the workspace's root.
        if (index(ids, " " $2 " ")) print $2, t + s / 2
        t += s }' {{.ShellLog}} |
    while read -r id at; do
-     ffmpeg -v error -y -ss "$at" -i {{.ShellCut}} -frames:v 1 -update 1 \
+     ffmpeg -nostdin -v error -y -ss "$at" -i {{.ShellCut}} -frames:v 1 -update 1 \
        "{{.StillDir}}/$id.png"
    done
    ```
