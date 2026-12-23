@@ -1,0 +1,37 @@
+piece: t1
+title: Gates
+prompt: extract/2
+open:
+  - "Invented. The task's dates."
+  - "Unclear. A second   item,
+    over two lines."
+  - "Staged. record: setup makes the directory that the run starts in."
+  - "Wanted. gate-row: a label for the arrow, which no text states."
+scenes:
+  - { id: title, form: text, fidelity: rendered, prompt: refine/2, visual: { heading: Gates, subheading: One task }, narration: A title. }
+  - { id: listing, form: terminal-static, fidelity: rendered, prompt: refine/2, visual: { lines: ["$ tablo list", "1 task"] }, narration: A listing. }
+  # The run shows the status that the tool prints.
+  - id: record
+    form: terminal-interactive
+    fidelity: rendered
+    prompt: refine/2
+    visual:
+      session:
+        setup:
+          - mkdir -p demo
+          - cd demo
+      steps:
+        - type: tablo status
+        - wait: 1s
+    narration: A run.
+  - { id: gate-row, form: vector, fidelity: rendered, prompt: refine/2, visual: { describe: A row of two gates., source: diagrams/gate-row.dot }, narration: A row. }
+  - id: front-ends
+    form: screen-capture
+    fidelity: rendered
+    prompt: refine/2
+    visual:
+      describe: The page.
+      serve: python3 -m http.server {port} --bind 127.0.0.1
+      url: /
+    narration: A view.
+  - { id: bench, form: photograph, visual: { describe: A board. }, narration: A bench. }

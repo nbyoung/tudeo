@@ -130,7 +130,7 @@ func reachFixture(t *testing.T) string {
 	return root
 }
 
-// T2: the listing: each row of D5's table, each reach of D4's table and D6's columns; nothing is written.
+// T2 (1caa): the listing: each row of D5's table, each reach of D4's table and D6's columns; nothing is written.
 func TestRefineList(t *testing.T) {
 	needTools(t)
 	root := reachFixture(t)
@@ -155,7 +155,7 @@ func TestRefineList(t *testing.T) {
 	}
 }
 
-// T5: every form of language 1 has a row of D5's table; a form with a renderer above proxy has a prompt section and
+// T5 (1caa): every form of language 1 has a row of D5's table; a form with a renderer above proxy has a prompt section and
 // no refusal of a full block; every other form refuses.
 func TestEveryFormHasARow(t *testing.T) {
 	full := map[string]map[string]any{
@@ -202,7 +202,7 @@ func (recorder) Render(context.Context, scene.Scene, scene.Env) (scene.Output, e
 }
 func (r recorder) Probe(_ context.Context, env scene.Env) error { *r.env = env; return nil }
 
-// T10: the probes see what a cut's probes see; the vector renderer's probe runs; a failed probe warns and keeps the
+// T10 (1caa): the probes see what a cut's probes see; the vector renderer's probe runs; a failed probe warns and keeps the
 // scene; without ffmpeg nothing is probed and one warning says so.
 func TestReach(t *testing.T) {
 	needTools(t)
@@ -251,6 +251,14 @@ func TestReach(t *testing.T) {
 		t.Errorf("log:\n%s", log.String())
 	}
 
+	// Without a temporary directory for the probes, no reach would be true.
+	t.Run("no temporary directory", func(t *testing.T) {
+		t.Setenv("TMPDIR", filepath.Join(root, "programme.yaml"))
+		if _, err := RunRefine(context.Background(), root, filepath.Join(root, "pieces", "r1.yaml"), RefineOptions{Probe: allRun}); err == nil {
+			t.Error("no temporary directory passes")
+		}
+	})
+
 	t.Setenv("PATH", t.TempDir())
 	probes := 0
 	log.Reset()
@@ -271,21 +279,14 @@ func TestReach(t *testing.T) {
 	}
 }
 
-const t1Piece = `piece: t1
-title: Gates
-prompt: extract/2
-open:
-  - "Invented. The task's dates."
-  - "Unclear. A second   item,
-    over two lines."
-scenes:
-  - { id: title, form: text, visual: { heading: Gates, subheading: One task }, narration: A title. }
-  - { id: listing, form: terminal-static, visual: { lines: ["$ tablo list", "1 task"] }, narration: A listing. }
-  - { id: record, form: terminal-interactive, fidelity: sketch, visual: { steps: [{ type: tablo status }] }, narration: A run. }
-  - { id: gate-row, form: vector, visual: { describe: A row of two gates. }, narration: A row. }
-  - { id: front-ends, form: screen-capture, fidelity: rendered, visual: { describe: The page., serve: "srv {port}", url: / }, narration: A view. }
-  - { id: bench, form: photograph, visual: { describe: A board. }, narration: A bench. }
-`
+// t1Piece is T1's piece, which T14 revises in cmd/tudeo.
+var t1Piece = func() string {
+	b, err := os.ReadFile("testdata/t1.piece.yaml")
+	if err != nil {
+		panic(err)
+	}
+	return string(b)
+}()
 
 // t1Fixture is a workspace with a series, a theme, a brand, a style file and a piece of the five covered forms and a
 // photograph, with the series' builder beside the piece.
@@ -312,7 +313,7 @@ func runT(t *testing.T, o RefineOptions) (RefineResult, string, error) {
 	return res, log.String(), err
 }
 
-// T1: the golden brief and report over every covered form, one scene with a direction.
+// T1 (1caa): the golden brief and report over every covered form, one scene with a direction.
 func TestRefineGolden(t *testing.T) {
 	needTools(t)
 	t.Chdir(t1Fixture(t))
@@ -335,7 +336,7 @@ func TestRefineGolden(t *testing.T) {
 	}
 }
 
-// T7: a check error stops the run and writes nothing; a warning prints and the brief proceeds; a stub and a file
+// T7 (1caa): a check error stops the run and writes nothing; a warning prints and the brief proceeds; a stub and a file
 // outside pieces/ stop it; the title and the open items reach the brief.
 func TestRefineInputs(t *testing.T) {
 	needTools(t)
@@ -381,7 +382,7 @@ func TestRefineInputs(t *testing.T) {
 	}
 }
 
-// T8: an unknown id and each refused case stop the run and write nothing; an id twice counts once; the chosen order
+// T8 (1caa): an unknown id and each refused case stop the run and write nothing; an id twice counts once; the chosen order
 // is the piece's; a final scene returns to rendered with a warning.
 func TestRefineChoice(t *testing.T) {
 	needTools(t)
@@ -424,7 +425,7 @@ func TestRefineChoice(t *testing.T) {
 	}
 }
 
-// T9: one direction and several, quoted line by line in their order; template syntax stays as written.
+// T9 (1caa): one direction and several, quoted line by line in their order; template syntax stays as written.
 func TestRefineDirections(t *testing.T) {
 	needTools(t)
 	t.Chdir(t1Fixture(t))
@@ -455,7 +456,7 @@ func TestRefineDirections(t *testing.T) {
 	}
 }
 
-// T11: the series' style over the programme's; a missing file warns; a longer fence; the brand table's ratios and
+// T11 (1caa): the series' style over the programme's; a missing file warns; a longer fence; the brand table's ratios and
 // marks; no brand file warns; the slots' meanings are the theme schema's descriptions.
 func TestRefineHouseStyle(t *testing.T) {
 	needTools(t)
@@ -528,7 +529,7 @@ func TestRefineHouseStyle(t *testing.T) {
 	}
 }
 
-// T12: the default directory and --out; the commands name the brief's directory in both; a new brief removes the last
+// T12 (1caa): the default directory and --out; the commands name the brief's directory in both; a new brief removes the last
 // round's log and still; a directory of other files is kept; an interrupt leaves the previous brief whole.
 func TestRefineDirectory(t *testing.T) {
 	needTools(t)

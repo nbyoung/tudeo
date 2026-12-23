@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// T15: the command lists and composes, takes flags anywhere, prints the brief byte for byte and exits 2 on each usage
+// T15 (1caa): the command lists and composes, takes flags anywhere, prints the brief byte for byte and exits 2 on each usage
 // error; tudeo help lists it and tudeo brief alone names the subcommands.
 func TestBriefRefine(t *testing.T) {
 	root := t.TempDir()

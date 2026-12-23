@@ -18,7 +18,7 @@ import (
 
 func readPrompt(name string) ([]byte, error) { return promptFS.ReadFile("prompt/" + name) }
 
-// T3: the digest of extract-2.md and common.md equals versions.txt's line; the constant, the file's name and the line
+// T3 (8f24, 1caa): the digest of extract-2.md and common.md equals versions.txt's line; the constant, the file's name and the line
 // agree; a changed byte in a copy fails with the message of D10. With -update, the test rewrites the line.
 func TestPromptVersion(t *testing.T) {
 	if *update {
