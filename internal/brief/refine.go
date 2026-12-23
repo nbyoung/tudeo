@@ -2,14 +2,18 @@ package brief
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"text/template"
 	"time"
@@ -26,7 +30,7 @@ import (
 
 // Refine is the refinement prompt's version, which the brief's header names and each raised scene's `prompt` records
 // (1caa M9).
-const Refine = "refine/1"
+const Refine = "refine/2"
 
 const refineFirst = "# Refinement brief:"
 
@@ -74,36 +78,43 @@ var ErrScene = errors.New("no such scene")
 // noFFmpeg is why every scene stays at proxy without ffmpeg (D4).
 const noFFmpeg = "ffmpeg and ffprobe are needed for any cut"
 
-type refScene struct {
+// briefScene is a chosen scene's row in the brief's section 2.
+type briefScene struct {
 	N           int
 	ID, Form    string
 	Now, Target string
-	Task        string
+	Need        string
+	Why         string   // why the scene stays at proxy on this host; ""
+	Directions  []string // each a Markdown quotation
 }
 
-type direction struct{ Scene, Quoted string }
+type slotRow struct{ Slot, Meaning, Value string }
 
-type colourRow struct{ Name, Value string }
+type colourRow struct{ Name, Value, OnBackground, OnPanel, AgainstText string }
 
+// refineView is what the refinement template reads. Every input reaches it as a value, never as template text.
 type refineView struct {
 	Piece, Title, PieceFile, Prompt, Tool, Date string
 	Total                                       int
-	Chosen                                      []refScene
+	Chosen                                      []briefScene
+	Directed                                    bool
 	Others                                      []string
-	Directs                                     []direction
 	Open                                        []string
 	OpenFence                                   string
 	Style                                       *Style
 	StyleFence                                  string
-	Theme, Ground, Panel, Text, BrandFile       string
+	Theme                                       string
+	Slots                                       []slotRow
 	Floor, Margin                               string
+	BrandFile                                   string
 	Brand                                       []colourRow
 	Forms                                       []string
 	Builder                                     string
+	ShellPiece, ShellLog, ShellCut, StillDir    string // the hand-back's commands (D16)
 }
 
-// formOrder is the order of the prompt's form sections.
-var formOrder = []string{"text", "terminal-static", "terminal-interactive", "vector", "screen-capture", "photograph", "video"}
+// sectionForms are the forms that the prompt carries a section for, in the order of lang.Forms (D14, D19).
+var sectionForms = []string{"text", "terminal-static", "terminal-interactive", "vector", "screen-capture"}
 
 // RunRefine lists the piece's scenes, or writes the refinement brief of the chosen ones. It reads no audit record (M8).
 func RunRefine(ctx context.Context, root, pieceFile string, o RefineOptions) (RefineResult, error) {
@@ -180,12 +191,13 @@ func RunRefine(ctx context.Context, root, pieceFile string, o RefineOptions) (Re
 	}
 	v := &refineView{Piece: p.Name, Title: text(doc.Root, "title"), PieceFile: rel, Prompt: Refine, Tool: o.Tool,
 		Date: o.Now().Format("2006-01-02"), Total: len(res.Scenes), Open: texts(yamlx.Value(doc.Root, "open"))}
+	directions := map[string][]string{}
 	for _, d := range o.Directs {
 		if !chosen[d.Scene] {
 			return res, fmt.Errorf("--direct %s: the scene is not among those to raise: %w", d.Scene, ErrScene)
 		}
-		lines := strings.Split(strings.TrimSpace(d.Text), "\n")
-		v.Directs = append(v.Directs, direction{d.Scene, "  > " + strings.Join(lines, "\n  > ")})
+		directions[d.Scene] = append(directions[d.Scene], quote(d.Text))
+		v.Directed = true
 	}
 	for i := range v.Open {
 		v.Open[i] = strings.Join(strings.Fields(v.Open[i]), " ")
@@ -198,14 +210,19 @@ func RunRefine(ctx context.Context, root, pieceFile string, o RefineOptions) (Re
 			v.Others = append(v.Others, r.ID)
 			continue
 		}
-		s := refScene{N: r.N, ID: r.ID, Form: r.Form, Now: r.Now.String(), Target: "rendered", Task: r.Need}
-		if r.Now > scene.Rendered {
-			s.Target = "stays " + s.Now
+		s := briefScene{N: r.N, ID: r.ID, Form: r.Form, Now: r.Now.String(), Target: "rendered", Need: r.Need,
+			Directions: directions[r.ID]}
+		switch r.Now {
+		case scene.Rendered:
+			s.Target = "stays rendered"
+		case scene.Final:
+			s.Target = "returns to rendered"
 		}
 		if r.Refused != "" {
-			s.Task = r.Refused
+			s.Need = r.Refused
 		}
 		if r.Refused == "" && r.Can == scene.Proxy {
+			s.Why = r.Why
 			f := lang.Finding{Sev: lang.Warning, Msg: fmt.Sprintf("scene %q stays at proxy on this host: %s; tudeo doctor names the tool", r.ID, r.Why)}
 			res.Findings = append(res.Findings, f)
 			logf("tudeo: %s: %s", f.Sev, f.Msg)
@@ -217,7 +234,7 @@ func RunRefine(ctx context.Context, root, pieceFile string, o RefineOptions) (Re
 		ids = append(ids, s.ID)
 		v.Chosen = append(v.Chosen, s)
 	}
-	for _, f := range formOrder {
+	for _, f := range sectionForms {
 		if seen[f] {
 			v.Forms = append(v.Forms, f)
 		}
@@ -228,11 +245,12 @@ func RunRefine(ctx context.Context, root, pieceFile string, o RefineOptions) (Re
 	if err := house(root, rel, p, v, logf); err != nil {
 		return res, err
 	}
-	b, err := composeRefine(v)
+	dir := Dir(root, "refine", p.Name, o.Out)
+	v.commands(root, dir)
+	b, err := composeRefine(v, nil)
 	if err != nil {
 		return res, err
 	}
-	dir := Dir(root, "refine", p.Name, o.Out)
 	if err := Replace(mustAbs(dir), refineFirst, func(tmp string) error {
 		return os.WriteFile(filepath.Join(tmp, "brief.md"), b, 0o644)
 	}); err != nil {
@@ -240,7 +258,7 @@ func RunRefine(ctx context.Context, root, pieceFile string, o RefineOptions) (Re
 	}
 	res.Dir, res.Brief = filepath.ToSlash(dir), b
 	logf("tudeo: raising %d of %d scenes to rendered: %s", len(ids), len(res.Scenes), strings.Join(ids, ", "))
-	logf("tudeo: the brief carries %d of %d form sections: %s", len(v.Forms), len(formOrder), strings.Join(v.Forms, ", "))
+	logf("tudeo: the brief carries %d of %d form sections: %s", len(v.Forms), len(sectionForms), strings.Join(v.Forms, ", "))
 	logf("tudeo: brief written to %s: %d lines, prompt %s", filepath.ToSlash(filepath.Join(dir, "brief.md")),
 		bytes.Count(b, []byte("\n")), Refine)
 	return res, nil
@@ -399,7 +417,10 @@ func listing(name, rel string, scenes []Reach) string {
 // builderName is the builder of a series' demonstration repository, beside its pieces.
 const builderName = "build-demo.sh"
 
-// house fills the view's house style (M6) and the brand's colours, from the series and the programme.
+// slotNames are the theme's slots that the brief names, those of diagrams and cards and then the terminal's (D13).
+var slotNames = []string{"background", "panel", "rule", "text", "terminal.background", "terminal.text", "terminal.prompt"}
+
+// house fills the view's house style, the theme's slots and the brand's colours, from the series and the programme.
 func house(root, rel string, p *piece.Piece, v *refineView, logf func(string, ...any)) error {
 	ws := workspace.Workspace{Root: root, Programme: true}
 	ser, _ := ws.Series(p.Name, p.Series, workspace.Place{File: rel, Pos: p.Pos, SeriesPos: p.SeriesPos})
@@ -419,55 +440,110 @@ func house(root, rel string, p *piece.Piece, v *refineView, logf func(string, ..
 	}
 	th, fs := motif.Load(root, ser.Theme, motif.Ref{File: ser.File, Line: ser.ThemePos.Line, Col: ser.ThemePos.Col})
 	for _, f := range fs {
-		logf("tudeo: %s: %s: %s", lang.Warning, f.File, f.Msg)
+		logf("%s", f)
 	}
-	v.Theme = th.Name
-	if v.Theme == "" {
-		v.Theme = "default"
-	}
-	v.Ground, v.Panel, v.Text = th.Background.Hex(), th.Panel.Hex(), th.Text.Hex()
-	v.Floor = fmt.Sprintf("%g", th.Floor)
-	v.Margin = fmt.Sprintf("%g", th.Margin*100)
-	brand := th.Brand
-	if brand == "" {
-		if data, err := os.ReadFile(filepath.Join(root, "programme.yaml")); err == nil {
-			if doc, _ := yamlx.Decode("programme.yaml", data); doc != nil {
-				brand = text(doc.Root, "brand")
-			}
-		}
-	}
-	if !nameRe.MatchString(brand) {
-		return nil
-	}
-	v.BrandFile = "motifs/" + brand + ".brand.yaml"
-	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(v.BrandFile)))
-	if err != nil {
-		logf("tudeo: %s: no brand file %s; the brief carries no brand colours", lang.Warning, v.BrandFile)
-		return nil
-	}
-	if doc, _ := yamlx.Decode(v.BrandFile, data); doc != nil {
-		if c := yamlx.Value(doc.Root, "colours"); c != nil {
-			for _, f := range yamlx.Fields(c) {
-				val, ok := scalar(f.Value)
-				if parsed, good := motif.ParseColour(val); ok && good {
-					v.Brand = append(v.Brand, colourRow{cell(f.Key.Value), parsed.Hex()})
-				}
-			}
-		}
-	}
+	v.Theme = cmp.Or(th.Name, "default")
+	v.Floor = strconv.FormatFloat(th.Floor, 'f', -1, 64)
+	v.Margin = strconv.FormatFloat(math.Round(th.Margin*10000)/100, 'f', -1, 64)
+	v.Slots = slots(th)
+	v.BrandFile, v.Brand = brandColours(root, th, logf)
 	return nil
 }
 
-// composeRefine renders the refinement brief from refine-1.md and the partials of common.md.
-func composeRefine(v *refineView) ([]byte, error) {
+// slots names each slot with the theme schema's meaning and its resolved colour (D13).
+func slots(th *motif.Theme) []slotRow {
+	meaning := map[string]string{}
+	for _, f := range lang.Describe("theme") {
+		meaning[f.Path] = f.Description
+	}
+	var out []slotRow
+	for _, n := range slotNames {
+		c, _ := th.Slot(n)
+		out = append(out, slotRow{Slot: n, Meaning: meaning[n], Value: c.Hex()})
+	}
+	return out
+}
+
+// brandColours reads every colour of the theme's brand file, each with its contrast against the theme's ground,
+// panel and text, marked where it meets the floor (D13). Without a brand or its file it warns.
+func brandColours(root string, th *motif.Theme, logf func(string, ...any)) (file string, rows []colourRow) {
+	if !nameRe.MatchString(th.Brand) {
+		logf("tudeo: %s: the theme names no brand; the brief asks for no colour of its own", lang.Warning)
+		return "", nil
+	}
+	file = "motifs/" + th.Brand + ".brand.yaml"
+	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(file)))
+	if err != nil {
+		logf("tudeo: %s: no brand file %s; the brief asks for no colour of its own", lang.Warning, file)
+		return file, nil
+	}
+	doc, _ := yamlx.Decode(file, data)
+	if doc == nil {
+		logf("tudeo: %s: the brand file %s cannot be read; the brief asks for no colour of its own", lang.Warning, file)
+		return file, nil
+	}
+	mark := func(a, b motif.Colour) string {
+		r := motif.Ratio(a, b)
+		out := fmt.Sprintf("%.1f:1", r)
+		if r >= th.Floor-1e-9 {
+			out += " ✓"
+		}
+		return out
+	}
+	c := yamlx.Value(doc.Root, "colours")
+	for _, f := range yamlx.Fields(c) {
+		val, ok := scalar(f.Value)
+		if parsed, good := motif.ParseColour(val); ok && good {
+			rows = append(rows, colourRow{Name: cell(f.Key.Value), Value: parsed.Hex(), OnBackground: mark(parsed, th.Background),
+				OnPanel: mark(parsed, th.Panel), AgainstText: mark(parsed, th.Text)})
+		}
+	}
+	return file, rows
+}
+
+// quote sets a direction as a Markdown quotation, every line of it (D7).
+func quote(text string) string {
+	return "> " + strings.ReplaceAll(strings.TrimSpace(text), "\n", "\n> ")
+}
+
+var plainRe = regexp.MustCompile(`^[A-Za-z0-9_./-]+$`)
+
+// shellWord writes a path as one word of a shell command: as it stands where it needs no quoting.
+func shellWord(s string) string {
+	if plainRe.MatchString(s) {
+		return s
+	}
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}
+
+// commands fills the paths that the hand-back's commands name, each from the workspace's root (D16). dir is the
+// brief's directory, which the commands name relative to the root where it lies inside it.
+func (v *refineView) commands(root, dir string) {
+	named := mustAbs(dir)
+	if r, err := filepath.Rel(mustAbs(root), named); err == nil && r != ".." && !strings.HasPrefix(r, ".."+string(filepath.Separator)) {
+		named = r
+	}
+	named = filepath.ToSlash(named)
+	v.ShellPiece = shellWord(v.PieceFile)
+	v.ShellLog = shellWord(named + "/cut.log")
+	v.ShellCut = shellWord("cuts/" + v.Piece + ".mp4")
+	v.StillDir = strings.NewReplacer(`\`, `\\`, `"`, `\"`, "$", `\$`, "`", "\\`").Replace(named)
+}
+
+// composeRefine renders the refinement brief from its prompt and the partials of common.md. rec, when set, collects
+// the fields that the prompt names.
+func composeRefine(v *refineView, rec *[]named) ([]byte, error) {
 	funcs := template.FuncMap{
 		"inc":  func(i int) int { return i + 1 },
 		"cell": cell,
 		"field": func(schema, path, guide string) (string, error) {
+			if rec != nil {
+				*rec = append(*rec, named{schema, path, guide})
+			}
 			return fieldRow(schema, path, guide)
 		},
 	}
-	name := "refine-" + strings.TrimPrefix(Refine, "refine/") + ".md"
+	name := refineFile(Refine)
 	t := template.New("brief").Funcs(funcs)
 	for _, f := range []string{"common.md", name} {
 		b, err := promptFS.ReadFile("prompt/" + f)
@@ -483,4 +559,9 @@ func composeRefine(v *refineView) ([]byte, error) {
 		return nil, err
 	}
 	return b.Bytes(), nil
+}
+
+// refineFile returns the name of the file that holds the prompt of a refinement version, such as refine-2.md.
+func refineFile(version string) string {
+	return "refine-" + strings.TrimPrefix(version, "refine/") + ".md"
 }

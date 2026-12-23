@@ -115,10 +115,15 @@ func ageNote(fetched bool, age, now time.Time, agoText func(time.Duration) strin
 	return "as fetched " + agoText(now.Sub(age)) + " ago"
 }
 
-// ChangedMessage is the failure of the version guard when a prompt's wording changes without its version rising (D10).
-const changedMessage = "the extraction prompt changed: raise Extract and its file's name, then run go test ./internal/brief -run TestPromptVersion -update"
+// changedMessage and refineChangedMessage are the failures of the version guard when a prompt's wording changes
+// without its version rising (8f24 D10, 1caa D8).
+const (
+	changedMessage       = "the extraction prompt changed: raise Extract and its file's name, then run go test ./internal/brief -run TestPromptVersion -update"
+	refineChangedMessage = "the refinement prompt changed: raise Refine and its file's name, then run go test ./internal/brief -run TestPromptVersion -update"
+)
 
-// Versions holds one line per prompt, `<version> <digest>`, in prompt/versions.txt (D10).
+// Versions holds one line per prompt, `<version> <digest>`, in prompt/versions.txt (D10). The guard reads every
+// line, and each prompt's constant has its line and its file.
 func checkVersions(read func(name string) ([]byte, error)) error {
 	common, err := read("common.md")
 	if err != nil {
@@ -128,29 +133,35 @@ func checkVersions(read func(name string) ([]byte, error)) error {
 	if err != nil {
 		return err
 	}
-	seen := false
+	seen := map[string]bool{}
 	for _, line := range strings.Split(strings.TrimSpace(string(list)), "\n") {
 		version, digest, ok := strings.Cut(strings.TrimSpace(line), " ")
 		kind, n, ok2 := strings.Cut(version, "/")
 		if !ok || !ok2 {
 			return fmt.Errorf("versions.txt: %q is no line of the form `<kind>/<n> <digest>`", line)
 		}
-		if version == Extract {
-			seen = true
-		}
+		seen[version] = true
 		body, err := read(kind + "-" + n + ".md")
 		if err != nil {
 			return fmt.Errorf("versions.txt names %s, but its file %s-%s.md is missing: %w", version, kind, n, err)
 		}
 		if PromptDigest(body, common) != digest {
+			if kind == "refine" {
+				return fmt.Errorf("%s", refineChangedMessage)
+			}
 			return fmt.Errorf("%s", changedMessage)
 		}
 	}
-	if !seen {
-		return fmt.Errorf("versions.txt holds no line for %s; %s", Extract, changedMessage)
-	}
-	if _, err := read(promptFile(Extract)); err != nil {
-		return fmt.Errorf("the constant Extract is %s, but its file is missing: %w", Extract, err)
+	for _, c := range []struct{ constant, version, file, message string }{
+		{"Extract", Extract, promptFile(Extract), changedMessage},
+		{"Refine", Refine, refineFile(Refine), refineChangedMessage},
+	} {
+		if !seen[c.version] {
+			return fmt.Errorf("versions.txt holds no line for %s; %s", c.version, c.message)
+		}
+		if _, err := read(c.file); err != nil {
+			return fmt.Errorf("the constant %s is %s, but its file is missing: %w", c.constant, c.version, err)
+		}
 	}
 	return nil
 }

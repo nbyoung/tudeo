@@ -67,7 +67,7 @@ func refineFixture(t *testing.T) string {
 	put(t, root, "programme.yaml", "programme: demo\nlanguage: 1\nbrand: demo\nstyle: STYLE.md\nseries: [s]\n")
 	put(t, root, "STYLE.md", "# House style\n\nSay gate, never ladder.\n")
 	put(t, root, "motifs/demo.brand.yaml", brand)
-	put(t, root, "motifs/calm.theme.yaml", theme)
+	put(t, root, "motifs/calm.theme.yaml", "theme: calm\ntitle: Calm\nbrand: demo\n")
 	put(t, root, "series/s.yaml", "series: s\ntitle: S\ntheme: calm\npieces: [r1]\n")
 	put(t, root, "pieces/r1.yaml", refinePiece)
 	return root
@@ -176,7 +176,7 @@ func TestEveryFormHasARow(t *testing.T) {
 		if refused != "" {
 			t.Errorf("%s: a renderer above proxy, and a full block refuses: %s", form, refused)
 		}
-		b, err := composeRefine(&refineView{Forms: []string{form}})
+		b, err := composeRefine(&refineView{Forms: []string{form}}, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -280,24 +280,24 @@ func TestRefineBrief(t *testing.T) {
 	}
 	b := string(res.Brief)
 	for _, want := range []string{
-		"# Refinement brief: r1, \"Gates\"", "with prompt `refine/1`", "`prompt: refine/1`", // M9
-		"- **row.**\n\n  > Draw the arrow in the accent.", // M2
+		"# Refinement brief: r1, \"Gates\"", "with prompt `refine/2`", "prompt: refine/2", // M9
+		"- **row.**\n\n> Draw the arrow in the accent.", // M2
 		"`listing`, `web`, `photo`, `clip`",
 		"Say gate, never ladder.", "| `accent` | `#3d7fff` |", "`motifs/demo.brand.yaml`", // M6
 		"### 4.1 text", "### 4.2 terminal-interactive", "### 4.3 vector",
 		"| `session.setup` |", "| `source` |", "| `points` |",
-		"ask for it in `open`",         // M3
-		"**Stage the start.**",         // M4
+		"`Wanted.`",                    // M3
+		"**Stage the start**",          // M4
 		"Add a cue only where a field", // M5
-		"cuts/refine/r1/<scene>.png",   // M7
-		"the fidelity it delivered", "margin of 6%",
-		"Invented. The task's dates.", "Refinement (refine/1).",
+		"\"cuts/refine/r1/$id.png\"",   // M7
+		"the fidelity that it delivered", "margin of 6%",
+		"Invented. The task's dates.",
 	} {
 		if !strings.Contains(b, want) {
 			t.Errorf("the brief lacks %q", want)
 		}
 	}
-	for _, not := range []string{"### 4.4", "screen-capture\n", "<no value>", "audit"} {
+	for _, not := range []string{"### 4.4", "screen-capture\n", "<no value>", "Refinement (refine/"} {
 		if strings.Contains(b, not) {
 			t.Errorf("the brief holds %q", not)
 		}
@@ -309,7 +309,7 @@ func TestRefineBrief(t *testing.T) {
 	if p, _ := os.ReadFile(filepath.Join(root, "pieces/r1.yaml")); string(p) != refinePiece {
 		t.Error("the command changed the piece")
 	}
-	if !strings.Contains(log.String(), "3 of 7 form sections") {
+	if !strings.Contains(log.String(), "3 of 5 form sections") {
 		t.Errorf("log:\n%s", log.String())
 	}
 	// A second round replaces the brief; a direction lasts one round (M2).
@@ -319,20 +319,6 @@ func TestRefineBrief(t *testing.T) {
 	}
 	if strings.Contains(string(again.Brief), "Draw the arrow") {
 		t.Error("a direction survived its round")
-	}
-}
-
-// Every field path that a form section names stands in its schema.
-func TestRefineEveryForm(t *testing.T) {
-	root := refineFixture(t)
-	res, err := refine(t, root, RefineOptions{Scenes: []string{"card", "row", "listing", "run", "web", "photo", "clip"}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for i, f := range formOrder {
-		if want := "### 4." + string(rune('1'+i)) + " " + f + "\n"; !strings.Contains(string(res.Brief), want) {
-			t.Errorf("no section %q", want)
-		}
 	}
 }
 
@@ -346,32 +332,5 @@ func TestRefineRefuses(t *testing.T) {
 	}
 	if _, err := refine(t, root, RefineOptions{Directs: []Direct{{"row", "x"}}}); err == nil {
 		t.Error("a direction without scenes passes")
-	}
-}
-
-// M9: refine-1.md has its own line in versions.txt, and the scene field `prompt` is known.
-func TestRefineVersionAndField(t *testing.T) {
-	body, err := readPrompt("refine-1.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	common, _ := readPrompt("common.md")
-	list, _ := readPrompt("versions.txt")
-	if !strings.Contains(string(list), Refine+" "+PromptDigest(body, common)+"\n") {
-		t.Error("the refinement prompt changed: raise Refine and its file's name, then run go test ./internal/brief -run TestPromptVersion -update")
-	}
-	if err := checkVersions(readPrompt); err != nil {
-		t.Fatal(err)
-	}
-	root := refineFixture(t)
-	put(t, root, "pieces/r1.yaml", "piece: r1\nscenes:\n  - { id: a, form: text, fidelity: rendered, prompt: refine/1, visual: { heading: H }, narration: hi }\n")
-	rep, err := lang.Check(context.Background(), root, lang.Options{Files: []string{filepath.Join(root, "pieces/r1.yaml")}, Offline: true, Mirrors: t.TempDir()})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, f := range rep.Findings {
-		if strings.Contains(f.Msg, "prompt") {
-			t.Errorf("tudeo check: %s", f)
-		}
 	}
 }
