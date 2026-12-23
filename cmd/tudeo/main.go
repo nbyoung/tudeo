@@ -32,6 +32,7 @@ const usage = `usage: tudeo cut <piece.yaml> [--fresh] [--out DIR] [--jobs N] [-
        tudeo voice <piece.yaml> [--use <scene>.<n>]... [--rebind <scenes>|all] [--accept <scenes>|all] [--out DIR]
        tudeo publish <piece.yaml> [--out DIR] [--jobs N]
        tudeo brief extract <piece.yaml> [--offline] [--out DIR]
+       tudeo brief refine <piece.yaml> [SCENE ...] [--direct SCENE=TEXT]... [--out DIR]
        tudeo audit <piece.yaml> [--offline | --record FILE] [--out DIR]
        tudeo audit --status [<piece.yaml> ...] [--offline]
        tudeo doctor

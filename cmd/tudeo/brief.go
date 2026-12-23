@@ -18,7 +18,7 @@ const briefUsage = `usage: tudeo brief extract <piece.yaml> [--offline] [--out D
        tudeo brief refine <piece.yaml> [SCENE ...] [--direct SCENE=TEXT]... [--out DIR]
        tudeo brief audit <piece.yaml> [--offline] [--out DIR]`
 
-// runBrief runs `tudeo brief` (8f24 D2): extract, and audit (3fac).
+// runBrief runs `tudeo brief` (8f24 D2): extract, refine (1caa) and audit (3fac).
 func runBrief(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if len(args) == 0 {
 		return usageError{"brief takes a subcommand: extract, refine or audit\n" + briefUsage}

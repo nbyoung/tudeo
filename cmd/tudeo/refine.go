@@ -7,9 +7,11 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/nbyoung/tudeo/internal/brief"
+	"github.com/nbyoung/tudeo/internal/config"
 	"github.com/nbyoung/tudeo/internal/workspace"
 )
 
@@ -47,6 +49,21 @@ func runRefine(ctx context.Context, args []string, stdout, stderr io.Writer) err
 	if len(pos) == 0 {
 		return usageError{"no piece given\n" + briefUsage}
 	}
+	given := map[string]bool{}
+	fs.Visit(func(f *flag.Flag) { given[f.Name] = true })
+	if len(pos) == 1 && (given["direct"] || given["out"]) {
+		return usageError{"--direct and --out need a scene to raise\n" + briefUsage}
+	}
+	for _, d := range ds {
+		if !slices.Contains(pos[1:], d.Scene) {
+			return usageError{fmt.Sprintf("--direct %s: the scene is not among those to raise\n%s", d.Scene, briefUsage)}
+		}
+	}
+	cfg, cfgFindings, err := config.Load()
+	if err != nil {
+		return fmt.Errorf("configuration %s: %w", config.Path(), err)
+	}
+	printFindings(stderr, cfgFindings)
 	cwd, err := os.Getwd()
 	if err != nil {
 		return err
@@ -58,7 +75,7 @@ func runRefine(ctx context.Context, args []string, stdout, stderr io.Writer) err
 	abs = filepath.Clean(abs)
 	root, ok := workspace.FindRoot(filepath.Dir(abs))
 	if !ok {
-		return fmt.Errorf("no programme.yaml above %s; refinement reads the workspace's series and brand", pos[0])
+		return fmt.Errorf("no programme.yaml above %s; refinement reads the workspace's series, theme and brand", pos[0])
 	}
 	shown := func(p string) string {
 		if r, err := filepath.Rel(cwd, p); err == nil {
@@ -66,9 +83,13 @@ func runRefine(ctx context.Context, args []string, stdout, stderr io.Writer) err
 		}
 		return p
 	}
-	o := brief.RefineOptions{Scenes: pos[1:], Directs: ds, Tool: version(), Log: stderr}
-	if *out != "" {
+	o := brief.RefineOptions{Scenes: pos[1:], Directs: ds, Config: cfg, Tool: version(), Log: stderr}
+	if *out != "" { // resolved against the current directory
 		o.Out = *out
+		if !filepath.IsAbs(o.Out) {
+			o.Out = filepath.Join(cwd, o.Out)
+		}
+		o.Out = shown(o.Out)
 	}
 	res, err := brief.RunRefine(ctx, shown(root), shown(abs), o)
 	if err != nil {

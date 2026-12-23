@@ -75,6 +75,18 @@ type RefineResult struct {
 // ErrScene reports a scene argument that names no scene of the piece.
 var ErrScene = errors.New("no such scene")
 
+// ErrCannotRise reports a chosen scene that no brief can raise (D5).
+var ErrCannotRise = errors.New("the scene cannot rise")
+
+// sceneError says what is wrong with a scene argument in its own words, and which of the errors above it is.
+type sceneError struct {
+	msg  string
+	kind error
+}
+
+func (e sceneError) Error() string { return e.msg }
+func (e sceneError) Unwrap() error { return e.kind }
+
 // noFFmpeg is why every scene stays at proxy without ffmpeg (D4).
 const noFFmpeg = "ffmpeg and ffprobe are needed for any cut"
 
@@ -116,47 +128,29 @@ type refineView struct {
 // sectionForms are the forms that the prompt carries a section for, in the order of lang.Forms (D14, D19).
 var sectionForms = []string{"text", "terminal-static", "terminal-interactive", "vector", "screen-capture"}
 
-// RunRefine lists the piece's scenes, or writes the refinement brief of the chosen ones. It reads no audit record (M8).
-func RunRefine(ctx context.Context, root, pieceFile string, o RefineOptions) (RefineResult, error) {
-	var res RefineResult
+// RunRefine lists the piece's scenes, or writes the refinement brief of the chosen ones. It reads no audit record
+// (M8). It returns an error only for the cases of D20 that leave no listing or no brief. pieceFile is a path in the
+// same frame as root, such as "pieces/p.yaml" under root ".".
+func RunRefine(ctx context.Context, root, pieceFile string, o RefineOptions) (res RefineResult, err error) {
 	if o.Now == nil {
 		o.Now = time.Now
 	}
-	logf := func(format string, args ...any) {
-		if o.Log != nil {
-			fmt.Fprintf(o.Log, format+"\n", args...)
-		}
-	}
-	rel, err := filepath.Rel(root, pieceFile)
-	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return res, fmt.Errorf("%s is not a piece of the workspace", pieceFile)
-	}
-	rel = filepath.ToSlash(rel)
-	p, warns, err := piece.Load(pieceFile)
+	r := &runner{o: Options{Log: o.Log}}
+	defer func() { res.Findings = r.res.Findings }()
+
+	// Step 1: check the piece, its series file and the programme, offline (D3).
+	st, p, err := r.readPiece(ctx, root, pieceFile, o.Now)
 	if err != nil {
 		return res, err
 	}
-	for _, w := range warns {
-		logf("%s", w)
-	}
-	data, err := os.ReadFile(pieceFile)
+	rel := st.rel
+
+	// Step 3: probe as a cut probes, and give each scene its reach and its need (D4, D5).
+	ws, err := workspace.Find(mustAbs(pieceFile), mustAbs(root))
 	if err != nil {
 		return res, err
 	}
-	doc, _ := yamlx.Decode(pieceFile, data)
-	if doc == nil {
-		return res, fmt.Errorf("%s: the file holds no mapping", pieceFile)
-	}
-	pieceDir, err := filepath.Abs(filepath.Dir(pieceFile))
-	if err != nil {
-		return res, err
-	}
-	ws, err := workspace.Find(pieceFile, root)
-	if err != nil {
-		return res, err
-	}
-	ser, _ := ws.Series(p.Name, p.Series, workspace.Place{File: rel, Pos: p.Pos, SeriesPos: p.SeriesPos})
-	env, done, err := probeEnv(ctx, ws, o.Config, p, ser)
+	env, done, err := probeEnv(ctx, ws, o.Config, p, st.series)
 	if err != nil {
 		return res, err
 	}
@@ -170,98 +164,220 @@ func RunRefine(ctx context.Context, root, pieceFile string, o RefineOptions) (Re
 		return res, err
 	}
 	if env.FFmpeg == nil {
-		f := lang.Finding{Sev: lang.Warning, Msg: noFFmpeg + "; tudeo doctor names them"}
-		res.Findings = append(res.Findings, f)
-		logf("tudeo: %s: %s", f.Sev, f.Msg)
+		r.warn(lang.Finding{Sev: lang.Warning, Msg: noFFmpeg + "; tudeo doctor names them"})
 	}
 
+	// Step 4: list the scenes, or check the choice and its directions (D6, D7).
 	if len(o.Scenes) == 0 {
 		if len(o.Directs) > 0 {
-			return res, fmt.Errorf("--direct names a scene to raise; name the scenes")
+			return res, errors.New("--direct names a scene to raise; name the scenes")
 		}
 		res.Listing = listing(p.Name, rel, res.Scenes)
 		return res, nil
 	}
-	chosen := map[string]bool{}
-	for _, id := range o.Scenes {
-		if !slices.ContainsFunc(res.Scenes, func(s Reach) bool { return s.ID == id }) {
-			return res, fmt.Errorf("%s holds no scene %q: %w", rel, id, ErrScene)
-		}
-		chosen[id] = true
+	chosen, directions, err := choose(rel, res.Scenes, o.Scenes, o.Directs)
+	if err != nil {
+		return res, err
 	}
-	v := &refineView{Piece: p.Name, Title: text(doc.Root, "title"), PieceFile: rel, Prompt: Refine, Tool: o.Tool,
-		Date: o.Now().Format("2006-01-02"), Total: len(res.Scenes), Open: texts(yamlx.Value(doc.Root, "open"))}
-	directions := map[string][]string{}
-	for _, d := range o.Directs {
-		if !chosen[d.Scene] {
-			return res, fmt.Errorf("--direct %s: the scene is not among those to raise: %w", d.Scene, ErrScene)
+	dir := Dir(root, "refine", p.Name, o.Out)
+	if o.Out != "" {
+		if err := Replaceable(mustAbs(dir), refineFirst); err != nil {
+			return res, err
 		}
-		directions[d.Scene] = append(directions[d.Scene], quote(d.Text))
-		v.Directed = true
 	}
+
+	// Step 5: the house style, the theme and the brand's colours (D13).
+	series := "no series"
+	if st.series.Name != "" {
+		series = "series " + st.series.Name
+	}
+	r.logf("tudeo: piece %s (%s), %s, %s", p.Name, rel, plural(len(res.Scenes), "scene"), series)
+	v := &refineView{Piece: p.Name, Title: st.Title, PieceFile: rel, Prompt: Refine, Tool: o.Tool,
+		Date: o.Now().Format("2006-01-02"), Total: len(res.Scenes), Open: st.Open, Directed: len(o.Directs) > 0}
 	for i := range v.Open {
 		v.Open[i] = strings.Join(strings.Fields(v.Open[i]), " ")
 	}
 	v.OpenFence = Fence(strings.Join(v.Open, "\n"))
-	seen := map[string]bool{}
-	var ids []string
-	for _, r := range res.Scenes {
-		if !chosen[r.ID] {
-			v.Others = append(v.Others, r.ID)
+	brand := r.house(root, st.series, v)
+	style := "no style"
+	if v.Style != nil {
+		style = "style " + v.Style.File
+	}
+	r.logf("tudeo: theme %s, %s, %s", v.Theme, brand, style)
+
+	// Step 6: compose the brief, replace its directory with it and report (D10, D17, D18).
+	var ids, runs []string
+	var warnings []lang.Finding
+	forms := map[string]bool{}
+	for _, s := range res.Scenes {
+		if !chosen[s.ID] {
+			v.Others = append(v.Others, s.ID)
 			continue
 		}
-		s := briefScene{N: r.N, ID: r.ID, Form: r.Form, Now: r.Now.String(), Target: "rendered", Need: r.Need,
-			Directions: directions[r.ID]}
-		switch r.Now {
+		row := briefScene{N: s.N, ID: s.ID, Form: s.Form, Now: s.Now.String(), Target: "rendered", Need: s.Need,
+			Directions: directions[s.ID]}
+		switch s.Now {
 		case scene.Rendered:
-			s.Target = "stays rendered"
+			row.Target = "stays rendered"
 		case scene.Final:
-			s.Target = "returns to rendered"
+			row.Target = "returns to rendered"
+			warnings = append(warnings, lang.Finding{Sev: lang.Warning,
+				Msg: fmt.Sprintf("scene %q is final; the revision returns it to rendered for review", s.ID)})
 		}
-		if r.Refused != "" {
-			s.Need = r.Refused
+		if s.Can == scene.Proxy {
+			row.Why = s.Why
+			warnings = append(warnings, lang.Finding{Sev: lang.Warning,
+				Msg: fmt.Sprintf("scene %q stays at proxy on this host: %s; tudeo doctor names the tool", s.ID, s.Why)})
 		}
-		if r.Refused == "" && r.Can == scene.Proxy {
-			s.Why = r.Why
-			f := lang.Finding{Sev: lang.Warning, Msg: fmt.Sprintf("scene %q stays at proxy on this host: %s; tudeo doctor names the tool", r.ID, r.Why)}
-			res.Findings = append(res.Findings, f)
-			logf("tudeo: %s: %s", f.Sev, f.Msg)
+		if s.Runs {
+			runs = append(runs, s.ID)
 		}
-		if r.Runs {
-			logf("tudeo: %s runs commands when it is cut, in a throwaway directory that is no sandbox", r.ID)
-		}
-		seen[s.Form] = true
+		forms[s.Form] = true
 		ids = append(ids, s.ID)
-		v.Chosen = append(v.Chosen, s)
+		v.Chosen = append(v.Chosen, row)
 	}
 	for _, f := range sectionForms {
-		if seen[f] {
+		if forms[f] {
 			v.Forms = append(v.Forms, f)
 		}
 	}
-	if st, err := os.Stat(filepath.Join(pieceDir, builderName)); err == nil && !st.IsDir() {
+	if st, err := os.Stat(filepath.Join(filepath.Dir(p.File), builderName)); err == nil && !st.IsDir() {
 		v.Builder = builderName
 	}
-	if err := house(root, rel, p, v, logf); err != nil {
-		return res, err
+	r.logf("tudeo: raising %d of %s to rendered: %s", len(ids), plural(len(res.Scenes), "scene"), strings.Join(ids, ", "))
+	for _, id := range runs {
+		r.logf("tudeo: %s runs commands when it is cut, in a throwaway directory that is no sandbox", id)
 	}
-	dir := Dir(root, "refine", p.Name, o.Out)
+	for _, f := range warnings {
+		r.warn(f)
+	}
+	r.logf("tudeo: the brief carries %d of %d form sections: %s", len(v.Forms), len(sectionForms), strings.Join(v.Forms, ", "))
 	v.commands(root, dir)
 	b, err := composeRefine(v, nil)
 	if err != nil {
 		return res, err
 	}
 	if err := Replace(mustAbs(dir), refineFirst, func(tmp string) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		return os.WriteFile(filepath.Join(tmp, "brief.md"), b, 0o644)
 	}); err != nil {
 		return res, err
 	}
-	res.Dir, res.Brief = filepath.ToSlash(dir), b
-	logf("tudeo: raising %d of %d scenes to rendered: %s", len(ids), len(res.Scenes), strings.Join(ids, ", "))
-	logf("tudeo: the brief carries %d of %d form sections: %s", len(v.Forms), len(sectionForms), strings.Join(v.Forms, ", "))
-	logf("tudeo: brief written to %s: %d lines, prompt %s", filepath.ToSlash(filepath.Join(dir, "brief.md")),
-		bytes.Count(b, []byte("\n")), Refine)
+	res.Dir, res.Brief, res.Lines = filepath.ToSlash(dir), b, bytes.Count(b, []byte("\n"))
+	r.logf("tudeo: brief written to %s: %d lines, prompt %s", filepath.ToSlash(filepath.Join(dir, "brief.md")), res.Lines, Refine)
 	return res, nil
+}
+
+// refineInput is what the refinement brief reads of its piece beyond what the cut reads.
+type refineInput struct {
+	rel    string // the piece's path from the workspace's root
+	series workspace.Series
+	Title  string
+	Open   []string
+}
+
+// readPiece checks the piece, its series file and programme.yaml offline, stops on an error or a stub, and reads the
+// piece through the cut's own reader (D3).
+func (r *runner) readPiece(ctx context.Context, root, pieceFile string, now func() time.Time) (in refineInput, p *piece.Piece, err error) {
+	rel, err := filepath.Rel(root, pieceFile)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return in, nil, fmt.Errorf("%s is not a piece of the workspace", pieceFile)
+	}
+	rel = filepath.ToSlash(rel)
+	if k, ok := lang.KindOf(rel); !ok || k != lang.Piece {
+		return in, nil, fmt.Errorf("%s is not a piece of the workspace", pieceFile)
+	}
+	disp := func(rel string) string { return filepath.ToSlash(filepath.Clean(filepath.Join(root, rel))) }
+	file := disp(rel)
+	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
+	if err != nil {
+		return in, nil, err
+	}
+	st, decoded := readStub(file, rel, data)
+	files := []string{file, disp("programme.yaml")}
+	var ser workspace.Series
+	var seriesWarns []piece.Warning
+	if decoded {
+		ws := workspace.Workspace{Root: root, Programme: true}
+		var sw []piece.Warning
+		ser, sw = ws.Series(st.Name, st.Series, workspace.Place{File: file, Pos: st.Pos, SeriesPos: st.SeriesPos})
+		for _, w := range sw {
+			if strings.Contains(w.Msg, "name the piece") { // the check reports the rest of the series' findings
+				seriesWarns = append(seriesWarns, w)
+			}
+		}
+		if ser.File != "" {
+			files = append(files, filepath.ToSlash(filepath.Clean(ser.File)))
+		}
+	}
+	rep, err := lang.Check(ctx, root, lang.Options{Files: files, Offline: true, Now: now})
+	if err != nil {
+		return in, nil, err
+	}
+	for _, w := range seriesWarns {
+		r.warn(lang.Finding{File: w.File, Line: w.Line, Col: w.Col, Sev: lang.Warning, Msg: w.Msg})
+	}
+	nerr := 0
+	for _, f := range rep.Findings {
+		if f.Sev == lang.Error || f.Sev == lang.Warning {
+			r.warn(f)
+		}
+		if f.Sev == lang.Error {
+			nerr++
+		}
+	}
+	switch {
+	case nerr > 0:
+		return in, nil, fmt.Errorf("%s: %s; no brief written", file, plural(nerr, "error"))
+	case !decoded:
+		return in, nil, fmt.Errorf("%s: the file holds no mapping; no brief written", file)
+	case st.Scenes == 0: // Step 2
+		return in, nil, fmt.Errorf("%s holds no scenes; tudeo brief extract writes them", file)
+	}
+	p, found := lang.ReadPiece(file, data)
+	if p == nil {
+		for _, f := range found {
+			if f.Sev == lang.Error {
+				return in, nil, errors.New(f.String())
+			}
+		}
+		return in, nil, fmt.Errorf("%s is no piece", file)
+	}
+	return refineInput{rel: rel, series: ser, Title: st.Title, Open: st.Open}, p, nil
+}
+
+// choose checks the scene ids and the directions, and returns the chosen ids and each one's quoted directions. An id
+// named twice counts once; a scene that no brief can raise stops the run (D5, D6, D7).
+func choose(rel string, scenes []Reach, ids []string, directs []Direct) (map[string]bool, map[string][]string, error) {
+	chosen := map[string]bool{}
+	for _, id := range ids {
+		if !slices.ContainsFunc(scenes, func(s Reach) bool { return s.ID == id }) {
+			return nil, nil, sceneError{fmt.Sprintf("%s holds no scene %q", rel, id), ErrScene}
+		}
+		chosen[id] = true
+	}
+	var refused []string
+	for _, s := range scenes {
+		if chosen[s.ID] && s.Refused != "" {
+			refused = append(refused, fmt.Sprintf("scene %q cannot rise: %s", s.ID, s.Refused))
+		}
+	}
+	if len(refused) > 0 {
+		return nil, nil, sceneError{rel + ": " + strings.Join(refused, "; "), ErrCannotRise}
+	}
+	directions := map[string][]string{}
+	for _, d := range directs {
+		switch {
+		case !chosen[d.Scene]:
+			return nil, nil, sceneError{fmt.Sprintf("--direct %s: the scene is not among those to raise", d.Scene), ErrScene}
+		case strings.TrimSpace(d.Text) == "":
+			return nil, nil, fmt.Errorf("--direct %s: the direction is empty", d.Scene)
+		}
+		directions[d.Scene] = append(directions[d.Scene], quote(d.Text))
+	}
+	return chosen, directions, nil
 }
 
 // probeEnv returns the environment a cut of p would probe with: doctor.ProbeEnv's fonts, installed in a temporary
@@ -420,34 +536,39 @@ const builderName = "build-demo.sh"
 // slotNames are the theme's slots that the brief names, those of diagrams and cards and then the terminal's (D13).
 var slotNames = []string{"background", "panel", "rule", "text", "terminal.background", "terminal.text", "terminal.prompt"}
 
-// house fills the view's house style, the theme's slots and the brand's colours, from the series and the programme.
-func house(root, rel string, p *piece.Piece, v *refineView, logf func(string, ...any)) error {
-	ws := workspace.Workspace{Root: root, Programme: true}
-	ser, _ := ws.Series(p.Name, p.Series, workspace.Place{File: rel, Pos: p.Pos, SeriesPos: p.SeriesPos})
+// house fills the view's house style, the theme's slots and the brand's colours, from the series and the programme,
+// and returns the report's words for the brand.
+func (r *runner) house(root string, ser workspace.Series, v *refineView) string {
 	seriesStyle := ""
 	if ser.File != "" {
 		if sf, ok := readSeriesFile(ser.File); ok {
 			seriesStyle = sf.Style
 		}
 	}
-	prog := readProgramme(root)
-	sty, f := HouseStyle(root, seriesStyle, prog.Style)
+	sty, f := HouseStyle(root, seriesStyle, readProgramme(root).Style)
 	switch {
 	case f != nil:
-		logf("tudeo: %s: %s", f.Sev, f.Msg)
+		r.warn(*f)
 	case sty != nil:
 		v.Style, v.StyleFence = sty, Fence(sty.Text)
 	}
 	th, fs := motif.Load(root, ser.Theme, motif.Ref{File: ser.File, Line: ser.ThemePos.Line, Col: ser.ThemePos.Col})
 	for _, f := range fs {
-		logf("%s", f)
+		r.warn(lang.Finding{File: f.File, Line: f.Line, Col: f.Col, Sev: lang.Warning, Msg: f.Msg})
 	}
 	v.Theme = cmp.Or(th.Name, "default")
 	v.Floor = strconv.FormatFloat(th.Floor, 'f', -1, 64)
 	v.Margin = strconv.FormatFloat(math.Round(th.Margin*10000)/100, 'f', -1, 64)
 	v.Slots = slots(th)
-	v.BrandFile, v.Brand = brandColours(root, th, logf)
-	return nil
+	var why string
+	v.BrandFile, v.Brand, why = brandColours(root, th)
+	if why != "" {
+		r.warn(lang.Finding{Sev: lang.Warning, Msg: why + "; the brief asks for no colour of its own"})
+	}
+	if v.BrandFile == "" {
+		return "no brand"
+	}
+	return fmt.Sprintf("brand %s (%s)", th.Brand, plural(len(v.Brand), "colour"))
 }
 
 // slots names each slot with the theme schema's meaning and its resolved colour (D13).
@@ -465,22 +586,19 @@ func slots(th *motif.Theme) []slotRow {
 }
 
 // brandColours reads every colour of the theme's brand file, each with its contrast against the theme's ground,
-// panel and text, marked where it meets the floor (D13). Without a brand or its file it warns.
-func brandColours(root string, th *motif.Theme, logf func(string, ...any)) (file string, rows []colourRow) {
+// panel and text, marked where it meets the floor (D13). why says why no colour can be read, and is "" otherwise.
+func brandColours(root string, th *motif.Theme) (file string, rows []colourRow, why string) {
 	if !nameRe.MatchString(th.Brand) {
-		logf("tudeo: %s: the theme names no brand; the brief asks for no colour of its own", lang.Warning)
-		return "", nil
+		return "", nil, "the theme names no brand"
 	}
 	file = "motifs/" + th.Brand + ".brand.yaml"
 	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(file)))
 	if err != nil {
-		logf("tudeo: %s: no brand file %s; the brief asks for no colour of its own", lang.Warning, file)
-		return file, nil
+		return file, nil, "no brand file " + file
 	}
 	doc, _ := yamlx.Decode(file, data)
 	if doc == nil {
-		logf("tudeo: %s: the brand file %s cannot be read; the brief asks for no colour of its own", lang.Warning, file)
-		return file, nil
+		return file, nil, "the brand file " + file + " cannot be read"
 	}
 	mark := func(a, b motif.Colour) string {
 		r := motif.Ratio(a, b)
@@ -490,15 +608,14 @@ func brandColours(root string, th *motif.Theme, logf func(string, ...any)) (file
 		}
 		return out
 	}
-	c := yamlx.Value(doc.Root, "colours")
-	for _, f := range yamlx.Fields(c) {
+	for _, f := range yamlx.Fields(yamlx.Value(doc.Root, "colours")) {
 		val, ok := scalar(f.Value)
 		if parsed, good := motif.ParseColour(val); ok && good {
 			rows = append(rows, colourRow{Name: cell(f.Key.Value), Value: parsed.Hex(), OnBackground: mark(parsed, th.Background),
 				OnPanel: mark(parsed, th.Panel), AgainstText: mark(parsed, th.Text)})
 		}
 	}
-	return file, rows
+	return file, rows, ""
 }
 
 // quote sets a direction as a Markdown quotation, every line of it (D7).

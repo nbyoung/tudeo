@@ -81,6 +81,11 @@ and writes `brief.md` beside them. It fetches the sources with `git`, unless `--
 pace of the piece's voice once with the synthesiser. [`docs/design/8f24.md`](docs/design/8f24.md) describes the
 command.
 
+`tudeo brief refine <piece.yaml>` lists each scene of a piece with the fidelity it can reach on this host and what it
+needs. With scene ids, it writes `cuts/refine/<piece>/brief.md`, the brief that leads an agent to raise those scenes to
+rendered fidelity, keeping the producer's words; `--direct SCENE=TEXT` adds the producer's direction for one of them.
+[`docs/design/1caa.md`](docs/design/1caa.md) describes the command.
+
 ## Contributing
 
 Agents contribute at every gate of the plan, and the owner reviews at the strategic gates. With the Tableaux tools
