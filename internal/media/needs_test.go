@@ -58,7 +58,7 @@ func TestLacks(t *testing.T) {
 	f := listing(t, "...", "")
 	os.WriteFile(filepath.Join(filepath.Dir(f.ffmpeg), "enc"), nil, 0o644)
 	got, err := f.Lacks(context.Background())
-	if err != nil || len(got) != len(Encoders) || got[0] != "encoder libx264" || got[len(got)-1] != "encoder pcm_f32le" {
+	if err != nil || len(got) != len(Encoders) || got[0] != "encoder libx264" || got[len(got)-1] != "encoder pcm_s16le" {
 		t.Errorf("no encoders: %v, %v", got, err)
 	}
 	if _, err := (&FFmpeg{ffmpeg: "/nonexistent/ffmpeg"}).Lacks(context.Background()); err == nil {

@@ -100,14 +100,16 @@ func graphNames(graph string) []string {
 	return names
 }
 
-// runNames returns the encoders and filters that one ffmpeg run names.
+// runNames returns the encoders and filters that one ffmpeg run uses: those it names, and the encoder that its output
+// implies. A .png output implies png, and a null output with audio implies pcm_s16le.
 func runNames(args []string) (encoders, filters []string) {
-	lavfi, video := false, false
+	lavfi, video, audio, null := false, false, false, false
 	for i := 0; i+1 < len(args); i++ {
 		v := args[i+1]
 		switch args[i] {
 		case "-c:v", "-c:a", "-c":
 			video = video || args[i] == "-c:v"
+			audio = audio || args[i] != "-c:v"
 			if v != "copy" {
 				encoders = append(encoders, v)
 			}
@@ -115,6 +117,7 @@ func runNames(args []string) (encoders, filters []string) {
 			filters = append(filters, graphNames(v)...)
 		case "-f":
 			lavfi = lavfi || v == "lavfi"
+			null = null || v == "null"
 		case "-i":
 			if lavfi {
 				filters = append(filters, graphNames(v)...)
@@ -125,6 +128,10 @@ func runNames(args []string) (encoders, filters []string) {
 	if !video && len(args) > 0 && strings.HasSuffix(args[len(args)-1], ".png") {
 		encoders = append(encoders, "png")
 	}
+	// Every null output of tudeo's carries audio alone.
+	if null && !audio {
+		encoders = append(encoders, "pcm_s16le")
+	}
 	return encoders, filters
 }
 
@@ -133,6 +140,10 @@ func TestRunNames(t *testing.T) {
 		`[in]drawtext=x=a\,b:text='c,d';[x]pad=1[out]`, "-c:a", "copy", "out.png"})
 	if !slices.Equal(enc, []string{"png"}) || !slices.Equal(fil, []string{"color", "drawtext", "pad"}) {
 		t.Errorf("%v %v", enc, fil)
+	}
+	enc, fil = runNames([]string{"-i", "take.wav", "-af", "ebur128=peak=true", "-f", "null", "-"})
+	if !slices.Equal(enc, []string{"pcm_s16le"}) || !slices.Equal(fil, []string{"ebur128"}) {
+		t.Errorf("a null output: %v %v", enc, fil)
 	}
 }
 

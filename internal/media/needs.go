@@ -17,6 +17,7 @@ var Encoders = []Need{
 	{"aac", "cut, takes"},
 	{"png", "proxy, terminal, media.DrawSVG"},
 	{"pcm_f32le", "takes"},
+	{"pcm_s16le", "takes"}, // implicit: the null muxer's audio encoder, where takes measures a level
 }
 
 // Filters names every filter that tudeo's ffmpeg runs use, the lavfi sources included.
