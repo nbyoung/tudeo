@@ -45,7 +45,7 @@ var known = map[string][]string{
 	"screen-capture":       {"describe"},
 }
 
-var knownStep = []string{"type", "wait"}
+var knownStep = []string{"type", "start", "keys", "wait"}
 
 func fieldsOf(form string) []string {
 	if f, ok := known[form]; ok {

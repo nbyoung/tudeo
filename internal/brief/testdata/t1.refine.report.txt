@@ -4,4 +4,4 @@ tudeo: raising 5 of 6 scenes to rendered: title, listing, record, gate-row, fron
 tudeo: record runs commands when it is cut, in a throwaway directory that is no sandbox
 tudeo: front-ends runs commands when it is cut, in a throwaway directory that is no sandbox
 tudeo: the brief carries 5 of 5 form sections: text, terminal-static, terminal-interactive, vector, screen-capture
-tudeo: brief written to cuts/refine/t1/brief.md: 338 lines, prompt refine/3
+tudeo: brief written to cuts/refine/t1/brief.md: 340 lines, prompt refine/4

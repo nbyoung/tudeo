@@ -247,7 +247,7 @@ func permitted(before, after string, r refinement) (bad []string) {
 			}
 			continue
 		}
-		if n["fidelity"] != "rendered" || n["prompt"] != "refine/3" {
+		if n["fidelity"] != "rendered" || n["prompt"] != "refine/4" {
 			note(id + ": not marked as raised")
 		}
 		for k := range n {

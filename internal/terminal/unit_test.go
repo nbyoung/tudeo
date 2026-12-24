@@ -481,3 +481,56 @@ func TestT13Theme(t *testing.T) {
 		}
 	}
 }
+
+// T27: start and keys (D2 as amended at integrate, 2026-12-24): parse reads them, Check knows them, and the tape
+// enters a started command without waiting, presses each key with a pause, and waits for the prompt before the next
+// typed line.
+func TestT27StartKeys(t *testing.T) {
+	v := parse(Interactive, map[string]any{"steps": []any{
+		map[string]any{"start": "tablotui"}, map[string]any{"keys": []any{"tab", "down", 2, "q"}},
+		map[string]any{"keys": "tab"}, map[string]any{"keys": []any{}}, map[string]any{"start": "x", "keys": []any{"q"}},
+		map[string]any{"type": "ls"},
+	}})
+	want := []step{{text: "tablotui", start: true}, {keys: []string{"tab", "down", "2", "q"}, at: 1}, {text: "ls", isType: true, at: 5}}
+	if !reflect.DeepEqual(v.steps, want) {
+		t.Errorf("steps %+v", v.steps)
+	}
+	r := &Renderer{form: Interactive}
+	if got := r.Check(sc(Interactive, map[string]any{"steps": []any{
+		map[string]any{"start": "x"}, map[string]any{"keys": []any{"q"}}, map[string]any{"press": "q"},
+	}})); !reflect.DeepEqual(got, []string{"steps[2].press"}) {
+		t.Errorf("check %v", got)
+	}
+	th := theme.Default()
+	in := th.Inset(scene.Stage)
+	tp, err := sessionTape(th, in.Dx(), in.Dy(), tapeDir, want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden(t, "keys.tape", tp)
+}
+
+// Every key name has its command; a word that names no key is an error that names the key's place.
+func TestKeyCommand(t *testing.T) {
+	for k, want := range map[string]string{
+		"enter": "Enter", "esc": "Escape", "pgdown": "PageDown", "ctrl+c": "Ctrl+c", "q": `Type "q"`, `"`: `Type '"'`,
+		"é": `Type "é"`,
+	} {
+		if got, err := keyCommand(k); err != nil || got != want {
+			t.Errorf("%q: %q %v, want %q", k, got, err, want)
+		}
+	}
+	for _, k := range []string{"", "return", "ctrl+", "ctrl+ab", "\n"} {
+		if _, err := keyCommand(k); err == nil {
+			t.Errorf("%q is a key", k)
+		}
+	}
+	_, err := sessionTape(theme.Default(), 1690, 950, tapeDir, []step{{keys: []string{"q", "return"}, at: 3}})
+	if err == nil || !strings.HasPrefix(err.Error(), "steps[3].keys[1]: ") {
+		t.Errorf("error %v", err)
+	}
+	_, err = sessionTape(theme.Default(), 1690, 950, tapeDir, []step{{text: "a\nb", start: true, at: 2}})
+	if err == nil || !strings.HasPrefix(err.Error(), "steps[2].start: ") {
+		t.Errorf("error %v", err)
+	}
+}

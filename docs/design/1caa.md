@@ -936,3 +936,10 @@ direction:
   `TestRefineHouseStyle` (T11), `TestRefineDirectory` (T12) and `TestRefineExamples` (T16). `cmd/tudeo` holds
   `TestHandBackStills` (T13), `TestRoundTrip` (T14) and `TestBriefRefine` (T15), which also proves T1's standard output
   and T9's exit statuses. `TestDescribeAnyOf` in `internal/lang` proves A1.
+
+## Note at 082b's amendment (2026-12-24)
+
+082b's terminal-interactive form gains the steps `start` and `keys`. The refinement prompt's field table names both,
+"Keep as written", and its rule on the commands that run names `start` beside `setup` and `type`. The wording changes,
+so the prompt becomes `refine-4.md` (`refine/4`) under D8's rule, and d28b's photograph and video sections (D19) step
+it to `refine/5`.

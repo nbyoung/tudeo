@@ -477,3 +477,27 @@ func near(a, b color.RGBA) bool {
 	}
 	return d(a.R, b.R) < 24 && d(a.G, b.G) < 24 && d(a.B, b.B) < 24
 }
+
+// T28: keys drive a program that a start step leaves holding the terminal, and the next typed line waits for the
+// prompt (D2 as amended at integrate, 2026-12-24).
+func TestT28StartKeys(t *testing.T) {
+	ff := needTools(t)
+	env, _ := testEnv(t, nil)
+	env.FFmpeg = ff
+	dir := t.TempDir()
+	got, after := filepath.Join(dir, "got.txt"), filepath.Join(dir, "after.txt")
+	_, err := interactive(t, env, map[string]any{"steps": []any{
+		map[string]any{"start": "read -r x; sleep 1; echo \"$x\" >" + got},
+		map[string]any{"keys": []any{"h", "i", "space", "!", "enter"}},
+		map[string]any{"type": "test -s " + got + " && echo ok >" + after},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(got); string(b) != "hi !\n" {
+		t.Errorf("the program read %q", b)
+	}
+	if b, _ := os.ReadFile(after); string(b) != "ok\n" {
+		t.Errorf("the typed line ran before the prompt returned: %q", b)
+	}
+}

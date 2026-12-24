@@ -191,18 +191,36 @@ func parse(form string, v map[string]any) visual {
 		if !ok {
 			continue
 		}
-		t, hasT := m["type"]
-		w, hasW := m["wait"]
-		if hasT == hasW {
+		n := 0
+		for _, k := range stepKinds {
+			if _, ok := m[k]; ok {
+				n++
+			}
+		}
+		if n != 1 {
 			continue
 		}
-		if hasT {
+		if t, ok := m["type"]; ok {
 			if s, ok := text(t); ok {
 				out.steps = append(out.steps, step{text: s, isType: true, at: i})
 			}
 			continue
 		}
-		ws, ok := w.(string)
+		if t, ok := m["start"]; ok {
+			if s, ok := text(t); ok {
+				out.steps = append(out.steps, step{text: s, start: true, at: i})
+			}
+			continue
+		}
+		if k, ok := m["keys"]; ok {
+			if l, ok := k.([]any); ok {
+				if ks := texts(l); len(ks) > 0 {
+					out.steps = append(out.steps, step{keys: ks, at: i})
+				}
+			}
+			continue
+		}
+		ws, ok := m["wait"].(string)
 		if !ok {
 			continue
 		}
@@ -211,6 +229,18 @@ func parse(form string, v map[string]any) visual {
 		}
 	}
 	return out
+}
+
+// stepKinds names a step's fields, exactly one of which a step holds (D2 as amended at integrate, 2026-12-24).
+var stepKinds = []string{"type", "start", "keys", "wait"}
+
+func isStepKind(k string) bool {
+	for _, x := range stepKinds {
+		if x == k {
+			return true
+		}
+	}
+	return false
 }
 
 // Check returns each field the form does not know.
@@ -233,7 +263,7 @@ func (r *Renderer) Check(s scene.Scene) []string {
 		for i, x := range steps {
 			if m, ok := x.(map[string]any); ok {
 				for k := range m {
-					if k != "type" && k != "wait" {
+					if !isStepKind(k) {
 						out = append(out, fmt.Sprintf("steps[%d].%s", i, k))
 					}
 				}
@@ -412,12 +442,17 @@ func (r *Renderer) renderSession(ctx context.Context, env scene.Env, sess *sessi
 			return scene.Output{}, err
 		}
 	}
-	// 120 s for the setup, 60 s per typed command, every pause and the typing, and 60 s more.
+	// 120 s for the setup, 60 s per typed command, every pause, key and the typing, and 60 s more.
 	budget := timeoutOf(setupTimeout) + 60*time.Second
 	for _, st := range v.steps {
-		if st.isType {
+		switch {
+		case st.isType:
 			budget += timeoutOf(stepTimeout) + time.Duration(len(st.text))*45*time.Millisecond
-		} else {
+		case st.start:
+			budget += time.Duration(len(st.text)) * 45 * time.Millisecond
+		case st.keys != nil:
+			budget += time.Duration(len(st.keys)) * keyPause
+		default:
 			budget += st.wait
 		}
 	}

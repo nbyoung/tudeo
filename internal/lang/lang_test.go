@@ -40,7 +40,7 @@ func TestMessages(t *testing.T) {
 		{"quoting hint", "piece", "piece: a\nsources:\n  - id: s\n    commit: 1234567\n", "f.yaml:4:13: warning: sources[0].commit: \"1234567\" is not a commit of 7 to 40 hexadecimal digits; tudeo check measures no drift for it; quote it: '1234567'\n"},
 		{"inherited effect", "piece", "piece: a\nscenes:\n  - id: x\n    form: text\n    fidelity: glossy\n", "f.yaml:5:15: warning: scene x: fidelity: \"glossy\" is not one of proxy, sketch, rendered, final; proxy applies\n"},
 		{"effect from the reference's site", "theme", "theme: t\nbrand: b\ncontrast: 7\n", "f.yaml:3:11: warning: contrast: \"7\" is not one of low, normal, high; normal stands\n"},
-		{"step", "visual/terminal-interactive", "steps:\n  - {type: x, wait: 1s}\n", "f.yaml:2:5: warning: steps[0]: a mapping is not a step of exactly one of type and wait; it is ignored\n"},
+		{"step", "visual/terminal-interactive", "steps:\n  - {type: x, wait: 1s}\n", "f.yaml:2:5: warning: steps[0]: a mapping is not a step of exactly one of type, start, keys and wait; it is ignored\n"},
 		{"a text field takes a number", "piece", "piece: a\ntitle: 12\nscenes:\n  - id: x\n    form: text\n    narration: true\n", ""},
 	}
 	for _, c := range cases {

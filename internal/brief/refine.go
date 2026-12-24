@@ -30,7 +30,7 @@ import (
 
 // Refine is the refinement prompt's version, which the brief's header names and each raised scene's `prompt` records
 // (1caa M9).
-const Refine = "refine/3"
+const Refine = "refine/4"
 
 const refineFirst = "# Refinement brief:"
 

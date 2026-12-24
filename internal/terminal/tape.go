@@ -161,12 +161,41 @@ func showScript(t *theme.Theme, tape string) string {
 		"PS1='\\[\\e[38;2;" + rgb(t.Terminal.Background) + "m\\]" + sentinelWords + "\\[\\e[0m\\]'\n"
 }
 
-// step is one visible step: a typed command, or a pause.
+// step is one visible step: a typed command, a started command, keys, or a pause.
 type step struct {
-	text   string // the command when isType
+	text   string // the command when isType or start
 	isType bool
+	start  bool          // the command enters without waiting for the prompt
+	keys   []string      // the keys, in turn
 	at     int           // the step's index in the visual's steps, which a render error names
 	wait   time.Duration // the pause otherwise
+}
+
+// keyPause is the pause after each key, so the viewer sees what each key does.
+const keyPause = 700 * time.Millisecond
+
+// namedKeys maps a key's name to its VHS command.
+var namedKeys = map[string]string{
+	"enter": "Enter", "tab": "Tab", "space": "Space", "backspace": "Backspace", "delete": "Delete", "esc": "Escape",
+	"up": "Up", "down": "Down", "left": "Left", "right": "Right", "pgup": "PageUp", "pgdown": "PageDown",
+}
+
+// keyCommand returns the VHS command that presses a key: a named key, ctrl+ and one character, or one character.
+func keyCommand(k string) (string, error) {
+	if c, ok := namedKeys[k]; ok {
+		return c, nil
+	}
+	if r, ok := strings.CutPrefix(k, "ctrl+"); ok && utf8.RuneCountInString(r) == 1 && r != `"` && r != " " {
+		return "Ctrl+" + r, nil
+	}
+	if utf8.RuneCountInString(k) == 1 && k != "\n" && k != "\r" {
+		cmds, err := typeCommands(k)
+		if err == nil && len(cmds) == 1 {
+			return cmds[0], nil
+		}
+	}
+	return "", fmt.Errorf("%q is not a key: one character, ctrl+ and one character, or one of enter, tab, space, "+
+		"backspace, delete, esc, up, down, left, right, pgup, pgdown", k)
 }
 
 // setupScript returns setup.sh (D8).
@@ -199,17 +228,40 @@ func sessionTape(t *theme.Theme, w, h int, tape string, steps []step) (string, e
 		"Set TypingSpeed 45ms", "Set WaitTimeout " + stepTimeout, `Set WaitPattern /^\$\s*$/`,
 		"Hide", src, "Enter", "Wait@" + setupTimeout, "Show",
 	}
+	held := false // a started command may still hold the terminal
 	for _, s := range steps {
-		if !s.isType {
+		switch {
+		case s.keys != nil:
+			for j, k := range s.keys {
+				c, err := keyCommand(k)
+				if err != nil {
+					return "", fmt.Errorf("steps[%d].keys[%d]: %w", s.at, j, err)
+				}
+				lines = append(lines, c, fmt.Sprintf("Sleep %dms", keyPause.Milliseconds()))
+			}
+			continue
+		case !s.isType && !s.start:
 			lines = append(lines, fmt.Sprintf("Sleep %dms", s.wait.Milliseconds()))
 			continue
 		}
+		field := "type"
+		if s.start {
+			field = "start"
+		}
 		cmds, err := typeCommands(s.text)
 		if err != nil {
-			return "", fmt.Errorf("steps[%d].type: %w", s.at, err)
+			return "", fmt.Errorf("steps[%d].%s: %w", s.at, field, err)
 		}
+		if held {
+			lines = append(lines, "Wait") // the started command returns to the prompt before the next line types
+		}
+		held = s.start
 		lines = append(lines, cmds...)
-		lines = append(lines, "Enter", "Wait")
+		if s.start {
+			lines = append(lines, "Enter")
+		} else {
+			lines = append(lines, "Enter", "Wait")
+		}
 	}
 	return hd + strings.Join(lines, "\n") + "\n", nil
 }

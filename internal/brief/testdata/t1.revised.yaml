@@ -8,13 +8,13 @@ open:
   - "Staged. record: setup makes the directory that the run starts in."
   - "Wanted. gate-row: a label for the arrow, which no text states."
 scenes:
-  - { id: title, form: text, fidelity: rendered, prompt: refine/3, visual: { heading: Gates, subheading: One task }, narration: A title. }
-  - { id: listing, form: terminal-static, fidelity: rendered, prompt: refine/3, visual: { lines: ["$ tablo list", "1 task"] }, narration: A listing. }
+  - { id: title, form: text, fidelity: rendered, prompt: refine/4, visual: { heading: Gates, subheading: One task }, narration: A title. }
+  - { id: listing, form: terminal-static, fidelity: rendered, prompt: refine/4, visual: { lines: ["$ tablo list", "1 task"] }, narration: A listing. }
   # The run shows the status that the tool prints.
   - id: record
     form: terminal-interactive
     fidelity: rendered
-    prompt: refine/3
+    prompt: refine/4
     visual:
       session:
         setup:
@@ -24,11 +24,11 @@ scenes:
         - type: tablo status
         - wait: 1s
     narration: A run.
-  - { id: gate-row, form: vector, fidelity: rendered, prompt: refine/3, visual: { describe: A row of two gates., source: diagrams/gate-row.dot }, narration: A row. }
+  - { id: gate-row, form: vector, fidelity: rendered, prompt: refine/4, visual: { describe: A row of two gates., source: diagrams/gate-row.dot }, narration: A row. }
   - id: front-ends
     form: screen-capture
     fidelity: rendered
-    prompt: refine/3
+    prompt: refine/4
     visual:
       describe: The page.
       serve: python3 -m http.server {port} --bind 127.0.0.1

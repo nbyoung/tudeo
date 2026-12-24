@@ -192,9 +192,11 @@ These sections cover the forms of the scenes in section 2.
 {{field "visual/terminal-interactive" "session.env" "A sample identity."}}
 {{field "visual/terminal-interactive" "steps" "Keep the producer's; add `wait` steps only."}}
 {{field "visual/terminal-interactive" "steps[].type" "Keep as written."}}
+{{field "visual/terminal-interactive" "steps[].start" "Keep as written."}}
+{{field "visual/terminal-interactive" "steps[].keys" "Keep as written."}}
 {{field "visual/terminal-interactive" "steps[].wait" "Keep the producer's; add your own."}}
 
-- **The commands run.** A cut runs a scene's `setup` and `type` lines only at rendered fidelity or above, on the host, as
+- **The commands run.** A cut runs a scene's `setup`, `type` and `start` lines only at rendered fidelity or above, on the host, as
   the user who cuts, in a throwaway directory that is no sandbox. Write only commands that the scene needs, that touch
   nothing outside the session's directory, and that reach no network.
 - The session starts from an empty environment: `PATH`, a `HOME` of its own, `TZ=UTC`, `LANG=C.UTF-8`,

@@ -46,12 +46,20 @@
       "description": "What the viewer sees, in order.",
       "items": {
         "type": "object",
-        "x-tudeo-expect": "a step of exactly one of type and wait",
+        "x-tudeo-expect": "a step of exactly one of type, start, keys and wait",
         "additionalProperties": false,
         "properties": {
           "type": {
             "$ref": "../common.schema.json#/$defs/text",
             "description": "A command line that the session types, enters, and waits on until the prompt returns."
+          },
+          "start": {
+            "$ref": "../common.schema.json#/$defs/text",
+            "description": "A command line that the session types and enters without waiting for the prompt, such as a full-screen program that the next keys drive."
+          },
+          "keys": {
+            "$ref": "../common.schema.json#/$defs/texts",
+            "description": "Keys that the session presses in turn, a pause after each. A key is one character, or one of enter, tab, space, backspace, delete, esc, up, down, left, right, pgup, pgdown, or ctrl+ and one character."
           },
           "wait": {
             "$ref": "../common.schema.json#/$defs/duration",
@@ -62,6 +70,16 @@
           {
             "required": [
               "type"
+            ]
+          },
+          {
+            "required": [
+              "start"
+            ]
+          },
+          {
+            "required": [
+              "keys"
             ]
           },
           {
